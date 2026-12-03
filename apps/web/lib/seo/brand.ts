@@ -13,3 +13,16 @@ export const BRAND = 'NRPG';
 export function socialTitle(title: string): string {
   return title.includes(BRAND) ? title : `${title} | ${BRAND}`;
 }
+
+/**
+ * "<name><sep><label>" where the label names the brand (e.g. "NRPG Store").
+ * When the name already names the brand (a product called "NRPG Hi-Vis Polo"),
+ * the brand is dropped from the label, so the title names NRPG once.
+ * Use this whenever a title joins data to a brand label; the title test rejects
+ * a template title that mixes data with a literal NRPG.
+ */
+export function titleWithBrandLabel(name: string, label: string, sep = ' | '): string {
+  if (!name.includes(BRAND)) return `${name}${sep}${label}`;
+  const rest = label.replace(BRAND, '').replace(/\s+/g, ' ').trim();
+  return rest ? `${name}${sep}${rest}` : name;
+}

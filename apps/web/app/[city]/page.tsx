@@ -18,7 +18,7 @@ import { getCityBySlug } from '@/lib/content/page-generator';
 import { schemaGenerator } from '@/lib/seo/schema-generator';
 import servicesData from '@/data/services.json';
 import citiesData from '@/data/australian-cities.json';
-import { socialTitle } from '@/lib/seo/brand';
+import { socialTitle, titleWithBrandLabel } from '@/lib/seo/brand';
 
 // Generate static params for all cities at build time
 export async function generateStaticParams() {
@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const canonicalUrl = `${SITE_URL}/${citySlug}`;
 
   return {
-    title: { absolute: `Disaster Recovery ${city.city}, ${city.state} | Emergency Restoration | NRPG` },
+    title: { absolute: titleWithBrandLabel(`Disaster Recovery ${city.city}, ${city.state} | Emergency Restoration`, 'NRPG') },
     description: `Professional disaster recovery services in ${city.city}, ${city.state}. Water damage, fire restoration, mould remediation, storm damage. 24/7 emergency response.`,
     alternates: {
       canonical: canonicalUrl,

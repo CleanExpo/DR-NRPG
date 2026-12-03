@@ -17,7 +17,8 @@ import ts from 'typescript';
 import { generateCityServicePageData } from '@/lib/seo/city-service-generator';
 import { pageGenerator } from '@/lib/content/page-generator';
 import { generateCategoryMetadata, generateServiceMetadata } from '@/lib/seo/service-page-seo';
-import { socialTitle } from '@/lib/seo/brand';
+import { socialTitle, titleWithBrandLabel } from '@/lib/seo/brand';
+import { products } from '@/lib/printful/products';
 
 const APP_DIR = path.join(__dirname, '..', '..', '..', 'app');
 const SEO_DIR = path.join(__dirname, '..', '..', '..', 'lib', 'seo');
@@ -40,8 +41,12 @@ export function unbrandedCardTitles(fileName: string, source: string): string[] 
         if (!ts.isPropertyAssignment(p)) continue;
         const v = p.initializer;
         const literal = ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v);
-        const wrapped = ts.isCallExpression(v) && ts.isIdentifier(v.expression) && v.expression.text === 'socialTitle';
-        if (!literal && !wrapped) bad.push(v.getText(sf));
+        const wrapped = ts.isCallExpression(v) && ts.isIdentifier(v.expression)
+          && ['socialTitle', 'titleWithBrandLabel'].includes(v.expression.text);
+        // socialTitle(`${data} — NRPG ...`) cannot remove a second brand the data brings.
+        const arg = wrapped ? (v as ts.CallExpression).arguments[0] : undefined;
+        const mixesDataAndBrand = !!arg && ts.isTemplateExpression(arg) && arg.getText(sf).includes('NRPG');
+        if ((!literal && !wrapped) || mixesDataAndBrand) bad.push(v.getText(sf));
       }
     }
     ts.forEachChild(node, visit);
@@ -60,8 +65,13 @@ function sourceFiles(dir: string): string[] {
 
 type Found = { title: string; hasBrand: boolean };
 
-/** A title breaks the rule if a template-wrapped title names the brand, or an absolute one names it twice. */
+/**
+ * A title breaks the rule if a template-wrapped title names the brand, an absolute one names
+ * it twice, or any title joins data ("${}") to a literal NRPG: the data can bring a second
+ * brand (a product called "NRPG Hi-Vis Polo"), so such titles must use titleWithBrandLabel().
+ */
 function breaksRule(text: string, absolute: boolean): boolean {
+  if (text.includes('${}') && text.includes('NRPG')) return true;
   const count = text.split('NRPG').length - 1;
   return absolute ? count > 1 : count > 0;
 }
@@ -169,6 +179,25 @@ describe('brand appears once in page titles', () => {
     expect(files.length).toBeGreaterThan(100); // positive control: the scan sees the code
     const bad = files.flatMap((f) =>
       unbrandedCardTitles(f, fs.readFileSync(f, 'utf8')).map((t) => `${path.relative(path.join(APP_DIR, '..'), f)}: ${t}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('a title that joins data to a literal NRPG is caught (control)', () => {
+    const page = scanTitles('s.tsx', 'export async function generateMetadata() { return { title: { absolute: `${p.name} | NRPG Store` } } }');
+    expect(page.map((f) => f.hasBrand)).toEqual([true]);
+    expect(unbrandedCardTitles('c.ts', 'const m = { openGraph: { title: socialTitle(`${p.name} — NRPG Store`) } }')).toHaveLength(1);
+    expect(unbrandedCardTitles('d.ts', "const m = { openGraph: { title: titleWithBrandLabel(p.name, 'NRPG Store', ' — ') } }")).toEqual([]);
+  });
+
+  it('every store product title names NRPG exactly once (catalogue-backed)', () => {
+    const count = (t: string) => t.split('NRPG').length - 1;
+    expect(products.length).toBeGreaterThan(10);
+    expect(products.some((p) => p.name.includes('NRPG'))).toBe(true); // the case the rule exists for
+    const bad = products.flatMap((p) =>
+      [titleWithBrandLabel(p.name, 'NRPG Store'), titleWithBrandLabel(p.name, 'NRPG Store', ' — ')]
+        .filter((t) => count(t) !== 1)
+        .map((t) => `${p.slug}: ${t}`),
     );
     expect(bad).toEqual([]);
   });
