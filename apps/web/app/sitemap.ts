@@ -342,9 +342,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  // Each URL once: the first entry for a URL wins.
-  const seen = new Set<string>();
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: resourceCanonical(), changeFrequency: 'weekly', priority: 0.7 },
     ...margotResources.map(resource => ({
       url: resourceCanonical(margotResourcePath(resource.slug)),
@@ -358,5 +356,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...serviceLocationPages,
     ...cityOverviewPages,
     ...cityServicePages,
-  ].filter((entry) => (seen.has(entry.url) ? false : (seen.add(entry.url), true)));
+  ];
+
+  // Each URL once: the first entry for a URL wins.
+  const seen = new Set<string>();
+  return entries.filter((entry) => (seen.has(entry.url) ? false : (seen.add(entry.url), true)));
 }
