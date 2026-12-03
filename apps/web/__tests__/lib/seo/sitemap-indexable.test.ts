@@ -58,4 +58,20 @@ describe('sitemap lists only indexable pages', () => {
     expect(noindex.slice(0, 5)).toEqual([]);
     expect(noindex.length).toBe(0);
   });
+
+  it('keeps a known suburb page out of the sitemap and out of the index (negative control)', async () => {
+    // Parramatta is a Sydney suburb: its page exists but must not be indexed or listed.
+    expect(generateCityServicePageData('parramatta', 'water-damage')).not.toBeNull();
+    expect(urls.map(pathOf)).not.toContain('/parramatta/water-damage');
+    const meta = await generateMetadata({ params: Promise.resolve({ city: 'parramatta', service: 'water-damage' }) });
+    expect((meta.robots as { index?: boolean }).index).toBe(false);
+  });
+
+  it('brands the share-card titles of a generated page exactly once', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ city: 'sydney', service: 'water-damage' }) });
+    const count = (t: unknown) => String(t).split('NRPG').length - 1;
+    expect(count(meta.title)).toBe(0); // the root template adds it to the browser title
+    expect(count(meta.openGraph?.title)).toBe(1);
+    expect(count(meta.twitter?.title)).toBe(1);
+  });
 });
