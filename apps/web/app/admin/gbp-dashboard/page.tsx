@@ -18,7 +18,7 @@ import { GBP_LOCATIONS, gbpManager } from '@/lib/gbp/gbp-manager';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'GBP Analytics Dashboard | NRPG Admin',
+  title: { absolute: 'GBP Analytics Dashboard | NRPG Admin' },
   description: 'Real-time monitoring of Google Business Profile performance across all Australian capitals',
 };
 

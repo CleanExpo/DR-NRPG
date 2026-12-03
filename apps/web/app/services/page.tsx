@@ -5,7 +5,7 @@ import { Droplets, Flame, Wind, Zap, Shield, Clock, CheckCircle, Users } from "l
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Disaster Recovery Services | NRPG Australia',
+  title: { absolute: 'Disaster Recovery Services | NRPG Australia' },
   description: 'Qualified disaster recovery services across Australia — water damage, fire restoration, mould remediation, storm damage, and biohazard cleanup. Independently licensed and insured contractors, 24/7 emergency response.',
   keywords: [
     'disaster recovery services Australia',

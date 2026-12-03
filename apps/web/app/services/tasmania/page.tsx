@@ -15,7 +15,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Disaster Recovery Services Tasmania | NRPG — Storm, Flood & Fire Restoration',
+  title: { absolute: 'Disaster Recovery Services Tasmania | NRPG — Storm, Flood & Fire Restoration' },
   description:
     'Qualified disaster recovery services across Tasmania. Storm, flood, bushfire, and water damage restoration for all TAS councils. Insurance claims support across Greater Hobart, Launceston, and regional Tasmania.',
   keywords: [

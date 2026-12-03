@@ -17,7 +17,7 @@ import { TrainingModuleBreakdown } from '@/components/landing/training-module-br
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Join NRPG Network - Certified Disaster Recovery Contractors | Australia',
+  title: { absolute: 'Join NRPG Network - Certified Disaster Recovery Contractors | Australia' },
   description:
     'Join Australia\'s premier disaster recovery network. Get qualified leads daily with just a $550 flat fee per claim - no commission, no monthly fees. Complete 24-module certification program and start earning.',
   openGraph: {

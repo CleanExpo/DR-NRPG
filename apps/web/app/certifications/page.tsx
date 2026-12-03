@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { Shield, CheckCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Certifications & Standards | NRPG',
+  title: { absolute: 'Certifications & Standards | NRPG' },
   description:
     'How NRPG verifies the disaster recovery contractors in its directory, and the restoration standards they work to.',
   robots: { index: false, follow: true },

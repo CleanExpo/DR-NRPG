@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { TenantOnboardingWizard } from '@/components/tenant/tenant-onboarding-wizard';
 
 export const metadata: Metadata = {
-  title: 'Create Your Account | NRPG Platform',
+  title: { absolute: 'Create Your Account | NRPG Platform' },
   description: 'Sign up for a new tenant account on the NRPG disaster recovery platform',
 };
 

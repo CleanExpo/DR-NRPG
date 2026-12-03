@@ -12,7 +12,7 @@
 
 import { MetadataRoute } from 'next';
 import { internalLinking } from '@/lib/seo/internal-linking';
-import { getAllCityServiceCombinations } from '@/lib/seo/city-service-generator';
+import { getIndexableCityServiceCombinations } from '@/lib/seo/city-service-generator';
 import citiesData from '@/data/australian-cities.json';
 import { SITE_URL } from '@/lib/seo/site-url';
 import { getMargotResourceListing, margotResourcePath } from '@/lib/resources/margot';
@@ -109,12 +109,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/contractor/contractor-agreement`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/contractor/code-of-conduct`,
       lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.4,
@@ -337,23 +331,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // NEW: City + Service combination pages (/[city]/[service])
-  // This generates 5,000-10,000 location pages
-  const cityServicePages: MetadataRoute.Sitemap = getAllCityServiceCombinations().map(
-    (combo) => {
-      // Determine priority based on whether it's a capital city
-      const isCapital = citiesData.cities.some((c) => c.slug === combo.city);
-      const priority = isCapital ? 0.7 : 0.6;
-
-      return {
-        url: `${baseUrl}/${combo.city}/${combo.service}`,
-        lastModified: currentDate,
-        changeFrequency: 'monthly' as const,
-        priority,
-      };
-    }
+  // City + Service combination pages (/[city]/[service]): only the ones the page
+  // itself lets search engines index (suburb pages are noindex and stay out).
+  const cityServicePages: MetadataRoute.Sitemap = getIndexableCityServiceCombinations().map(
+    (combo) => ({
+      url: `${baseUrl}/${combo.city}/${combo.service}`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })
   );
 
+  // Each URL once: the first entry for a URL wins.
+  const seen = new Set<string>();
   return [
     { url: resourceCanonical(), changeFrequency: 'weekly', priority: 0.7 },
     ...margotResources.map(resource => ({
@@ -368,5 +358,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...serviceLocationPages,
     ...cityOverviewPages,
     ...cityServicePages,
-  ];
+  ].filter((entry) => (seen.has(entry.url) ? false : (seen.add(entry.url), true)));
 }

@@ -7,7 +7,7 @@ import Link from "next/link"
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | NRPG — Disaster Recovery Australia',
+  title: { absolute: 'Terms of Service | NRPG — Disaster Recovery Australia' },
   description: 'Terms of Service for Disaster Recovery Pty Ltd (ABN: 85 151 794 142), trading as NRPG, Disaster Recovery, and Restore Assist. Governs use of the platform under Australian and New Zealand law.',
   alternates: {
     canonical: `${SITE_URL}/terms`,

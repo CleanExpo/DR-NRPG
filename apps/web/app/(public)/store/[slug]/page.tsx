@@ -35,7 +35,7 @@ export async function generateMetadata(
 
   if (!product) {
     return {
-      title: 'Product Not Found | NRPG Store',
+      title: { absolute: 'Product Not Found | NRPG Store' },
     }
   }
 
@@ -47,7 +47,7 @@ export async function generateMetadata(
   }
 
   return {
-    title: `${product.name} | NRPG Store`,
+    title: { absolute: `${product.name} | NRPG Store` },
     description: `${product.description} Price: $${product.basePrice.toFixed(2)} AUD. Fast Australian delivery.`,
     keywords: [
       ...product.tags,

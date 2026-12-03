@@ -28,7 +28,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: 'Ex-Cyclone Alfred Queensland 2025 — Insurance Claims & Recovery | NRPG',
+  title: { absolute: 'Ex-Cyclone Alfred Queensland 2025 — Insurance Claims & Recovery | NRPG' },
   description:
     'Ex-Tropical Cyclone Alfred hit SE Queensland and northern NSW in February 2025. ICA Insurance Catastrophe declared. Qualified restoration contractors for water damage, storm damage, and insurance claims support across all 16 declared LGAs.',
   alternates: {

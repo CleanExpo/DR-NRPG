@@ -5,7 +5,7 @@ import { Check, Mail, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Welcome Aboard! | NRPG Platform',
+  title: { absolute: 'Welcome Aboard! | NRPG Platform' },
   description: 'Your tenant account has been created successfully',
 };
 

@@ -16,7 +16,7 @@ import { ValuePropsGrid, propertyOwnerValueProps } from '@/components/landing/va
 import { FAQAccordion, waitlistFAQs } from '@/components/landing/faq-accordion';
 
 export const metadata: Metadata = {
-  title: 'Join the Waitlist - NRPG | Australia\'s Premier Disaster Recovery Network',
+  title: { absolute: 'Join the Waitlist - NRPG | Australia\'s Premier Disaster Recovery Network' },
   description:
     'Be first to access Australia\'s leading verified disaster recovery network. Join 500+ property owners and contractors on the waitlist. Launching Q2 2026.',
   openGraph: {

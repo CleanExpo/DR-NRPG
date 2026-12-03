@@ -21,7 +21,7 @@ import { Suspense } from 'react';
 import { getCityBySlug, getServiceBySlug } from '@/lib/content/page-generator';
 import { schemaGenerator } from '@/lib/seo/schema-generator';
 import { internalLinking } from '@/lib/seo/internal-linking';
-import { generateCityServicePageData, getAllCityServiceCombinations } from '@/lib/seo/city-service-generator';
+import { generateCityServicePageData, isIndexableCity } from '@/lib/seo/city-service-generator';
 
 interface CityServicePageProps {
   params: Promise<{
@@ -119,13 +119,12 @@ export async function generateMetadata({ params }: CityServicePageProps): Promis
       images: [`/images/og/${serviceSlug}-${citySlug}.jpg`],
     },
     robots: {
-      // Suburb-level pages are near-duplicate (default stats / templated copy);
-      // keep them out of the index to avoid scaled-content bloat. Capital-city
-      // pages carry unique data and stay indexable.
-      index: !pageData.isSuburb,
+      // Suburb-level pages are near-duplicate (default stats / templated copy) and
+      // stay out of the index. isIndexableCity is the one rule the sitemap also uses.
+      index: isIndexableCity(citySlug),
       follow: true,
       googleBot: {
-        index: !pageData.isSuburb,
+        index: isIndexableCity(citySlug),
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',

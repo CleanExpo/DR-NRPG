@@ -30,7 +30,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: 'Cyclone Maila Queensland 2026 — Disaster Preparation & Recovery | NRPG',
+  title: { absolute: 'Cyclone Maila Queensland 2026 — Disaster Preparation & Recovery | NRPG' },
   description:
     'Tropical Cyclone Maila is forecast to approach Far North Queensland. Qualified restoration contractors on standby for cyclone-affected properties. Preparation guide and recovery support.',
   alternates: {

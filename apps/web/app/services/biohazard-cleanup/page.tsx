@@ -9,7 +9,7 @@ import { generateCategoryMetadata, generateCategorySchemas } from "@/lib/seo/ser
 
 
 export const metadata: Metadata = generateCategoryMetadata({
-  title: "Biohazard Cleanup Services | NRPG Australia",
+  title: "Biohazard Cleanup Services Australia",
   description: "What Does Professional Biohazard Cleanup Involve? qualified specialists across Australia provide discreet, insurance-approved crime scene, trauma, and hazardous material remediation.",
   keywords: ['biohazard cleanup', 'crime scene cleanup', 'trauma cleanup', 'meth decontamination', 'sewage cleanup', 'hoarding cleanup', 'forensic cleaning', 'Australia'],
   slug: 'biohazard-cleanup',

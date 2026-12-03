@@ -110,7 +110,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description = `${contractor.businessName} is an NRPG verified disaster recovery contractor with ${contractor.completedJobs} completed jobs${ratingText}. Operating across ${contractor.operatingStates.join(", ")}.`
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: `${BASE_URL}/contractors/${params.id}`,

@@ -8,7 +8,7 @@ import { generateCategoryMetadata } from "@/lib/seo/service-page-seo"
 import { schemaGenerator } from "@/lib/seo/schema-generator"
 
 export const metadata = generateCategoryMetadata({
-  title: 'Fire Damage Restoration Services Australia | NRPG',
+  title: 'Fire Damage Restoration Services Australia',
   description: 'Professional fire damage restoration & smoke cleanup across Australia. Qualified contractors. 24/7 emergency response. Forensic results, zero compromise.',
   keywords: ['fire damage restoration', 'fire restoration services', 'smoke damage cleanup', 'fire restoration Australia', 'Qualified fire restoration'],
   slug: 'fire-damage-restoration',

@@ -8,7 +8,7 @@ import { generateCategoryMetadata } from "@/lib/seo/service-page-seo"
 import { schemaGenerator } from "@/lib/seo/schema-generator"
 
 export const metadata = generateCategoryMetadata({
-  title: 'Storm Damage Restoration Services Australia | NRPG',
+  title: 'Storm Damage Restoration Services Australia',
   description: 'Emergency storm damage restoration across Australia. Qualified contractors. 24/7 response. Roof tarping, water extraction, structural repairs, insurance documentation.',
   keywords: ['storm damage restoration', 'storm damage repair', 'hail damage repair', 'roof damage repair Australia', 'cyclone damage restoration'],
   slug: 'storm-damage-restoration',

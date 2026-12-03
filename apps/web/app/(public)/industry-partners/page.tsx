@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Industry Partners Hub | NRPG — Australia, New Zealand & Japan',
+  title: { absolute: 'Industry Partners Hub | NRPG — Australia, New Zealand & Japan' },
   description:
     'The NRPG industry resource centre for restoration contractors. Find events, training courses, supplier directory, knowledge guides, and industry tools across Australia, New Zealand, and Japan.',
   openGraph: {

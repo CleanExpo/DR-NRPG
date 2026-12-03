@@ -13,7 +13,7 @@ import { SITE_URL } from '@/lib/seo/site-url'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Coming Soon to New Zealand | NRPG Disaster Recovery',
+  title: { absolute: 'Coming Soon to New Zealand | NRPG Disaster Recovery' },
   description:
     'NRPG is expanding to New Zealand. Professional disaster recovery, qualified restoration, and CARSI training — coming soon to NZ. Join the waitlist.',
   alternates: {

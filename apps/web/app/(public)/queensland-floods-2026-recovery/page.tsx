@@ -13,7 +13,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: 'Queensland Floods 2026 Recovery — Insurance Claims & Restoration | NRPG',
+  title: { absolute: 'Queensland Floods 2026 Recovery — Insurance Claims & Restoration | NRPG' },
   description:
     'Queensland Floods 2026 recovery. Qualified water damage restoration contractors across all declared LGAs. ESHA, Personal Hardship, and insurance claims support.',
   alternates: {

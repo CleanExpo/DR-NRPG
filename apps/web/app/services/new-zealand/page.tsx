@@ -18,7 +18,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Disaster Recovery Services New Zealand | NRPG — Coming Soon',
+  title: { absolute: 'Disaster Recovery Services New Zealand | NRPG — Coming Soon' },
   description:
     'NRPG is expanding to New Zealand. Qualified disaster recovery services — storm, flood, earthquake, and fire damage restoration — coming to NZ. Register your interest to be notified at launch.',
   keywords: [

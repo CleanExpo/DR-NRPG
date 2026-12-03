@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const canonicalUrl = `${SITE_URL}/${citySlug}`;
 
   return {
-    title: `Disaster Recovery ${city.city}, ${city.state} | Emergency Restoration | NRPG`,
+    title: { absolute: `Disaster Recovery ${city.city}, ${city.state} | Emergency Restoration | NRPG` },
     description: `Professional disaster recovery services in ${city.city}, ${city.state}. Water damage, fire restoration, mould remediation, storm damage. 24/7 emergency response.`,
     alternates: {
       canonical: canonicalUrl,

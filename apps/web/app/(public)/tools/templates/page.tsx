@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Free Restoration Templates & Downloads | NRPG — Australia, New Zealand & Japan',
+  title: { absolute: 'Free Restoration Templates & Downloads | NRPG — Australia, New Zealand & Japan' },
   description:
     'Free downloadable templates for restoration professionals: moisture mapping sheets, drying logs, scope of works, safety checklists, and insurance documentation.',
 }

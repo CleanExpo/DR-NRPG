@@ -2,7 +2,7 @@ import { SITE_URL } from '@/lib/seo/site-url'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'How NRPG Works | Disaster Recovery Contractor Platform',
+  title: { absolute: 'How NRPG Works | Disaster Recovery Contractor Platform' },
   description: 'See exactly how NRPG connects qualified contractors with pre-qualified disaster recovery leads. Flat $550 fee per claim, no monthly fees, no commission.',
   alternates: {
     canonical: `${SITE_URL}/how-it-works`,

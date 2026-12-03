@@ -9,7 +9,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Order Confirmed | NRPG Store',
+  title: { absolute: 'Order Confirmed | NRPG Store' },
   description: 'Your NRPG store order has been placed. We will fulfil and dispatch it shortly.',
   robots: { index: false, follow: false },
 }

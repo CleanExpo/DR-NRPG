@@ -8,7 +8,7 @@ import { generateCategoryMetadata } from "@/lib/seo/service-page-seo"
 import { schemaGenerator } from "@/lib/seo/schema-generator"
 
 export const metadata = generateCategoryMetadata({
-  title: 'Sewage Cleanup Services Australia | NRPG',
+  title: 'Sewage Cleanup Services Australia',
   description: 'Professional sewage cleanup across Australia. Contractors qualified for Category 3 water events. 24/7 emergency response. Sewage backup, blocked drains, contamination removal.',
   keywords: ['sewage cleanup', 'sewage backup cleanup', 'sewage damage restoration', 'blocked drain cleanup', 'Category 3 water damage', 'sewage contamination removal Australia'],
   slug: 'sewage-cleanup',

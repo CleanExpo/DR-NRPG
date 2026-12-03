@@ -6,7 +6,7 @@ import Link from "next/link"
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Support | NRPG — Disaster Recovery Australia',
+  title: { absolute: 'Support | NRPG — Disaster Recovery Australia' },
   description: 'Get help with your NRPG claim, contractor matching, billing, or platform questions. Submit a support request via our online contact form.',
   alternates: {
     canonical: `${SITE_URL}/support`,
