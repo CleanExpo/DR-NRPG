@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getProductBySlug, products } from '@/lib/printful/products'
 import ProductDetail from './ProductDetail'
+import { socialTitle } from '@/lib/seo/brand';
 
 // ---------------------------------------------------------------------------
 // Static params (SSG-friendly)
@@ -59,7 +60,7 @@ export async function generateMetadata(
       canonical: `/store/${product.slug}`,
     },
     openGraph: {
-      title: `${product.name} — NRPG Store`,
+      title: socialTitle(`${product.name} — NRPG Store`),
       description: product.description,
       url: `${SITE_URL}/store/${product.slug}`,
       type: 'website',

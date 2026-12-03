@@ -26,6 +26,7 @@ import {
   FullyInsuredBadge,
 } from "@/components/contractor/LicenseVerificationBadge"
 import Link from "next/link"
+import { socialTitle } from '@/lib/seo/brand';
 
 const BASE_URL =
   SITE_URL
@@ -116,7 +117,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       canonical: `${BASE_URL}/contractors/${params.id}`,
     },
     openGraph: {
-      title,
+      title: socialTitle(title),
       description,
       url: `${BASE_URL}/contractors/${params.id}`,
       siteName: "NRPG - National Restoration Professionals Group",
@@ -125,7 +126,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary",
-      title,
+      title: socialTitle(title),
       description,
     },
   }

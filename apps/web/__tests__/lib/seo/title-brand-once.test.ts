@@ -16,9 +16,47 @@ import path from 'node:path';
 import ts from 'typescript';
 import { generateCityServicePageData } from '@/lib/seo/city-service-generator';
 import { pageGenerator } from '@/lib/content/page-generator';
+import { generateCategoryMetadata, generateServiceMetadata } from '@/lib/seo/service-page-seo';
+import { socialTitle } from '@/lib/seo/brand';
 
 const APP_DIR = path.join(__dirname, '..', '..', '..', 'app');
+const SEO_DIR = path.join(__dirname, '..', '..', '..', 'lib', 'seo');
 const BRAND = /NRPG/;
+
+/**
+ * Share-card titles (openGraph.title / twitter.title) computed from a value must go
+ * through socialTitle(): the root template does not brand them. Hand-written string
+ * literals are left to their authors (named limit).
+ */
+export function unbrandedCardTitles(fileName: string, source: string): string[] {
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const bad: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && ['openGraph', 'twitter'].includes(node.name.text)
+        && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const p of node.initializer.properties) {
+        if (!p.name || !ts.isIdentifier(p.name) || p.name.text !== 'title') continue;
+        if (ts.isShorthandPropertyAssignment(p)) { bad.push(p.getText(sf)); continue; }
+        if (!ts.isPropertyAssignment(p)) continue;
+        const v = p.initializer;
+        const literal = ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v);
+        const wrapped = ts.isCallExpression(v) && ts.isIdentifier(v.expression) && v.expression.text === 'socialTitle';
+        if (!literal && !wrapped) bad.push(v.getText(sf));
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return bad;
+}
+
+function sourceFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return sourceFiles(full);
+    return /\.tsx?$/.test(e.name) ? [full] : [];
+  });
+}
 
 type Found = { title: string; hasBrand: boolean };
 
@@ -117,6 +155,42 @@ describe('brand appears once in page titles', () => {
     // Positive control: the scan must actually see the site's titles.
     expect(all.length).toBeGreaterThan(50);
     expect(all.filter((t) => t.hasBrand).map((t) => `${t.file}: ${t.title}`)).toEqual([]);
+  });
+
+  it('the card-title guard catches a computed share-card title that skips socialTitle (control)', () => {
+    expect(unbrandedCardTitles('x.ts', 'const m = { openGraph: { title: config.title }, twitter: { title } }'))
+      .toEqual(['config.title', 'title']);
+    expect(unbrandedCardTitles('y.ts', "const m = { openGraph: { title: socialTitle(config.title) }, twitter: { title: 'Hand written' } }"))
+      .toEqual([]);
+  });
+
+  it('every computed share-card title in app/ and lib/seo/ goes through socialTitle()', () => {
+    const files = [...sourceFiles(APP_DIR), ...sourceFiles(SEO_DIR)];
+    expect(files.length).toBeGreaterThan(100); // positive control: the scan sees the code
+    const bad = files.flatMap((f) =>
+      unbrandedCardTitles(f, fs.readFileSync(f, 'utf8')).map((t) => `${path.relative(path.join(APP_DIR, '..'), f)}: ${t}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('socialTitle adds the brand once and never twice', () => {
+    expect(socialTitle('Flood Restoration Services Australia')).toBe('Flood Restoration Services Australia | NRPG');
+    expect(socialTitle('About NRPG | Platform')).toBe('About NRPG | Platform');
+  });
+
+  it('service and category helpers brand their share cards exactly once', () => {
+    const count = (t: unknown) => String(t).split('NRPG').length - 1;
+    const category = generateCategoryMetadata({
+      title: 'Water Damage Restoration Services Australia', description: 'd', keywords: [], slug: 'water-damage', categoryName: 'Water Damage',
+    } as Parameters<typeof generateCategoryMetadata>[0]);
+    const service = generateServiceMetadata({
+      title: 'Black Mould Removal', description: 'd', keywords: [], slug: 'black-mould-removal',
+    } as unknown as Parameters<typeof generateServiceMetadata>[0]);
+    for (const meta of [category, service]) {
+      expect(count(meta.title)).toBe(0); // the root template brands the browser title
+      expect(count(meta.openGraph?.title)).toBe(1);
+      expect(count(meta.twitter?.title)).toBe(1);
+    }
   });
 
   it('generated city, service and location titles do not contain NRPG', () => {

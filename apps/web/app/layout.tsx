@@ -7,6 +7,7 @@ import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider"
 import { ConvaiWidget } from "@/components/support/ConvaiWidget"
 import { SITE_URL } from "@/lib/seo/site-url"
 import "./globals.css"
+import { socialTitle } from '@/lib/seo/brand';
 
 // DR-1008: the fonts are served from app/fonts (latin subset, SIL OFL 1.1, from
 // Fontsource) instead of next/font/google, so the build no longer downloads them from
@@ -91,7 +92,7 @@ export const metadata: Metadata = {
     locale: "en_AU",
     url: "./",
     siteName: "NRPG - National Restoration Professionals Group",
-    title: SITE_TITLE,
+    title: socialTitle(SITE_TITLE),
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -104,7 +105,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
+    title: socialTitle(SITE_TITLE),
     description: SITE_DESCRIPTION,
     images: ["/images/twitter-nrpg.jpg"],
     creator: "@NRPGAustralia",
