@@ -60,15 +60,31 @@ jobs:
             echo "CodeQL wrote no results file at $f" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          total=$(jq '[.runs[].results[]] | length' "$f")
-          errors=$(jq '[.runs[].results[] | select(.level == "error")] | length' "$f")
+          # A scan counts only if the file holds at least one CodeQL run that
+          # lists the rules it ran; an empty or foreign SARIF fails the job.
+          if ! jq -e '(.runs | length) > 0 and all(.runs[];
+                .tool.driver.name == "CodeQL" and
+                ((.tool.driver.rules // []) | length)
+                  + ([.tool.extensions[]?.rules[]?] | length) > 0)' "$f" > /dev/null; then
+            echo "CodeQL results file at $f holds no CodeQL analysis run" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          total=$(jq '[.runs[].results[]?] | length' "$f")
+          # Effective level: the result's own level, else its rule's default,
+          # else "warning" (SARIF 2.1.0).
+          errors=$(jq '[.runs[]
+              | (reduce ((.tool.driver.rules // []) + [.tool.extensions[]?.rules[]?])[] as $r
+                  ({}; .[$r.id] = ($r.defaultConfiguration.level // "warning"))) as $lv
+              | .results[]?
+              | (.level // $lv[.ruleId // .rule.id // ""] // "warning")
+              | select(. == "error")] | length' "$f")
           {
             echo "### CodeQL findings"
             echo ""
             echo "Results are not uploaded to the Security tab (code scanning is off for this private repository). Download the codeql-sarif artifact from this run to read them."
             echo ""
             echo "- Findings: $total"
-            echo "- Marked error level: $errors"
+            echo "- Error level (own level or rule default): $errors"
           } >> "$GITHUB_STEP_SUMMARY"
 
   secrets-scan:
