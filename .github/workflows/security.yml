@@ -32,13 +32,44 @@ jobs:
     permissions:
       contents: read
       security-events: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: javascript
       - uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      # Code scanning is off for this private repository (GitHub answers
+      # "Code scanning is not enabled" since 01/12/2026), so an upload fails
+      # the job. Founder decision 05/12/2026: keep the scan free. Analyse
+      # without uploading, keep the results as an artifact, and report the
+      # count on the run page.
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          upload: never
+          output: sarif-results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-sarif
+          path: sarif-results
+          retention-days: 30
+      - name: Summarise CodeQL findings
+        run: |
+          f=sarif-results/javascript.sarif
+          if [ ! -f "$f" ]; then
+            echo "CodeQL wrote no results file at $f" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          total=$(jq '[.runs[].results[]] | length' "$f")
+          errors=$(jq '[.runs[].results[] | select(.level == "error")] | length' "$f")
+          {
+            echo "### CodeQL findings"
+            echo ""
+            echo "Results are not uploaded to the Security tab (code scanning is off for this private repository). Download the codeql-sarif artifact from this run to read them."
+            echo ""
+            echo "- Findings: $total"
+            echo "- Marked error level: $errors"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   secrets-scan:
     name: Secrets Scanning
