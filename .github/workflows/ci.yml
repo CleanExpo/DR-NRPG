@@ -1,10 +1,20 @@
 name: CI - Lint, Test, Build
 
+# 10 Dec 2026 (Phill's approval, saves Actions minutes): every push and PR runs only the
+# cheap checks (workflows-lint, lint: lint + type-check + au-english). The test, build and
+# smoke-tests jobs run nightly at 02:00 AEST and on manual dispatch only.
 on:
   push:
     branches: [ main, develop, codex/nrpg-hall-receiving, codex/nrpg-hall-member-handoff, codex/nrpg-hall-coach8-exclusion ]
   pull_request:
     branches: [ main, develop ]
+  schedule:
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: '20'
@@ -40,6 +50,8 @@ jobs:
 
   test:
     name: Run Tests
+    # Runs nightly and on manual dispatch only (saves Actions minutes, 10 Dec 2026).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +71,8 @@ jobs:
 
   build:
     name: Build Application
+    # Runs nightly and on manual dispatch only (saves Actions minutes, 10 Dec 2026).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [lint]
     steps:
@@ -84,6 +98,8 @@ jobs:
 
   smoke-tests:
     name: Smoke Tests (DR-217)
+    # Runs nightly and on manual dispatch only (saves Actions minutes, 10 Dec 2026).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [build]
     # Real Postgres so the deep /api/health (DR-907) database probe is

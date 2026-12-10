@@ -1,13 +1,19 @@
 name: Complete Test Suite
 
+# 10 Dec 2026 (Phill's approval: "Cut DR-NRPG and Disaster-Recovery tests to nightly,
+# no extra spend"): the full suite runs nightly at 02:00 AEST (16:00 UTC, was 00:00 UTC)
+# and on manual dispatch only, to save Actions minutes. It no longer runs on push or PR.
+# Branch protection's required PR contexts ("Build Check", "E2E Tests (chromium)") are
+# satisfied by required-checks-pr.yml; the cheap per-PR checks are ci.yml workflows-lint
+# and lint. Security scans (security.yml) keep their own triggers unchanged.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: complete-test-suite-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   NODE_VERSION: '20'
