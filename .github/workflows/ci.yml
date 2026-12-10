@@ -2,7 +2,8 @@ name: CI - Lint, Test, Build
 
 # 10 Dec 2026 (Phill's approval, saves Actions minutes): every push and PR runs only the
 # cheap checks (workflows-lint, lint: lint + type-check + au-english). The test, build and
-# smoke-tests jobs run nightly at 02:00 AEST and on manual dispatch only.
+# smoke-tests jobs run nightly at 02:00 AEST and on manual dispatch only. On PRs,
+# pr-build-check and pr-e2e-chromium report the two required contexts (see below).
 on:
   push:
     branches: [ main, develop, codex/nrpg-hall-receiving, codex/nrpg-hall-member-handoff, codex/nrpg-hall-coach8-exclusion ]
@@ -174,3 +175,39 @@ jobs:
           # healthy + status-code/body consistency, and deployed environments
           # (where this variable is unset) still require full health / 200.
           SMOKE_ALLOW_UNHEALTHY_SUBSYSTEMS: stripe,storage
+
+  # Branch protection on main requires the contexts "Build Check" and "E2E Tests (chromium)".
+  # Since 10 Dec 2026 the real jobs with those names run nightly in test-all.yml, so these two
+  # cheap PR-only jobs report the same names. They pass only when this PR's actionlint and
+  # lint/type-check/au-english jobs succeeded, and fail otherwise (a skipped job would
+  # satisfy a required check, so they never depend on needs: alone). Do not rename them
+  # without changing branch protection's required contexts.
+  pr-build-check:
+    name: Build Check
+    if: always() && github.event_name == 'pull_request'
+    needs: [workflows-lint, lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the cheap PR checks (full build runs nightly in test-all.yml)
+        env:
+          WORKFLOWS_LINT: ${{ needs.workflows-lint.result }}
+          LINT: ${{ needs.lint.result }}
+        run: |
+          echo "workflows-lint=$WORKFLOWS_LINT lint=$LINT"
+          [ "$WORKFLOWS_LINT" = success ] && [ "$LINT" = success ]
+
+  pr-e2e-chromium:
+    name: E2E Tests (chromium)
+    if: always() && github.event_name == 'pull_request'
+    needs: [workflows-lint, lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the cheap PR checks (E2E runs nightly in test-all.yml)
+        env:
+          WORKFLOWS_LINT: ${{ needs.workflows-lint.result }}
+          LINT: ${{ needs.lint.result }}
+        run: |
+          echo "workflows-lint=$WORKFLOWS_LINT lint=$LINT"
+          [ "$WORKFLOWS_LINT" = success ] && [ "$LINT" = success ]
