@@ -7,6 +7,13 @@
       "step": "Summarise CodeQL findings",
       "reason": "Reads sarif-results/javascript.sarif, which only github/codeql-action/analyze writes. CodeQL cannot run locally (init, autobuild and analyze are already exempt), so locally the file never exists and the step fails closed by design. KNOWN GAP: only GitHub runs it; the GitHub CodeQL run on the pushed head proves the SARIF shape and the summary count.",
       "test_gap": true
+    },
+    {
+      "workflow": "security-tests.yml",
+      "job": "security-tests",
+      "step": "Run Snyk security scan",
+      "reason": "Moved verbatim from test-all.yml on 10 Dec 2026 (the shared ci-mirror-exempt/CleanExpo__DR-NRPG.json already exempts the same step there). Cannot run locally: third-party action snyk/actions/node cannot run locally; 'Run pnpm audit' in the same job runs locally. KNOWN GAP: only GitHub runs Snyk.",
+      "test_gap": true
     }
   ]
 }
