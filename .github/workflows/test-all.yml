@@ -15,7 +15,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: complete-test-suite-${{ github.ref }}
+  # One group per event and ref: a manual dispatch never replaces a pending nightly run.
+  group: complete-test-suite-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:

@@ -14,7 +14,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # PRs share one group per PR number (a new push cancels the superseded run); every
+  # push, scheduled or manual run gets its own group (run_id), so a main push can never
+  # replace a pending nightly run.
+  group: ci-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
