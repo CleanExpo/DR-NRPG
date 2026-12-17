@@ -1,0 +1,12 @@
+{
+  "_comment": "Steps of this repository's workflows that the local CI mirror (pr-release-gate ci_mirror.py) cannot reproduce. Every entry says why. The shared file ci-mirror-exempt/CleanExpo__DR-NRPG.json in the skills library is read as well; this file only adds steps defined in this repository's own workflows.",
+  "exempt": [
+    {
+      "workflow": "security.yml",
+      "job": "code-scan",
+      "step": "Summarise CodeQL findings",
+      "reason": "Reads sarif-results/javascript.sarif, which only github/codeql-action/analyze writes. CodeQL cannot run locally (init, autobuild and analyze are already exempt), so locally the file never exists and the step fails closed by design. KNOWN GAP: only GitHub runs it; the GitHub CodeQL run on the pushed head proves the SARIF shape and the summary count.",
+      "test_gap": true
+    }
+  ]
+}
