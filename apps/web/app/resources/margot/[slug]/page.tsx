@@ -22,7 +22,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const resource = await getResource(props);
   const canonical = resourceCanonical(margotResourcePath(resource.slug));
   return {
-    title: `${resource.title} | Margot | Resource Hub`,
+    title: { absolute: socialTitle(`${resource.title} | Margot | Resource Hub`) },
     description: resource.description,
     alternates: { canonical },
     openGraph: { title: socialTitle(resource.title), description: resource.description, url: canonical, type: 'article' },

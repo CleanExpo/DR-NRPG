@@ -15,7 +15,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Disaster Recovery Services NSW | NRPG — Flood & Storm Restoration' },
+  title: { absolute: 'Disaster Recovery Services NSW | NRPG' },
   description:
     'Qualified disaster recovery services across New South Wales. Flood, storm, and bushfire restoration for SES and DRFA-declared areas. Insurance claims support across all NSW LGAs.',
   keywords: [

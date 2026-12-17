@@ -10,8 +10,11 @@
  */
 export const BRAND = 'NRPG';
 
+// The brand as a whole word, any case: "Nrpg guide" names it, "INRPG Solutions" does not.
+const BRAND_WORD = /\bNRPG\b/i;
+
 export function socialTitle(title: string): string {
-  return title.includes(BRAND) ? title : `${title} | ${BRAND}`;
+  return BRAND_WORD.test(title) ? title : `${title} | ${BRAND}`;
 }
 
 /**
@@ -22,7 +25,7 @@ export function socialTitle(title: string): string {
  * a template title that mixes data with a literal NRPG.
  */
 export function titleWithBrandLabel(name: string, label: string, sep = ' | '): string {
-  if (!name.includes(BRAND)) return `${name}${sep}${label}`;
-  const rest = label.replace(BRAND, '').replace(/\s+/g, ' ').trim();
+  if (!BRAND_WORD.test(name)) return `${name}${sep}${label}`;
+  const rest = label.replace(BRAND_WORD, '').replace(/\s+/g, ' ').trim();
   return rest ? `${name}${sep}${rest}` : name;
 }

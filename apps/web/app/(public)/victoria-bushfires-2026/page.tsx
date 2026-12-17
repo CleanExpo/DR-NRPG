@@ -29,7 +29,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Victoria Bushfires 2026 — Insurance Claims & Recovery | NRPG' },
+  title: { absolute: 'Victoria Bushfires 2026 — Claims & Recovery | NRPG' },
   description:
     'Victorian Bushfires (January 2026). 23 declared LGAs including East Gippsland, Alpine, Greater Bendigo, and Wodonga. Qualified restoration contractors for smoke damage, water damage from suppression, and insurance claims support.',
   alternates: {
@@ -55,7 +55,7 @@ export default function VictoriaBushfires2026Page() {
       year={2026}
       iicrcStandard="Fire and Smoke Damage Restoration"
       slug="victoria-bushfires-2026"
-      metaTitle="Victoria Bushfires 2026 — Insurance Claims & Recovery | NRPG"
+      metaTitle="Victoria Bushfires 2026 — Claims & Recovery | NRPG"
       metaDescription="Victorian Bushfires January 2026. 23 declared LGAs. Qualified restoration contractors for smoke damage, suppression water damage, and insurance claims support."
 
       // 23 LGAs declared per Premier VIC press release

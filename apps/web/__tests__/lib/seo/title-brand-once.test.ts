@@ -205,6 +205,11 @@ describe('brand appears once in page titles', () => {
   it('socialTitle adds the brand once and never twice', () => {
     expect(socialTitle('Flood Restoration Services Australia')).toBe('Flood Restoration Services Australia | NRPG');
     expect(socialTitle('About NRPG | Platform')).toBe('About NRPG | Platform');
+    // Any case counts as the brand; a longer word that contains it does not.
+    expect(socialTitle('Nrpg guide')).toBe('Nrpg guide');
+    expect(socialTitle('INRPG Solutions')).toBe('INRPG Solutions | NRPG');
+    expect(titleWithBrandLabel('INRPG Solutions', 'NRPG Verified Contractor')).toBe('INRPG Solutions | NRPG Verified Contractor');
+    expect(titleWithBrandLabel('nrpg Builders', 'NRPG Verified Contractor')).toBe('nrpg Builders | Verified Contractor');
   });
 
   it('service and category helpers brand their share cards exactly once', () => {

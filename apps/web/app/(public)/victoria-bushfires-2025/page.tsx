@@ -17,7 +17,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Victoria Bushfires 2025 — Disaster Recovery & Insurance Claims | NRPG' },
+  title: { absolute: 'Victoria Bushfires 2025 — Recovery & Claims | NRPG' },
   description:
     'Victoria Bushfires 2025. Qualified restoration contractors attending fire and smoke damage across East Gippsland, Alpine, Indigo, Wodonga and Greater Bendigo. Government assistance, insurance claims, and rapid response.',
   alternates: {
