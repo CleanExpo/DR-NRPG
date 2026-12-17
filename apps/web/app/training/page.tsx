@@ -16,7 +16,7 @@ import { Award, BookOpen, Users, Zap, ArrowRight, CheckCircle } from 'lucide-rea
 import { VerifiedBadge, WaterDamage, FireSmoke, MouldRemediation, BioForensic } from '@/icons';
 
 export const metadata: Metadata = {
-  title: 'Training & Qualifications | NRPG',
+  title: { absolute: 'Training & Qualifications | NRPG' },
   description: 'NRPG training pathways, study guides, and continuing professional development for Australian disaster recovery professionals',
 };
 

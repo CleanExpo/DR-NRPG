@@ -11,6 +11,7 @@
  */
 
 import { SITE_URL } from '@/lib/seo/site-url';
+import { socialTitle } from '@/lib/seo/brand';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -69,7 +70,7 @@ export async function generateMetadata(props: ServiceLocationPageProps): Promise
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: pageData.metaTitle,
+      title: socialTitle(pageData.metaTitle),
       description: pageData.metaDescription,
       url: canonicalUrl,
       siteName: 'NRPG - National Restoration Professionals Group',
@@ -85,7 +86,7 @@ export async function generateMetadata(props: ServiceLocationPageProps): Promise
     },
     twitter: {
       card: 'summary_large_image',
-      title: pageData.metaTitle,
+      title: socialTitle(pageData.metaTitle),
       description: pageData.metaDescription,
       images: ['/images/og-service-location-default.jpg'],
     },

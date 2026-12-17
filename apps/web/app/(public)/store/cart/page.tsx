@@ -11,7 +11,7 @@ import type { Metadata } from 'next'
 import CartCheckout from './CartCheckout'
 
 export const metadata: Metadata = {
-  title: 'Cart | NRPG Store',
+  title: { absolute: 'Cart | NRPG Store' },
   description: 'Review your NRPG merchandise order and complete checkout.',
   robots: { index: false, follow: false },
 }

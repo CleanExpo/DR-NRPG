@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { WaterDamage, FireSmoke, MouldRemediation, BioForensic } from '@/icons';
 
 export const metadata: Metadata = {
-  title: 'Restoration Case Studies | NRPG',
+  title: { absolute: 'Restoration Case Studies | NRPG' },
   description: 'Real disaster recovery projects completed by NRPG contractors across Australia. Industry-standard documentation, timelines, costs, and customer testimonials from verified projects.',
   openGraph: {
     title: 'Restoration Case Studies | NRPG',

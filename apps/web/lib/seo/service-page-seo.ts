@@ -17,6 +17,7 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/seo/site-url';
 import { schemaGenerator } from './schema-generator';
+import { socialTitle } from './brand';
 
 const BASE_URL = SITE_URL;
 
@@ -76,7 +77,7 @@ export function generateServiceMetadata(config: ServicePageSEOConfig): Metadata 
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: config.title,
+      title: socialTitle(config.title),
       description: config.description,
       url: canonicalUrl,
       siteName: 'NRPG - National Restoration Professionals Group',
@@ -91,7 +92,7 @@ export function generateServiceMetadata(config: ServicePageSEOConfig): Metadata 
     },
     twitter: {
       card: 'summary_large_image',
-      title: config.title,
+      title: socialTitle(config.title),
       description: config.description,
       images: [imageUrl],
     },
@@ -113,7 +114,7 @@ export function generateCategoryMetadata(config: CategoryPageSEOConfig): Metadat
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: config.title,
+      title: socialTitle(config.title),
       description: config.description,
       url: canonicalUrl,
       siteName: 'NRPG - National Restoration Professionals Group',
@@ -128,7 +129,7 @@ export function generateCategoryMetadata(config: CategoryPageSEOConfig): Metadat
     },
     twitter: {
       card: 'summary_large_image',
-      title: config.title,
+      title: socialTitle(config.title),
       description: config.description,
       images: [`${BASE_URL}/images/og-services-default.jpg`],
     },

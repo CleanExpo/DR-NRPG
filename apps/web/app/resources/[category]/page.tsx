@@ -50,6 +50,7 @@ import {
   getResourcesByCategory,
 } from '@/lib/resources/data';
 import { DisasterCategory, ContentType } from '@/lib/resources/types';
+import { socialTitle } from '@/lib/seo/brand';
 
 interface CategoryPageProps {
   params: Promise<{
@@ -90,7 +91,7 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
     description: category.description,
     alternates: { canonical: resourceCanonical(`/resources/${params.category}`) },
     openGraph: {
-      title: `${category.name} Resources`,
+      title: socialTitle(`${category.name} Resources`),
       description: category.description,
       images: [`/images/og/resources-${params.category}.jpg`],
     },

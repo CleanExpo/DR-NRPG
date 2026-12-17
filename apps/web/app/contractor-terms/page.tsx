@@ -19,7 +19,7 @@ import { schemaGenerator } from "@/lib/seo/schema-generator"
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Contractor Terms & Conditions | NRPG Network — Disaster Recovery Australia',
+  title: { absolute: 'Contractor Terms & Conditions | NRPG Network — Disaster Recovery Australia' },
   description: 'Terms and Conditions governing NRPG network membership for independent restoration contractors in Australia and New Zealand. Contractors holding their own ABN/NZBN, licences, and insurances.',
   alternates: {
     canonical: 'https://nrpg.business/contractor-terms',

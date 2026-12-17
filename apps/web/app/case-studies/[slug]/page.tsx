@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-  title: 'Case Study | Real Restoration Project | NRPG',
+  title: { absolute: 'Case Study | Real Restoration Project | NRPG' },
   description: 'Detailed case study of a real restoration project completed by NRPG contractors, including before/after photos, timeline, cost, and customer testimonial.',
 };
 

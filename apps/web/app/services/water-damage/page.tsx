@@ -9,7 +9,7 @@ import { generateCategoryMetadata, generateCategorySchemas } from "@/lib/seo/ser
 
 
 export const metadata: Metadata = generateCategoryMetadata({
-  title: "Water Damage Restoration Services | NRPG Australia",
+  title: "Water Damage Restoration Services Australia",
   description: "Qualified water damage restoration across Australia. Priority emergency response, insurance-approved contractors, and forensic drying standards to protect your property.",
   keywords: ['water damage restoration', 'water damage repair', 'flood damage', 'water extraction', 'structural drying', 'burst pipe', 'basement flooding', 'Australia'],
   slug: 'water-damage',

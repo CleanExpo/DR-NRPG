@@ -14,7 +14,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: 'Cyclone Narelle WA 2026 — Disaster Recovery & Insurance Claims | NRPG',
+  title: { absolute: 'Cyclone Narelle WA 2026 — Disaster Recovery & Insurance Claims | NRPG' },
   description:
     'Cyclone Narelle Western Australia 2026. Qualified restoration contractors attending all declared shires. Government assistance, insurance claims, and rapid response.',
   alternates: {

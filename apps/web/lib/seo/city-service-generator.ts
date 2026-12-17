@@ -236,7 +236,7 @@ export function generateCityServicePageData(
   const stateCode = cityData.stateCode || '';
 
   // Generate SEO metadata
-  const metaTitle = `${serviceData.title} ${cityName} | 24/7 Emergency Response | NRPG`;
+  const metaTitle = `${serviceData.title} ${cityName} | 24/7 Emergency Response`;
   const metaDescription = `Expert ${serviceData.title.toLowerCase()} in ${cityName}, ${state}. 24/7 emergency response, qualified technicians, all insurers accepted. Contact us for service now.`;
   const h1 = `${serviceData.title} in ${cityName}, ${state}`;
 
@@ -455,8 +455,31 @@ export function generateCityServicePageData(
 }
 
 /**
- * Get all city + service combinations
- * Used for sitemap generation
+ * One owner for "may search engines index this city/service page?".
+ * Capital-city pages carry unique data and are indexable; suburb pages are
+ * templated near-duplicates and are not. The page's robots tag and the sitemap
+ * both call this, so the sitemap can never list a page the page itself hides.
+ */
+export function isIndexableCity(citySlug: string): boolean {
+  return citiesData.cities.some((c) => c.slug === citySlug);
+}
+
+/**
+ * City + service combinations the sitemap may list: indexable ones only, each once.
+ * (A city such as Geelong also appears in a suburb list, so the raw list repeats it.)
+ */
+export function getIndexableCityServiceCombinations(): Array<{ city: string; service: string }> {
+  const seen = new Set<string>();
+  return getAllCityServiceCombinations().filter((combo) => {
+    const key = `${combo.city}/${combo.service}`;
+    if (!isIndexableCity(combo.city) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/**
+ * Get all city + service combinations, including suburb pages that are not indexed
  */
 export function getAllCityServiceCombinations(): Array<{ city: string; service: string }> {
   const combinations: Array<{ city: string; service: string }> = [];

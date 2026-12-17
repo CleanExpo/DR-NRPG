@@ -26,6 +26,7 @@ import {
   FullyInsuredBadge,
 } from "@/components/contractor/LicenseVerificationBadge"
 import Link from "next/link"
+import { socialTitle, titleWithBrandLabel } from '@/lib/seo/brand';
 
 const BASE_URL =
   SITE_URL
@@ -102,7 +103,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     return { title: "Contractor Not Found" }
   }
 
-  const title = `${contractor.businessName} | NRPG Verified Contractor`
+  const title = titleWithBrandLabel(contractor.businessName, 'NRPG Verified Contractor')
   const rating = buildAggregateRating(contractor.averageRating, contractor._count.ratings)
   const ratingText = rating
     ? ` and a ${rating.ratingValue} star rating from ${rating.reviewCount} published client review${rating.reviewCount === 1 ? "" : "s"}`
@@ -110,13 +111,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description = `${contractor.businessName} is an NRPG verified disaster recovery contractor with ${contractor.completedJobs} completed jobs${ratingText}. Operating across ${contractor.operatingStates.join(", ")}.`
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: `${BASE_URL}/contractors/${params.id}`,
     },
     openGraph: {
-      title,
+      title: socialTitle(title),
       description,
       url: `${BASE_URL}/contractors/${params.id}`,
       siteName: "NRPG - National Restoration Professionals Group",
@@ -125,7 +126,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary",
-      title,
+      title: socialTitle(title),
       description,
     },
   }

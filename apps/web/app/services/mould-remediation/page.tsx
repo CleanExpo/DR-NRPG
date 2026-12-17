@@ -9,7 +9,7 @@ import { generateCategoryMetadata, generateCategorySchemas } from "@/lib/seo/ser
 
 
 export const metadata: Metadata = generateCategoryMetadata({
-  title: "Mould Remediation Services | NRPG Australia",
+  title: "Mould Remediation Services Australia",
   description: "Safe, certified mould remediation services across Australia. air quality testing, containment, and full remediation by NRPG-vetted specialists.",
   keywords: ['mould remediation', 'mould removal', 'black mould', 'mould inspection', 'mould testing', 'mould prevention', 'Australia'],
   slug: 'mould-remediation',

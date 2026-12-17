@@ -15,7 +15,7 @@ import { Check, AlertCircle, Zap, DollarSign } from 'lucide-react';
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
 
 export const metadata: Metadata = {
-  title: 'Pricing & Costs | NRPG Disaster Recovery',
+  title: { absolute: 'Pricing & Costs | NRPG Disaster Recovery' },
   description: 'Complete transparent pricing for disaster recovery services. No hidden fees. Industry-standard documentation for insurance claims.',
 };
 

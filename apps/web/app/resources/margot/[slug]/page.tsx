@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublishedMargotResources, margotResourcePath } from '@/lib/resources/margot';
 import { resourceCanonical } from '@/lib/resources/canonical';
+import { socialTitle } from '@/lib/seo/brand';
 
 // Publication changes must be checked on each request, including an unconfigured CMS.
 export const dynamic = 'force-dynamic';
@@ -21,10 +22,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const resource = await getResource(props);
   const canonical = resourceCanonical(margotResourcePath(resource.slug));
   return {
-    title: `${resource.title} | Margot | Resource Hub`,
+    title: { absolute: socialTitle(`${resource.title} | Margot | Resource Hub`) },
     description: resource.description,
     alternates: { canonical },
-    openGraph: { title: resource.title, description: resource.description, url: canonical, type: 'article' },
+    openGraph: { title: socialTitle(resource.title), description: resource.description, url: canonical, type: 'article' },
   };
 }
 

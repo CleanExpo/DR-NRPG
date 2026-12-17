@@ -36,7 +36,7 @@ import {
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
-  title: 'Professional Restoration Reports & Scope of Works | NRPG',
+  title: { absolute: 'Professional Restoration Reports & Scope of Works | NRPG' },
   description:
     'NRPG provides qualified inspection, scope of works, estimates, and restoration services to Australian and industry best practice standards. Professional documentation your insurer will recognise.',
   alternates: {

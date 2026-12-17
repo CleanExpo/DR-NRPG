@@ -59,6 +59,7 @@ import {
 } from '@/lib/resources/data';
 import { DisasterCategory, ContentType, Resource } from '@/lib/resources/types';
 import { sanitizeHtml } from '@/lib/sanitize';
+import { socialTitle } from '@/lib/seo/brand';
 
 interface ResourcePageProps {
   params: Promise<{
@@ -121,7 +122,7 @@ export async function generateMetadata(props: ResourcePageProps): Promise<Metada
     description: resource.metaDescription || resource.description,
     alternates: { canonical: resourceCanonical(`/resources/${resource.category}/${resource.slug}`) },
     openGraph: {
-      title: resource.title,
+      title: socialTitle(resource.title),
       description: resource.description,
       images: [resource.ogImage || resource.featuredImageUrl || '/images/og/default.jpg'],
     },

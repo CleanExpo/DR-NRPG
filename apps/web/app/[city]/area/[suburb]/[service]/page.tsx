@@ -13,6 +13,7 @@ import Link from 'next/link';
 import citiesData from '@/data/australian-cities.json';
 import servicesData from '@/data/services.json';
 import { BRAND_CONFIG } from '@/lib/geo/templates/brand-config';
+import { socialTitle } from '@/lib/seo/brand';
 
 // Types
 interface City {
@@ -93,7 +94,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       `${suburb.name} ${city.state} ${service.slug}`,
     ],
     openGraph: {
-      title,
+      title: socialTitle(title),
       description,
       url: `${BRAND_CONFIG.baseUrl}/${params.city}/area/${params.suburb}/${params.service}`,
       siteName: BRAND_CONFIG.name,

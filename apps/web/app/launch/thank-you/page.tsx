@@ -16,7 +16,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'You\'re on the List! - NRPG Waitlist',
+  title: { absolute: 'You\'re on the List! - NRPG Waitlist' },
   description:
     'Thank you for joining the NRPG waitlist. Check your email for confirmation and next steps.',
   robots: 'noindex, nofollow', // Don't index thank you pages

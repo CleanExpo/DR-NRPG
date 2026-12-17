@@ -30,7 +30,7 @@ import type { Metadata } from 'next'
 import DisasterEventPage from '@/components/public/events/DisasterEventPage'
 
 export const metadata: Metadata = {
-  title: 'NSW QLD Storms April 2026 — Insurance Claims & Recovery | NRPG',
+  title: { absolute: 'NSW QLD Storms April 2026 — Insurance Claims & Recovery | NRPG' },
   description:
     'NSW and QLD storms 3–8 April 2026. ICA Significant Event declared. Qualified restoration contractors attending Hawkesbury-Nepean, Illawarra and SE QLD. Insurance claims, government assistance, and rapid response.',
   alternates: {

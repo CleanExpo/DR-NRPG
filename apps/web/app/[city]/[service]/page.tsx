@@ -13,6 +13,7 @@
 
 import { Metadata } from 'next';
 import { SITE_URL } from '@/lib/seo/site-url';
+import { socialTitle } from '@/lib/seo/brand';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -21,7 +22,7 @@ import { Suspense } from 'react';
 import { getCityBySlug, getServiceBySlug } from '@/lib/content/page-generator';
 import { schemaGenerator } from '@/lib/seo/schema-generator';
 import { internalLinking } from '@/lib/seo/internal-linking';
-import { generateCityServicePageData, getAllCityServiceCombinations } from '@/lib/seo/city-service-generator';
+import { generateCityServicePageData, isIndexableCity } from '@/lib/seo/city-service-generator';
 
 interface CityServicePageProps {
   params: Promise<{
@@ -97,7 +98,7 @@ export async function generateMetadata({ params }: CityServicePageProps): Promis
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: pageData.metaTitle,
+      title: socialTitle(pageData.metaTitle),
       description: pageData.metaDescription,
       url: canonicalUrl,
       siteName: 'NRPG - National Restoration Professionals Group',
@@ -114,18 +115,17 @@ export async function generateMetadata({ params }: CityServicePageProps): Promis
     },
     twitter: {
       card: 'summary_large_image',
-      title: pageData.metaTitle,
+      title: socialTitle(pageData.metaTitle),
       description: pageData.metaDescription,
       images: [`/images/og/${serviceSlug}-${citySlug}.jpg`],
     },
     robots: {
-      // Suburb-level pages are near-duplicate (default stats / templated copy);
-      // keep them out of the index to avoid scaled-content bloat. Capital-city
-      // pages carry unique data and stay indexable.
-      index: !pageData.isSuburb,
+      // Suburb-level pages are near-duplicate (default stats / templated copy) and
+      // stay out of the index. isIndexableCity is the one rule the sitemap also uses.
+      index: isIndexableCity(citySlug),
       follow: true,
       googleBot: {
-        index: !pageData.isSuburb,
+        index: isIndexableCity(citySlug),
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',

@@ -18,7 +18,7 @@ import StoreLanding from './StoreLanding'
 // ---------------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: 'NRPG Store | Disaster Recovery Equipment & Branded Workwear',
+  title: { absolute: 'NRPG Store | Disaster Recovery Equipment & Branded Workwear' },
   description:
     'Shop NRPG branded workwear, hi-vis gear, headwear, and accessories. Engineered for disaster recovery contractors. Fast Australian delivery. All prices AUD inc. GST.',
   keywords: [

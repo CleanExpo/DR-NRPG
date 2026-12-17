@@ -4,7 +4,7 @@ import Header from "@/components/header"
 import Footer from "@/components/footer"
 
 export const metadata: Metadata = {
-  title: 'About NRPG | Australia\'s Disaster Recovery Platform',
+  title: { absolute: 'About NRPG | Australia\'s Disaster Recovery Platform' },
   description: 'NRPG is Australia and New Zealand\'s certified disaster recovery contractor network — connecting property owners with qualified restoration professionals.',
   alternates: {
     canonical: `${SITE_URL}/about`,

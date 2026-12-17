@@ -21,7 +21,7 @@ jest.mock('next-sanity', () => {
 jest.mock('@sanity/image-url', () => ({ __esModule: true, default: () => ({}) }));
 jest.mock('next/navigation', () => ({ notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 jest.mock('@/lib/seo/internal-linking', () => ({ internalLinking: { generateSitemapStructure: () => ({ services: [], locations: [], serviceLocations: [] }) } }));
-jest.mock('@/lib/seo/city-service-generator', () => ({ getAllCityServiceCombinations: () => [] }));
+jest.mock('@/lib/seo/city-service-generator', () => ({ getIndexableCityServiceCombinations: () => [] }));
 jest.mock('@/data/australian-cities.json', () => ({ cities: [] }));
 
 const now = new Date('2026-09-13T00:00:00Z');

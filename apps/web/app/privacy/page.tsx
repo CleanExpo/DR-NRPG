@@ -7,7 +7,7 @@ import { schemaGenerator } from "@/lib/seo/schema-generator"
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | NRPG — Disaster Recovery Australia',
+  title: { absolute: 'Privacy Policy | NRPG — Disaster Recovery Australia' },
   description: 'Privacy Policy for Disaster Recovery Pty Ltd (ABN: 85 151 794 142). Compliant with the Privacy Act 1988 (Cth), Australian Privacy Principles, and the New Zealand Privacy Act 2020.',
   alternates: {
     canonical: `${SITE_URL}/privacy`,

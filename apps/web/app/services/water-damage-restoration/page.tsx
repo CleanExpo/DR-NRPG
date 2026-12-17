@@ -8,7 +8,7 @@ import { generateCategoryMetadata } from "@/lib/seo/service-page-seo"
 import { schemaGenerator } from "@/lib/seo/schema-generator"
 
 export const metadata = generateCategoryMetadata({
-  title: 'Water Damage Restoration Services Australia | NRPG',
+  title: 'Water Damage Restoration Services Australia',
   description: 'Professional water damage restoration across Australia. Qualified contractors. 24/7 emergency response. Category 1–3 water damage, structural drying, mould prevention.',
   keywords: ['water damage restoration', 'water damage repair', 'flood damage restoration', 'water extraction Australia', 'structural drying'],
   slug: 'water-damage-restoration',
