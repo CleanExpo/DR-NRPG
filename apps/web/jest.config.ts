@@ -45,7 +45,12 @@ const config = {
     // that live only under src/ (email.service, contractor-eligibility.service,
     // lib/db, ...) resolve under jest exactly like they do at build time (DR-906).
     '^@/(.*)$': ['<rootDir>/$1', '<rootDir>/src/$1'],
-    '^uuid$': require.resolve('uuid'),
+    // App code uses crypto.randomUUID, not the uuid package. uuid 14 is
+    // ESM-only, and jsdom's export condition makes dependencies such as
+    // next-auth load uuid 11's ESM browser build, which jest cannot parse.
+    // Point every bare 'uuid' import at the CommonJS build that next-auth
+    // resolves under Node.
+    '^uuid$': require.resolve('uuid', { paths: [require.resolve('next-auth')] }),
     // Prisma resolves through the workspace's own symlink into the pnpm store. The
     // previous mapping pointed at <repo>/node_modules/.prisma/client, a path that
     // does not exist under pnpm, so any test importing Prisma failed to resolve
