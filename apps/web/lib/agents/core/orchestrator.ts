@@ -5,7 +5,7 @@
  * Routes requests to appropriate workflows and manages execution lifecycle
  */
 
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { BaseAIProvider } from '../providers/base-provider';
 import { getDefaultProvider, getFirstAvailableProvider } from '../providers';
@@ -122,7 +122,7 @@ export class AgentOrchestrator {
       await this.updateJobStatus(job.id, 'PROCESSING', { currentNode: 'start' });
 
       // Set up execution context
-      const threadId = uuidv4();
+      const threadId = randomUUID();
       const checkpointer = createPrismaCheckpointer({ jobId: job.id });
       const contextManager = createContextManager();
 
@@ -218,7 +218,7 @@ export class AgentOrchestrator {
       }
 
       // Set up execution context
-      const threadId = uuidv4();
+      const threadId = randomUUID();
       const checkpointer = createPrismaCheckpointer({ jobId: job.id });
       const contextManager = createContextManager();
 

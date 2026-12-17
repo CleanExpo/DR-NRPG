@@ -11,7 +11,7 @@
  * 3. Self-Improvement Loop - Track outcomes, identify bottlenecks, optimise
  */
 
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getOrchestrator, registerWorkflow } from './core/orchestrator';
 import { getDefaultProvider } from './providers';
@@ -232,7 +232,7 @@ export class SuperOrchestrator {
     steps: WorkflowChainStep[],
     contextData?: Record<string, unknown>
   ): Promise<ChainExecution> {
-    const chainId = uuidv4();
+    const chainId = randomUUID();
     const chain: ChainExecution = {
       id: chainId,
       name,
@@ -406,7 +406,7 @@ export class SuperOrchestrator {
     results: Array<{ workflowType: WorkflowType; jobId: string; status: AgentJobStatus }>;
     totalDurationMs: number;
   }> {
-    const executionId = uuidv4();
+    const executionId = randomUUID();
     const startTime = Date.now();
     const orchestrator = getOrchestrator();
 
@@ -581,7 +581,7 @@ export class SuperOrchestrator {
 
       // Execute the chain
       const result = await this.executeChain('Morning Claims Processing', steps, {
-        batchId: uuidv4(),
+        batchId: randomUUID(),
         processedAt: new Date().toISOString(),
       });
 
@@ -927,7 +927,7 @@ export class SuperOrchestrator {
     // Performance recommendations
     if (metrics.p95DurationMs > 120000) {
       recommendations.push({
-        id: uuidv4(),
+        id: randomUUID(),
         type: 'PERFORMANCE',
         priority: 'HIGH',
         title: 'Reduce P95 latency',
@@ -944,7 +944,7 @@ export class SuperOrchestrator {
         : 100;
     if (successRate < 95) {
       recommendations.push({
-        id: uuidv4(),
+        id: randomUUID(),
         type: 'RELIABILITY',
         priority: 'CRITICAL',
         title: 'Improve execution success rate',
@@ -957,7 +957,7 @@ export class SuperOrchestrator {
     // Cost recommendations
     if (metrics.averageStepsPerChain > 5) {
       recommendations.push({
-        id: uuidv4(),
+        id: randomUUID(),
         type: 'COST',
         priority: 'MEDIUM',
         title: 'Optimise chain length',
@@ -1005,7 +1005,7 @@ Generate 2-3 actionable recommendations in JSON format:
           if (parsed.recommendations) {
             for (const rec of parsed.recommendations) {
               recommendations.push({
-                id: uuidv4(),
+                id: randomUUID(),
                 type: rec.type || 'QUALITY',
                 priority: rec.priority || 'MEDIUM',
                 title: rec.title || 'AI Recommendation',
