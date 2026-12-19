@@ -14,7 +14,7 @@ export class PerformanceTestingAgent {
       prompt: `Run load tests (2x, 5x, 10x target traffic via k6/Artillery), test DB performance under load, cache effectiveness, identify bottlenecks, optimize auto-scaling, test DR procedures, validate backup/restore, generate report. Target: <1s response, 99.9% uptime.`,
       tools: ['Bash', 'WebFetch'],
       skills: ['phase23-infrastructure', 'deployment-procedures'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 }

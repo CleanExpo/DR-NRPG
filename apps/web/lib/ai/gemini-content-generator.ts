@@ -59,7 +59,7 @@ class GeminiContentGenerator {
     this.client = new GoogleGenerativeAI(this.apiKey);
     // Note: Using Gemini 2.5 Flash for now (API limitation)
     // TODO: Upgrade to gemini-3-pro when available
-    this.model = this.client.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    this.model = this.client.getGenerativeModel({ model: 'gemini-3.8-flash' });
   }
 
   /**

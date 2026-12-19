@@ -45,7 +45,7 @@ Authentication:
 `,
       tools: ['Read', 'Write', 'Edit', 'Bash'],
       skills: ['authentication-patterns', 'nextjs-app-router-patterns', 'api-design-patterns'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 
