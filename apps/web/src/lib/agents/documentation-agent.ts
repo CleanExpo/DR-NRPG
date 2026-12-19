@@ -42,7 +42,7 @@ Documentation standards:
 `,
       tools: ['Read', 'Write', 'Edit', 'Grep'],
       skills: ['api-design-patterns', 'deployment-procedures'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

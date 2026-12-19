@@ -53,7 +53,7 @@ All tests must pass before deployment approval.
 `,
       tools: ['Bash', 'WebFetch'],
       skills: ['testing-strategies'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

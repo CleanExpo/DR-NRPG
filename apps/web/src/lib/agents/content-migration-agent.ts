@@ -47,7 +47,7 @@ Safety: Commit after each category for granular rollback.
 `,
       tools: ['Read', 'Write', 'Edit', 'Bash'],
       skills: ['mergance-integration', 'australian-business-validator', 'iicrc-validator', 'fact-checker'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

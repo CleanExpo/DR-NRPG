@@ -23,7 +23,7 @@ export class AnthropicProvider extends BaseAIProvider {
     const defaultConfig: AIProviderConfig = {
       type: 'anthropic',
       apiKey: process.env.ANTHROPIC_API_KEY,
-      model: process.env.AGENT_DEFAULT_MODEL || 'claude-sonnet-4-20250514',
+      model: process.env.AGENT_DEFAULT_MODEL || 'claude-sonnet-5-5',
       temperature: 0.1,
       maxTokens: 4096,
       timeout: parseInt(process.env.AGENT_TIMEOUT_MS || '55000', 10),
