@@ -194,7 +194,7 @@ async function handleStreamingResponse(
           let fullContent = '';
 
           for await (const chunk of streamResponse) {
-            const content = typeof chunk.content === 'string' ? chunk.content : '';
+            const content = messageText(chunk);
             if (content) {
               fullContent += content;
               // Send chunk as SSE data

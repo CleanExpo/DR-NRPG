@@ -70,6 +70,17 @@ describe('AnthropicProvider default request', () => {
     expect(bodies[0]).not.toHaveProperty('temperature')
     expect(messageText(reply)).toBe('HELLO')
   })
+
+  it('streams only the answer text, chunk by chunk', async () => {
+    const provider = new AnthropicProvider({ apiKey: 'test-key-not-real' })
+    let streamed = ''
+    for await (const chunk of await provider.getModel().stream([new HumanMessage('Hi')])) {
+      streamed += messageText(chunk)
+    }
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0]).not.toHaveProperty('temperature')
+    expect(streamed).toBe('HELLO')
+  })
 })
 
 describe('messageText', () => {
