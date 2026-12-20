@@ -2,6 +2,8 @@
 
 ## Act on the request
 
+Start every task with `/spm`; it picks skills from the skills library index. Don't load skills that aren't needed.
+
 When Phill asks for something, deliver the whole thing, not the smallest version of it: research how the best teams do it, then design it, build the back end, wire it up and test it end to end. Go past the literal ask. Add what he hasn't thought of, and show him what is possible that he didn't know about. Never ask whether to do the next step of something he has already asked for. Stop and ask only before you spend money, change production or live data, use or create a secret, delete something, or merge. If a detail is missing, pick the sensible default, say which one in one line, and keep going.
 
 ## Project Identity
@@ -16,7 +18,7 @@ When Phill asks for something, deliver the whole thing, not the smallest version
 
 | Directory | Purpose |
 |-----------|---------|
-| `.claude/agents/` | 27 specialist agents — see Agent Roster below |
+| `.claude/agents/` | 27 specialist agents — each file carries its own description; the roster table is in `docs/agent/claude-reference.md` |
 | `.claude/blueprints/` | Task blueprints: `feature`, `bugfix`, `migration`, `refactor` |
 | `.claude/commands/` | Slash commands: `/verify`, `/minion`, `/audit`, `/ralph`, etc. |
 | `.claude/data/` | Design tokens, toolsheds, trusted sources, verified claims |
@@ -100,12 +102,12 @@ cat .claude/memory/architectural-decisions.md
 
 ## More, on demand
 
-These sections moved, word for word, to `docs/agent/claude-reference.md` so they no longer load into every session. Open that file when your task touches one of them:
+These sections moved, word for word, to `docs/agent/claude-reference.md` so they no longer load into every session. Each line says when you must open it:
 
-- Agent Roster
-- OMX Workflow Protocols (DR-324)
-- RALPLAN-DR: [BUILD-XXX]
-- Karpathy-Inspired Coding Guidelines
-- Sub-agent doctrine (persistent specialists)
+- Agent Roster — open before dispatching or choosing an agent
+- OMX Workflow Protocols (DR-324) — open before any BUILD task (its clarification gate and execution protocol apply to all BUILDs)
+- RALPLAN-DR: [BUILD-XXX] — open when writing any P0/P1 BUILD plan (a P0/P1 plan without this block is not approved)
+- Karpathy-Inspired Coding Guidelines — open before writing or changing code
+- Sub-agent doctrine (persistent specialists) — open before starting a subagent or multi-round agent work
 
 Agent roster details live in `.claude/agents/` (each agent file has its own description), so the roster table was not needed here.
