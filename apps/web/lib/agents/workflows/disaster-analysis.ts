@@ -8,6 +8,7 @@ import { BaseMessage, HumanMessage, AIMessage, SystemMessage } from '@langchain/
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { registerWorkflow, WorkflowExecutionConfig } from '../core/orchestrator';
 import { DisasterScenario, DisasterAnalysisState, WorkflowError } from '../types';
+import { messageText } from '@/lib/ai/message-text';
 
 // State annotation for the disaster analysis workflow
 const DisasterAnalysisAnnotation = Annotation.Root({
@@ -104,7 +105,7 @@ Respond with ONLY a JSON object: {"disasterType": "string", "secondaryImpacts": 
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -152,7 +153,7 @@ Respond with ONLY a JSON object: {"severityScore": number (1-10), "riskFactors":
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -194,7 +195,7 @@ Respond with ONLY a JSON object: {"immediateActions": ["action 1", "action 2", .
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -241,7 +242,7 @@ Respond with ONLY a JSON object: {
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

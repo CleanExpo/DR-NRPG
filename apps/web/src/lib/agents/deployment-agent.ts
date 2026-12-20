@@ -62,7 +62,7 @@ Deployment strategies:
 `,
       tools: ['Bash', 'WebFetch'],
       skills: ['deployment-procedures', 'error-handling-patterns'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

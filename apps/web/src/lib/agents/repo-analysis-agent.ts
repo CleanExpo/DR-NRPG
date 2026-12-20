@@ -76,7 +76,7 @@ Safety First: Never overwrite without backup.
 `,
       tools: ['Read', 'Grep', 'Bash'],
       skills: ['mergance-integration', 'fact-checker'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

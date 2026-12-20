@@ -136,7 +136,7 @@ async function regenerateUpholsteryImage(): Promise<void> {
   try {
     // Use Gemini 3 Pro for image generation (matching original script)
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3-pro-image-preview', // Nano Banana Pro
+      model: 'gemini-3-pro-image', // Nano Banana Pro
     });
 
     const result = await model.generateContent(UPHOLSTERY_IMAGE_SPEC.prompt);

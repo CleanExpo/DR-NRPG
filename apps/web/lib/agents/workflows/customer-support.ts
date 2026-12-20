@@ -9,6 +9,7 @@ import { BaseMessage, HumanMessage, AIMessage, SystemMessage } from '@langchain/
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { registerWorkflow, WorkflowExecutionConfig } from '../core/orchestrator';
 import { SupportQuery, WorkflowError } from '../types';
+import { messageText } from '@/lib/ai/message-text';
 
 // State annotation for the customer support workflow
 const CustomerSupportAnnotation = Annotation.Root({
@@ -112,7 +113,7 @@ Return JSON: {intent: "string", sentiment: "positive|neutral|negative|urgent", c
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -166,7 +167,7 @@ ${state.category === 'insurance_query' ? `
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -228,7 +229,7 @@ ${state.category === 'insurance_query' ? `
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -287,7 +288,7 @@ Return JSON: {escalate: boolean, reason: "brief reason if true", urgency: "low|m
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

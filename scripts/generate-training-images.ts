@@ -2,7 +2,7 @@
  * Training Module Image Generation Script
  *
  * Generates professional images for all 24 NRPG training modules using
- * Google Gemini Nano Banana Pro (gemini-3-pro-image-preview)
+ * Google Gemini Nano Banana Pro (gemini-3-pro-image)
  *
  * Estimated: 92 images total (~$12-22 AUD)
  */
@@ -1576,7 +1576,7 @@ async function generateImage(spec: ImageSpec, outputDir: string, skipExisting: b
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3-pro-image-preview', // Nano Banana Pro - from YOUR documentation
+      model: 'gemini-3-pro-image', // Nano Banana Pro - from YOUR documentation
     });
 
     const result = await model.generateContent(spec.prompt);

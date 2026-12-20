@@ -23,9 +23,11 @@ export class AnthropicProvider extends BaseAIProvider {
     const defaultConfig: AIProviderConfig = {
       type: 'anthropic',
       apiKey: process.env.ANTHROPIC_API_KEY,
-      model: process.env.AGENT_DEFAULT_MODEL || 'claude-sonnet-4-20250514',
-      temperature: 0.1,
-      maxTokens: 4096,
+      model: process.env.AGENT_DEFAULT_MODEL || 'claude-sonnet-5-5',
+      // No temperature: Claude Opus 4.7 and later (including the Sonnet 5 default)
+      // reject a non-default temperature, and @langchain/anthropic throws before
+      // sending. maxTokens covers thinking as well as the answer.
+      maxTokens: 8192,
       timeout: parseInt(process.env.AGENT_TIMEOUT_MS || '55000', 10),
     };
 
@@ -48,8 +50,7 @@ export class AnthropicProvider extends BaseAIProvider {
     return new ChatAnthropic({
       modelName: this.config.model,
       anthropicApiKey: this.config.apiKey,
-      temperature: this.config.temperature ?? 0.1,
-      maxTokens: this.config.maxTokens ?? 4096,
+      maxTokens: this.config.maxTokens ?? 8192,
       // Enable streaming for better UX
       streaming: true,
     });

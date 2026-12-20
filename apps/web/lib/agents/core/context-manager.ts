@@ -4,6 +4,7 @@
 
 import { BaseMessage, HumanMessage, AIMessage, SystemMessage } from '@langchain/core/messages';
 import { AgentState, AgentMetadata, WorkflowType } from '../types';
+import { messageText } from '@/lib/ai/message-text';
 
 export interface ContextUpdate {
   key: string;
@@ -201,11 +202,11 @@ export class ContextManager {
     // Update conversation history from messages
     state.messages.forEach((msg) => {
       if (msg instanceof HumanMessage) {
-        this.addConversationTurn('human', msg.content as string);
+        this.addConversationTurn('human', messageText(msg));
       } else if (msg instanceof AIMessage) {
-        this.addConversationTurn('ai', msg.content as string);
+        this.addConversationTurn('ai', messageText(msg));
       } else if (msg instanceof SystemMessage) {
-        this.addConversationTurn('system', msg.content as string);
+        this.addConversationTurn('system', messageText(msg));
       }
     });
   }

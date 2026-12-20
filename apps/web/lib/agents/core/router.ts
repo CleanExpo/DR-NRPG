@@ -11,6 +11,7 @@ import {
   RouterConfig,
   AgentError,
 } from '../types';
+import { messageText } from '@/lib/ai/message-text';
 
 // Keywords and patterns for each workflow type
 const WORKFLOW_PATTERNS: Record<WorkflowType, RegExp[]> = {
@@ -185,9 +186,7 @@ Respond with ONLY a JSON object in this exact format (no markdown, no explanatio
     try {
       const response = await this.model.invoke([new HumanMessage(prompt)]);
       const content =
-        typeof response.content === 'string'
-          ? response.content
-          : JSON.stringify(response.content);
+        messageText(response);
 
       // Parse JSON response
       const jsonMatch = content.match(/\{[\s\S]*\}/);

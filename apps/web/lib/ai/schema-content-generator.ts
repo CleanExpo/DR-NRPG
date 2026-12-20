@@ -110,7 +110,7 @@ class SchemaContentGenerator {
     }
 
     this.client = new GoogleGenerativeAI(this.apiKey);
-    this.model = this.client.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    this.model = this.client.getGenerativeModel({ model: 'gemini-3.8-flash' });
   }
 
   /**
