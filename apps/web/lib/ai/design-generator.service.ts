@@ -101,10 +101,10 @@ class DesignGeneratorService {
     }
 
     this.client = new GoogleGenerativeAI(this.apiKey);
-    // ✅ UPGRADED: Now using Gemini 3 Pro Image Preview for image generation
+    // ✅ UPGRADED: Now using Gemini 3 Pro Image for image generation
     // This enables professional-grade icon, portrait, and asset generation
-    // Model: gemini-3-pro-image-preview (supports both image generation and understanding)
-    this.model = this.client.getGenerativeModel({ model: 'gemini-3-pro-image-preview' });
+    // Model: gemini-3-pro-image (supports both image generation and understanding)
+    this.model = this.client.getGenerativeModel({ model: 'gemini-3-pro-image' });
 
     this.assetDir = assetDir || path.join(process.cwd(), 'public', 'generated-assets');
     this.ensureAssetDir();

@@ -339,7 +339,7 @@ async function regenerateImage(spec: ImageSpec, outputDir: string): Promise<bool
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3-pro-image-preview',
+      model: 'gemini-3-pro-image',
     });
 
     const result = await model.generateContent(spec.prompt);

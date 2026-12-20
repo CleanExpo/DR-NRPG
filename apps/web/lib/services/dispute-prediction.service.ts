@@ -19,6 +19,7 @@
 import { prisma } from '@/lib/prisma';
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // Types and Interfaces
@@ -1180,7 +1181,7 @@ Focus on actionable insights. Use Australian English.`;
     ]);
 
     const content =
-      typeof response.content === 'string' ? response.content : '';
+      messageText(response);
     return content.trim() || generateFallbackReasoning(riskScore, primaryRisks);
   } catch (error) {
     console.error('Error generating reasoning:', error);

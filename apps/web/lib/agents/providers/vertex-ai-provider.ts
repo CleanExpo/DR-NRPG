@@ -178,7 +178,7 @@ export class VertexAIProvider extends BaseAIProvider {
    *
    * For Australian disaster recovery, we recommend:
    * - gemini-3.8-flash: Best balance of cost, speed, and accuracy (DEFAULT)
-   * - gemini-4-argon: Higher accuracy for complex damage assessment (costly)
+   * - gemini-4-carbon: Higher accuracy for complex damage assessment (costly)
    */
   static getRecommendedModel(): string {
     return 'gemini-3.8-flash';
@@ -223,7 +223,7 @@ To use Vertex AI with Gemini models, you need:
 
 4. **Model Selection (Optional):**
    - Set GEMINI_MODEL=gemini-3.8-flash (default)
-   - Options: gemini-3.8-flash, gemini-4-argon, gemini-3.5-flash-lite
+   - Options: gemini-3.8-flash, gemini-4-carbon, gemini-3.5-flash-lite
 
 Example .env configuration:
 \`\`\`env

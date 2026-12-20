@@ -1,6 +1,6 @@
 /**
  * Generate ALL NRPG platform assets using Google Gemini (December 2025)
- * - Nano Banana Pro (gemini-3-pro-image-preview) for images
+ * - Nano Banana Pro (gemini-3-pro-image) for images
  * - Veo 3.1 (veo-3.1-generate-preview) for videos
  */
 
