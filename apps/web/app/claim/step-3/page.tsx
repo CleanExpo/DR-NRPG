@@ -44,6 +44,12 @@ import {
 import { GA4_EVENTS, trackEventAndWait } from '@/lib/analytics';
 import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form';
 
+/** The answers of a claim as they are sent, to tell whether it is still the claim that was sent. */
+const answersOf = (claim: ReturnType<typeof loadClaimProgress>) => {
+  const details = detailsInsuranceSchema.safeParse(claim?.step3);
+  return JSON.stringify([claim?.reference, claim?.step1, claim?.step2, details.success ? details.data : claim?.step3]);
+};
+
 export default function ClaimStep3Page() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -58,14 +64,6 @@ export default function ClaimStep3Page() {
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const sending = React.useRef(false);
   const problem = React.useRef<HTMLDivElement>(null);
-  const open = React.useRef(false);
-
-  React.useEffect(() => {
-    open.current = true;
-    return () => {
-      open.current = false;
-    };
-  }, []);
 
   React.useEffect(() => {
     if (submitError) problem.current?.scrollIntoView({ block: 'center' });
@@ -157,7 +155,7 @@ export default function ClaimStep3Page() {
     if (!captchaToken || photosOnTheWay || sending.current) return;
     // The date may have been cleared on step 1 since that step was finished.
     if (Number.isNaN(new Date(existingState?.step1?.incidentDate ?? '').getTime())) {
-      setSubmitError('Please go back to step 1 and tell us when this happened. Nothing has been sent yet.');
+      setSubmitError('Please go back to step 1 and tell us when this happened.');
       return;
     }
     sending.current = true;
@@ -184,10 +182,10 @@ export default function ClaimStep3Page() {
       (reply) => reply.claimId === state.reference,
     );
 
-    // They went back and may have changed the claim. Those answers stay. Sending them says that this claim was already saved.
-    if (!open.current) return;
-
     if (outcome.kind === 'saved') {
+      // They may have gone back and changed the claim, or somebody else may be here now. Then what is there stays. Sending a
+      // changed claim says that this one was already saved, with its reference.
+      if (answersOf(loadClaimProgress()) !== answersOf(state)) return;
       saveClaimReceipt({
         reference: state.reference!,
         emailSent: outcome.data.emailSent === true,

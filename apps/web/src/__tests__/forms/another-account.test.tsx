@@ -33,7 +33,7 @@ import ContractorPreferencesPage from '@/app/dashboard/contractor/preferences/pa
 
 const contractorRecord = (userId: string, locations: string[]) => ({
   userId, locations, serviceCategories: [], expertise: [], experience: null, background: null, hourlyRate: null,
-  availability: null, maxDistance: null, isOnboardingComplete: false,
+  availability: null, maxDistance: null, isOnboardingComplete: false, selectedTheme: null, brandingColor: null,
 });
 const sent: { body: any; headers: any }[] = [];
 let answers: Record<string, unknown>;

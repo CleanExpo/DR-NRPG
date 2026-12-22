@@ -53,6 +53,7 @@ it('the claim pages wait until it is known who is here', () => {
 
 it('shows nothing kept from before until the page knows who is here, then only what is theirs', () => {
   storage.keepClaimFor('a');
+  draft();
   storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
   jest.isolateModules(() => {
     // The next page load in the same tab: the same storage, and code that has not been told anything.
@@ -66,6 +67,18 @@ it('shows nothing kept from before until the page knows who is here, then only w
     expect(heard).toHaveBeenCalledTimes(1);
     expect(fresh.toldWhoIsHere()).toBe(true);
     expect(fresh.loadClaimReceipt()).toBeNull();
+    expect(fresh.loadClaimProgress()).toBeNull();
+  });
+});
+
+it('gives the kept claim back to the person it belongs to', () => {
+  storage.keepClaimFor('a');
+  draft();
+  jest.isolateModules(() => {
+    const fresh = jest.requireActual('@/lib/claim-wizard/storage') as typeof storage;
+    expect(fresh.loadClaimProgress()).toBeNull();
+    fresh.keepClaimFor('a');
+    expect(fresh.loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
   });
 });
 
@@ -107,6 +120,37 @@ describe('step 3', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['nothing was touched', () => {}],
+    ['only the Back button was pressed', () => fireEvent.click(screen.getByRole('button', { name: /back/i }))],
+  ])('a late answer clears the claim that was sent when %s, so the next person never sees it', async (_name, leave) => {
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    leave();
+    page.unmount();
+    mockPush.mockClear();
+    await act(async () => answer(saved));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`));
+    expect(storage.loadClaimProgress()).toBeNull();
+    expect(storage.loadClaimReceipt()?.reference).toBe(REFERENCE);
+  });
+
+  it('a late answer shows no receipt to the next account', async () => {
+    storage.keepClaimFor('a');
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    page.unmount();
+    storage.keepClaimFor('b');
+    await act(async () => {
+      answer(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(storage.loadClaimReceipt()).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
   it('an answer to the page that is still open clears the claim and moves on', async () => {
     draft();
     await send();
@@ -122,6 +166,8 @@ describe('step 3', () => {
     draft({ step1: { ...step1, incidentDate: '' } });
     await send();
     expect(await screen.findByText(/when this happened/i)).toBeInTheDocument();
+    // An earlier send may have arrived, so the page does not say that nothing was sent.
+    expect(screen.queryByText(/nothing has been sent/i)).toBeNull();
     expect(global.fetch).not.toHaveBeenCalled();
     act(() => captcha?.('token'));
     await waitFor(() => expect(screen.getByRole('button', { name: /submit claim/i })).not.toBeDisabled());

@@ -37,11 +37,11 @@ export const setupProblemText = (error: unknown) =>
 const RECORD = {
   '/api/user/preferences': {
     lists: ['interests', 'serviceTypes'],
-    words: ['budgetRange', 'urgencyLevel', 'communicationStyle'],
+    words: ['budgetRange', 'urgencyLevel', 'communicationStyle', 'selectedTheme', 'brandingColor'],
   },
   '/api/contractor/preferences': {
     lists: ['serviceCategories', 'locations', 'expertise'],
-    words: ['experience', 'background', 'hourlyRate', 'availability', 'maxDistance'],
+    words: ['experience', 'background', 'hourlyRate', 'availability', 'maxDistance', 'selectedTheme', 'brandingColor'],
   },
 };
 

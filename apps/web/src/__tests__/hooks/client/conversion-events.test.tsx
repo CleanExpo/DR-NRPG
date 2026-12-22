@@ -53,21 +53,21 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ register: mockRegister }),
 }));
 
-jest.mock('@/lib/claim-wizard/storage', () => ({
-  loadClaimProgress: () => ({
+jest.mock('@/lib/claim-wizard/storage', () => {
+  // It keeps what it is given, as the real one does: the page compares the kept claim with the one it sent.
+  let claim: object = {
     completedSteps: [1, 2],
-    step1: { disasterType: 'water-damage', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' },
-    step2: { name: 'Pat Example', email: 'pat@example.com', suburb: 'Example', postcode: '4000' },
-  }),
-  updateClaimProgress: (change: object) => ({
-    step1: { disasterType: 'water-damage', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' },
-    step2: { name: 'Pat Example', email: 'pat@example.com', suburb: 'Example', postcode: '4000' },
     reference: 'C0123456789ABCDE',
-    ...change,
-  }),
-  saveClaimReceipt: jest.fn(),
-  clearClaimProgress: jest.fn(),
-}));
+    step1: { disasterType: 'water-damage', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' },
+    step2: { name: 'Pat Example', email: 'pat@example.com', suburb: 'Example', postcode: '4000' },
+  };
+  return {
+    loadClaimProgress: () => claim,
+    updateClaimProgress: (change: object) => (claim = { ...claim, ...change }),
+    saveClaimReceipt: jest.fn(),
+    clearClaimProgress: jest.fn(),
+  };
+});
 
 jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <>{children}</>,

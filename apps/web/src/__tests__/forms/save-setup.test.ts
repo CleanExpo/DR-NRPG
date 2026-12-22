@@ -26,11 +26,11 @@ it.each<[string, Response | Error, RegExp]>([
 describe('reading stored set-up answers', () => {
   const contractor = {
     userId: 'u1', serviceCategories: [], locations: ['Ipswich'], expertise: [], experience: null, background: null,
-    hourlyRate: null, availability: '24-7', maxDistance: null, isOnboardingComplete: true,
+    hourlyRate: null, availability: '24-7', maxDistance: null, isOnboardingComplete: true, selectedTheme: null, brandingColor: null,
   };
   const client = {
     userId: 'u1', interests: [], serviceTypes: ['water-damage'], budgetRange: null, urgencyLevel: null,
-    communicationStyle: null, isOnboardingComplete: true,
+    communicationStyle: null, isOnboardingComplete: true, selectedTheme: null, brandingColor: null,
   };
   const answer = (status: number, body: string) => {
     global.fetch = jest.fn(async () => ({ ok: status < 300, status, json: async () => JSON.parse(body) })) as never;
