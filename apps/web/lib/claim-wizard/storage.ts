@@ -205,8 +205,9 @@ export function forgetClaim(): void {
 }
 
 /**
- * Called whenever this page learns who is signed in, or that nobody is. Work begun as a visitor becomes theirs. Work that
- * another account owns goes, and this says so.
+ * Called whenever this page learns who is signed in, or that nobody is. A claim begun as a visitor becomes theirs. A
+ * visitor's receipt does not: it was given to whoever sent that claim, and that may be somebody else. Work that another account
+ * owns goes, and this says so.
  */
 export function keepClaimFor(account: string | null): boolean {
   signedIn = account;
@@ -217,6 +218,8 @@ export function keepClaimFor(account: string | null): boolean {
     if (account && owner && owner !== account) {
       forget(key);
       removed = true;
+    } else if (account && !owner && key === RECEIPT_KEY) {
+      forget(key);
     } else if (work) {
       try {
         keep(key, JSON.stringify({ ...JSON.parse(work), owner: owner ?? account }));

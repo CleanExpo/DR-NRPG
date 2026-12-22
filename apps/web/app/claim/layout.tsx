@@ -14,12 +14,13 @@ export default function ClaimLayout({ children }: { children: React.ReactNode })
   const path = usePathname();
 
   // A claim that was saved after they left the claim pages: its receipt comes before a new claim.
+  const receipt = told && path !== '/claim/success' ? loadClaimReceipt() : null;
+  const first = receipt && !receipt.seen ? receipt.reference : null;
   React.useEffect(() => {
-    const receipt = told ? loadClaimReceipt() : null;
-    if (receipt && !receipt.seen && path !== '/claim/success') router.replace(`/claim/success?claimId=${receipt.reference}`);
-  }, [told, path, router]);
+    if (first) router.replace(`/claim/success?claimId=${first}`);
+  }, [first, router]);
 
-  if (told) return <>{children}</>;
+  if (told && !first) return <>{children}</>;
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
       <div className="max-w-2xl mx-auto">

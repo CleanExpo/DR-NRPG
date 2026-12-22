@@ -36,9 +36,9 @@ function ClaimSuccessContent() {
   const [receipt, setReceipt] = React.useState<ClaimReceipt | null | undefined>(undefined);
   React.useEffect(() => {
     const kept = loadClaimReceipt();
-    if (kept) saveClaimReceipt({ ...kept, seen: true });
+    if (kept?.reference === claimId && !kept?.seen) saveClaimReceipt({ ...kept!, seen: true });
     setReceipt(kept);
-  }, []);
+  }, [claimId]);
 
   if (receipt === undefined) return <ClaimSuccessLoading />;
 

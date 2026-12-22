@@ -5,13 +5,14 @@ import ClaimStep3Page from '@/app/claim/step-3/page';
 import ClaimSuccessPage from '@/app/claim/success/page';
 import * as storage from '@/lib/claim-wizard/storage';
 
+let mockClaimId = 'C0123456789ABCDE';
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockRouter = { push: mockPush, replace: mockReplace };
 jest.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   usePathname: () => '/claim/step-3',
-  useSearchParams: () => new URLSearchParams('claimId=C0123456789ABCDE'),
+  useSearchParams: () => new URLSearchParams(`claimId=${mockClaimId}`),
 }));
 jest.mock('@/lib/analytics', () => ({ GA4_EVENTS: {}, trackEventAndWait: async () => undefined }));
 jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({
@@ -83,6 +84,28 @@ it('gives the kept claim back to the person it belongs to', () => {
     fresh.keepClaimFor('a');
     expect(fresh.loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
   });
+});
+
+it('a visitor\'s receipt never goes to the person who signs in next, and their unsent claim does', () => {
+  storage.keepClaimFor(null);
+  draft();
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
+  expect(storage.keepClaimFor('b')).toBe(false);
+  expect(storage.loadClaimReceipt()).toBeNull();
+  expect(storage.loadClaimProgress()?.reference).toBe(REFERENCE);
+});
+
+it('the receipt comes before the form, and an older confirmation does not use it up', async () => {
+  storage.keepClaimFor(null);
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: false, searchStarted: true });
+  mockClaimId = 'CAAAAAAAAAAAAAAA';
+  const older = render(<ClaimSuccessPage />);
+  expect(await screen.findByText('We cannot show a claim here')).toBeInTheDocument();
+  older.unmount();
+  mockClaimId = REFERENCE;
+  render(<ClaimLayout><p>the form</p></ClaimLayout>);
+  expect(screen.queryByText('the form')).toBeNull();
+  expect(mockReplace).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`);
 });
 
 describe('step 3', () => {

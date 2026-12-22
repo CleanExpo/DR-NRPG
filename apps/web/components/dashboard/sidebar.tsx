@@ -49,7 +49,8 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
     setSidebarOpen(false);
   };
 
-  const SidebarContent = () => (
+  // Not a component of its own: one made here would be new on every redraw, and the sign-out message would be lost with it.
+  const content = (
     <div className="flex flex-col h-full bg-gray-900 border-r border-gray-800">
       {/* Logo/Header */}
       <div className="p-6 border-b border-gray-800">
@@ -113,13 +114,13 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
     <>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-full w-64 z-30">
-        <SidebarContent />
+        {content}
       </aside>
 
       {/* Mobile Sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="p-0 w-64">
-          <SidebarContent />
+          {content}
         </SheetContent>
       </Sheet>
     </>

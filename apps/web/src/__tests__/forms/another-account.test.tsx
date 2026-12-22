@@ -131,7 +131,8 @@ describe('a claim being written', () => {
     type();
     expect(keepClaimFor('b')).toBe(false);
     expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
-    expect(loadClaimReceipt()?.reference).toBe('C0123456789ABCDE');
+    // The receipt was given to whoever sent that claim, which may be somebody else.
+    expect(loadClaimReceipt()).toBeNull();
     expect(keepClaimFor('c')).toBe(true); // It is b's now.
     expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
   });
