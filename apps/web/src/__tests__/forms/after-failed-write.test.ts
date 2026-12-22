@@ -11,12 +11,28 @@ const store: { rows: Record<string, Row[]>; fault: '' | 'refused' | 'answer lost
 const matches = (row: Row, where: Row) =>
   Object.entries(where).every(([key, value]) => (value && value.in ? value.in.includes(row[key]) : row[key] === value));
 
+let meeting: (() => Promise<void>) | null = null;
+/** The first two readers wait for each other. Later ones pass. */
+const twoReadersMeet = () => {
+  let here = 0;
+  let open = () => {};
+  const both = new Promise<void>((resolve) => (open = resolve));
+  return async () => {
+    here += 1;
+    if (here === 2) open();
+    if (here <= 2) await both;
+  };
+};
+
 /** A table that behaves like the real one for unique ids and for the fault asked for. */
 function table(name: string, unique = 'id') {
   const rows = () => (store.rows[name] ??= []);
   const read = async ({ where }: Row) => {
     if (store.fault === 'gone') throw new Error('database gone');
-    return rows().find((row) => matches(row, where)) ?? null;
+    const found = rows().find((row) => matches(row, where)) ?? null;
+    // Both sends read the empty queue before either may write to it.
+    if (name === 'jobs' && meeting) await meeting();
+    return found;
   };
   const write = async (change: () => any) => {
     if (store.fault === 'gone' || store.fault === 'refused') throw new Error('write refused');
@@ -25,7 +41,7 @@ function table(name: string, unique = 'id') {
     return result;
   };
   const add = (data: Row) => {
-    const row = { id: `new-${rows().length}`, ...data };
+    const row: Row = { ...data, id: data.id ?? `new-${rows().length}` };
     if (rows().some((other) => other[unique] === row[unique])) throw Object.assign(new Error('taken'), { code: 'P2002' });
     rows().push(row);
     return row;
@@ -94,11 +110,11 @@ import { POST as clientSetup } from '@/app/api/user/preferences/route';
 import { POST as contractorSetup } from '@/app/api/contractor/preferences/route';
 
 let caller = 0;
-const send = async (handler: (request: NextRequest) => Promise<Response>, body: unknown) => {
+const send = async (handler: (request: NextRequest) => Promise<Response>, body: unknown, headers = {}) => {
   const reply = await handler(
     new NextRequest('http://localhost/api', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-forwarded-for': `203.0.113.${(caller += 1) % 250}` },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': `203.0.113.${(caller += 1) % 250}`, ...headers },
       body: JSON.stringify(body),
     })
   );
@@ -128,6 +144,7 @@ const routes: [string, () => ReturnType<typeof send>][] = [
 beforeEach(() => {
   store.rows = {};
   store.fault = '';
+  meeting = null;
   mockMail.mockClear();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -186,13 +203,14 @@ it('contractor answers stored with their profile, answer lost: saved', async () 
 
 describe('one claim sent twice at the same moment', () => {
   it('is saved once, searched for once, and both sends get the receipt', async () => {
+    meeting = twoReadersMeet();
     const replies = await Promise.all([send(claim, claimBody()), send(claim, claimBody())]);
     expect(replies.map((reply) => [reply.status, reply.body.claimId, reply.body.searchStarted])).toEqual([
       [201, REFERENCE, true],
       [201, REFERENCE, true],
     ]);
     expect(store.rows.claims).toHaveLength(1);
-    expect(store.rows.jobs).toHaveLength(1);
+    expect(store.rows.jobs.map((job) => job.id)).toEqual([`search-${REFERENCE}`]);
   });
 
   it('with a different suburb is a correction, not a lost claim', async () => {
@@ -237,4 +255,15 @@ it('an enquiry that was changed is never thanked for the earlier one, whatever t
     status: 409,
     body: { success: false },
   });
+});
+
+it.each([
+  ['client', clientSetup, 'clientAnswers'],
+  ['contractor', contractorSetup, 'contractorAnswers'],
+])('%s answers given for another account are refused, and nothing changes', async (_kind, route, rows) => {
+  store.rows[rows] = [{ id: 'p1', userId: 'u1', locations: ['Perth'], selectedTheme: 'dark' }];
+  const before = JSON.stringify(store.rows);
+  const reply = await send(route, { locations: ['Ipswich'], selectedTheme: 'light' }, { 'x-for-account': 'someone-else' });
+  expect(reply).toMatchObject({ status: 409, body: { success: false } });
+  expect(JSON.stringify(store.rows)).toBe(before);
 });

@@ -13,6 +13,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession, signOut } from 'next-auth/react';
+import { forgetClaim } from '@/lib/claim-wizard/storage';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -190,6 +191,7 @@ export default function SecuritySettingsPage() {
         setTwoFactorStatus({ twoFactorEnabled: false });
         setShowDisableConfirm(false);
         // Require re-authentication for security
+        forgetClaim();
         await signOut({ redirect: true, callbackUrl: '/login' });
       } else {
         throw new Error('Failed to disable 2FA');
@@ -309,7 +311,10 @@ export default function SecuritySettingsPage() {
                 </p>
                 <Button
                   variant="outline"
-                  onClick={() => signOut({ redirect: true })}
+                  onClick={() => {
+                    forgetClaim();
+                    void signOut({ redirect: true });
+                  }}
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign Out

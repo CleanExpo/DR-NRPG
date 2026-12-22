@@ -33,9 +33,9 @@ function isAccountType(value: unknown): value is AccountType {
 }
 
 /** True only when the account's own record says no set-up answers are stored. A read that failed is not an empty record. */
-async function hasNoSetup(accountType: AccountType): Promise<boolean> {
+async function hasNoSetup(accountType: AccountType, account: string): Promise<boolean> {
   try {
-    return (await readSetup(accountType === 'CONTRACTOR' ? '/api/contractor/preferences' : '/api/user/preferences')) === null;
+    return (await readSetup(accountType === 'CONTRACTOR' ? '/api/contractor/preferences' : '/api/user/preferences', account)) === null;
   } catch {
     return false;
   }
@@ -136,12 +136,13 @@ export function SignupForm({
       setRegisteredUser(user);
       // Signed in to an account whose first answer was lost. If it already holds set-up answers it is an older account:
       // the blank questions must not write over them. An unreadable record goes to the dashboard, which asks again.
-      if (user.mayBeOlder && !(await hasNoSetup(formData.userType))) {
+      if (user.mayBeOlder && !(await hasNoSetup(formData.userType, user.id))) {
         router.push(formData.userType === 'CONTRACTOR' ? '/dashboard/contractor' : '/dashboard');
         return;
       }
       setSuccess(true);
-      if (formData.userType === 'CONTRACTOR') {
+      // Only a reply that proves a new account counts as a sign-up.
+      if (formData.userType === 'CONTRACTOR' && !user.mayBeOlder) {
         trackEvent(GA4_EVENTS.CONTRACTOR_SIGNUP, { event_category: 'Contractor', method: 'email' });
       }
       
@@ -202,7 +203,7 @@ export function SignupForm({
   const handleContractorOnboardingComplete = async (preferences: any) => {
       // This also opens the contractor's profile. Phone and address are asked for later, in profile set-up.
       // If it is not proven saved, this throws and the set-up screen says so and offers another try.
-      await saveSetup('/api/contractor/preferences', preferences);
+      await saveSetup('/api/contractor/preferences', preferences, registeredUser.id);
       setContractorPreferences(preferences);
       setShowContractorOnboarding(false);
       router.push('/dashboard/contractor');
@@ -214,7 +215,7 @@ export function SignupForm({
   };
 
   const handleClientOnboardingComplete = async (preferences: any) => {
-      setClientPreferences(await saveSetup('/api/user/preferences', preferences));
+      setClientPreferences(await saveSetup('/api/user/preferences', preferences, registeredUser.id));
       setShowClientOnboarding(false);
       router.push('/dashboard');
   };
@@ -265,7 +266,7 @@ export function SignupForm({
           <CardContent className="pt-6">
             <div className="text-center">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-white mb-2">Account created!</h2>
+              <h2 className="text-2xl font-bold text-white mb-2">{registeredUser?.mayBeOlder ? 'You are signed in' : 'Account created!'}</h2>
               <p className="text-gray-100">Next, a few questions to set up your account.</p>
               <div className="mt-4">
                 <Loader2 className="h-6 w-6 animate-spin mx-auto text-white" />

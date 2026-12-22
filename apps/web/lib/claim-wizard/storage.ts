@@ -158,6 +158,30 @@ export function clearClaimProgress(): void {
   }
 }
 
+const OWNER_KEY = 'nrpg-claim-owner';
+
+/** Signing out leaves nothing of a claim in this tab for the next person: not the answers, and not the receipt (UNI-4253). */
+export function forgetClaim(): void {
+  if (typeof window === 'undefined') return;
+  clearClaimProgress();
+  for (const key of [RECEIPT_KEY, OWNER_KEY]) {
+    inThisPage.delete(key);
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // This browser refuses storage, so nothing was kept there.
+    }
+  }
+}
+
+/** Called for whoever is signed in. A claim begun before signing in stays; one from another account goes. */
+export function keepClaimFor(account: string): void {
+  const owner = kept(OWNER_KEY);
+  if (owner === account) return;
+  if (owner) forgetClaim();
+  keep(OWNER_KEY, account);
+}
+
 /**
  * Check if there's saved progress
  */

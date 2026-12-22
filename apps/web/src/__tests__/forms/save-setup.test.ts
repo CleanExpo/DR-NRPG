@@ -9,12 +9,13 @@ const said = async (response: Response | Error) => {
     if (response instanceof Error) throw response;
     return response;
   }) as unknown as typeof fetch;
-  return saveSetup('/api/user/preferences', { locations: ['Ipswich'] }).then(() => 'saved', setupProblemText);
+  return saveSetup('/api/user/preferences', { locations: ['Ipswich'] }, 'u1').then(() => 'saved', setupProblemText);
 };
 
 it.each<[string, Response | Error, RegExp]>([
   ['the saved record', reply(200, '{"success":true,"preferences":{"userId":"u1","locations":["Ipswich"]}}'), /^saved$/],
   ['a record without the answers', reply(200, '{"success":true,"preferences":{"userId":"u1","locations":[]}}'), /could not confirm/],
+  ["another person's record", reply(200, '{"success":true,"preferences":{"userId":"u2","locations":["Ipswich"]}}'), /could not confirm/],
   ['valid JSON that holds no record', reply(200, '{"success":true}'), /could not confirm/],
   ['a gateway page', reply(200, '<html></html>'), /could not confirm/],
   ['a lost reply', new Error('connection reset'), /could not confirm/],
@@ -28,16 +29,17 @@ describe('reading stored set-up answers', () => {
   };
   it('gives the record, or null when the app says there is none', async () => {
     answer(200, '{"userId":"u1","locations":["Ipswich"]}');
-    expect(await readSetup('/api/contractor/preferences')).toMatchObject({ locations: ['Ipswich'] });
+    expect(await readSetup('/api/contractor/preferences', 'u1')).toMatchObject({ locations: ['Ipswich'] });
     answer(200, 'null');
-    expect(await readSetup('/api/contractor/preferences')).toBeNull();
+    expect(await readSetup('/api/contractor/preferences', 'u1')).toBeNull();
   });
   it.each([
     [200, '{}'],
+    [200, '{"userId":"u2"}'],
     [200, '<!doctype html>'],
     [503, 'null'],
   ])('never takes %s %s for an empty record', async (status, body) => {
     answer(status, body);
-    await expect(readSetup('/api/contractor/preferences')).rejects.toThrow();
+    await expect(readSetup('/api/contractor/preferences', 'u1')).rejects.toThrow();
   });
 });

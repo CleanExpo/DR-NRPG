@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth-middleware';
 import { handleUnexpectedError, handleValidationError } from '@/lib/api-errors';
 import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
+import { otherAccount } from '@/lib/forms/for-account';
 import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
@@ -55,6 +56,8 @@ export async function POST(request: NextRequest) {
     }
 
     const { user } = authResult.context;
+    const refusal = otherAccount(request, user.id);
+    if (refusal) return refusal;
 
     const body = await request.json();
     const preferences = preferencesSchema.parse(body);

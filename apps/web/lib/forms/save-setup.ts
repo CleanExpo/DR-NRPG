@@ -1,5 +1,5 @@
 import { sameLists } from './same-answers';
-import { refusalMessage, sendForm, waitMessage } from './send-form';
+import { FOR_ACCOUNT, refusalMessage, sendForm, waitMessage } from './send-form';
 
 /** Why the set-up answers are not known to be saved, in words for the person. */
 export class SetupProblem extends Error {}
@@ -11,11 +11,13 @@ export class SetupProblem extends Error {}
 export async function saveSetup(
   url: '/api/user/preferences' | '/api/contractor/preferences',
   answers: object,
+  /** The id of the account these answers were given for. */
+  account: string,
 ): Promise<Record<string, unknown>> {
   const outcome = await sendForm(url, answers, (data) => {
     const record = data.preferences as Record<string, unknown> | null | undefined;
-    return Boolean(record?.userId) && sameLists(answers, record!);
-  });
+    return record?.userId === account && sameLists(answers, record);
+  }, 'POST', { [FOR_ACCOUNT]: account });
   if (outcome.kind === 'saved') return outcome.data.preferences as Record<string, unknown>;
   throw new SetupProblem(
     outcome.kind === 'not-saved'
@@ -33,12 +35,12 @@ export const setupProblemText = (error: unknown) =>
 
 /**
  * Reads the stored set-up answers: the person's record, or null when this app says there is none. Anything else throws,
- * because blank questions shown over answers that could not be read would be saved over them.
+ * because blank questions shown over answers that could not be read would be saved over them. Another person's record throws too.
  */
-export async function readSetup(url: '/api/user/preferences' | '/api/contractor/preferences') {
+export async function readSetup(url: '/api/user/preferences' | '/api/contractor/preferences', account: string) {
   const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   const record = (await response.json()) as Record<string, unknown> | null;
-  if (record !== null && !record?.userId) throw new Error(`${url} did not answer with a record`);
+  if (record !== null && record?.userId !== account) throw new Error(`${url} did not answer with this account's record`);
   return record;
 }

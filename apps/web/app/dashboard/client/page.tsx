@@ -70,7 +70,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
 import { readNewRequestIntent, CLIENT_DASHBOARD_PATH } from '@/lib/onboarding/new-request-link';
 
+/** The key starts the page again for another account, so nobody sees or saves the last person's answers. */
 export default function ClientDashboard() {
+  return <Dashboard key={useAuth().user?.id ?? 'nobody'} />;
+}
+
+function Dashboard() {
   const { user, logout, loading } = useAuth();
   const { currentTheme, getThemeColors } = useTheme();
   const router = useRouter();
@@ -150,7 +155,7 @@ export default function ClientDashboard() {
   // Fetch user preferences
   const fetchUserPreferences = async () => {
     try {
-      setUserPreferences((await readSetup('/api/user/preferences')) as any);
+      setUserPreferences((await readSetup('/api/user/preferences', user!.id)) as any);
     } catch (error) {
       console.error('Failed to fetch user preferences:', error);
     } finally {
@@ -185,7 +190,7 @@ export default function ClientDashboard() {
   // Handle onboarding completion
   const handleOnboardingComplete = async (preferences: any) => {
     // If it is not proven saved, this throws and the set-up screen says so and stays open.
-    setUserPreferences(await saveSetup('/api/user/preferences', preferences) as any);
+    setUserPreferences(await saveSetup('/api/user/preferences', preferences, user!.id) as any);
     setShowOnboarding(false);
     setLoadingPreferences(false);
   };

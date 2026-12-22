@@ -20,6 +20,9 @@ export type FormOutcome =
   /** No proof either way. */
   | { kind: 'unknown' };
 
+/** Names the account that the answers on the page belong to. */
+export const FOR_ACCOUNT = 'x-for-account';
+
 const LONGEST_WAIT_MS = 45_000;
 
 export async function sendForm(
@@ -28,6 +31,7 @@ export async function sendForm(
   /** What the reply must hold to prove the record is saved, for example its id. */
   provesSaved: (data: FormReply) => boolean,
   method: 'POST' | 'PUT' = 'POST',
+  headers: Record<string, string> = {},
 ): Promise<FormOutcome> {
   let response: Response;
   let data: FormReply | null;
@@ -36,7 +40,7 @@ export async function sendForm(
   try {
     response = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
       signal: stop.signal,
     });

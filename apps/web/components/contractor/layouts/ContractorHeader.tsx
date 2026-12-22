@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
+import { forgetClaim } from '@/lib/claim-wizard/storage'
 import { Menu, X, ChevronDown, LogOut, User, Settings } from 'lucide-react'
 
 export function ContractorHeader() {
@@ -23,6 +24,7 @@ export function ContractorHeader() {
   }
 
   const handleSignOut = async () => {
+    forgetClaim()
     await signOut({ callbackUrl: '/login' })
   }
 

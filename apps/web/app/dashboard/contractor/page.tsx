@@ -63,7 +63,12 @@ interface AvailabilityStatus {
   canReceiveNewJobs: boolean;
 }
 
+/** The key starts the page again for another account, so nobody sees or saves the last person's answers. */
 export default function ContractorDashboardPage() {
+  return <Dashboard key={useAuth().user?.id ?? 'nobody'} />;
+}
+
+function Dashboard() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -105,7 +110,7 @@ export default function ContractorDashboardPage() {
     try {
       setLoadingPreferences(true);
       setPreferencesNotLoaded(false);
-      const preferences: any = await readSetup('/api/contractor/preferences');
+      const preferences: any = await readSetup('/api/contractor/preferences', user!.id);
       setContractorPreferences(preferences);
       setShowOnboarding(!preferences?.isOnboardingComplete);
     } catch (error) {
@@ -302,7 +307,7 @@ export default function ContractorDashboardPage() {
 
   const handleOnboardingComplete = async (preferences: any) => {
     // If it is not proven saved, this throws and the set-up screen says so and stays open.
-    setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences) as any);
+    setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences, user!.id) as any);
     setTimesSaved((times) => times + 1);
     setShowOnboarding(false);
   };

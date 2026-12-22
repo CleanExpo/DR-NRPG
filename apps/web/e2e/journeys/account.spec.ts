@@ -396,6 +396,39 @@ for (const [role, userType, home] of [
   });
 }
 
+test('J5 client on a shared computer: signing out leaves nothing of an unfinished claim', async ({ page, unique }) => {
+  const email = `j5-${unique}@example.test`;
+  await createAccount(page, email, firstPassword(unique));
+  await signIn(page, email, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  const startClaim = async () => {
+    await page.goto('/claim/step-1');
+    await ready(page.locator('form'));
+    await page.locator('select').first().selectOption('storm-water');
+    await page.locator('input[type="datetime-local"]').fill('2026-12-20T09:30');
+    await page.getByText('No, it has stopped').click();
+    await page.getByText('No, everyone is safe').click();
+    await page.getByRole('button', { name: /Next: Location/ }).click();
+    await expect(page).toHaveURL(/step-2/);
+    await ready(page.locator('form'));
+  };
+  await startClaim();
+  await page.locator('#property-address').fill('42 Test Property');
+  await page.reload();
+  await expect(page.locator('#property-address')).toHaveValue('42 Test Property');
+
+  await page.goto('/dashboard/client');
+  await expect(page.getByRole('heading', { name: /Welcome back, Bart/ })).toBeVisible();
+  const reject = page.getByRole('button', { name: 'Reject All' });
+  if (await reject.isVisible()) await reject.click();
+  const out = page.getByRole('button', { name: 'Sign out' }).filter({ visible: true });
+  if ((await out.count()) === 0) await page.getByRole('button', { name: 'Open menu' }).click();
+  await out.click();
+  await expect(page).toHaveURL(/\/login/);
+  await startClaim();
+  await expect(page.locator('#property-address')).toHaveValue('');
+});
+
 test('J5 client sign in wrong password: refused in plain words, address kept', async ({
   page,
   unique,

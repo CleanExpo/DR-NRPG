@@ -1,0 +1,108 @@
+/** UNI-4253: work left in a tab belongs to the person who typed it, never to the next one. */
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { SignOutButton } from '@/components/auth/sign-out-button';
+import {
+  forgetClaim,
+  keepClaimFor,
+  loadClaimProgress,
+  loadClaimReceipt,
+  saveClaimReceipt,
+  updateClaimProgress,
+} from '@/lib/claim-wizard/storage';
+
+const mockPush = jest.fn();
+const mockRouter = { push: mockPush };
+let mockUser: { id: string } | null = { id: 'a' };
+jest.mock('next/navigation', () => ({ useRouter: () => mockRouter }));
+jest.mock('next-auth/react', () => ({ signOut: jest.fn(async () => undefined) }));
+jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser, loading: false }) }));
+jest.mock('@/components/onboarding/contractor-onboarding', () => ({
+  __esModule: true,
+  default: ({ saved, onComplete }: any) => {
+    const { useState } = jest.requireActual('react');
+    const [area] = useState(saved?.locations?.[0] ?? 'blank');
+    return (
+      <button onClick={() => onComplete({ locations: [area] }).catch(() => undefined)}>finish with {area}</button>
+    );
+  },
+}));
+
+import ContractorPreferencesPage from '@/app/dashboard/contractor/preferences/page';
+
+const sent: { body: any; headers: any }[] = [];
+let answers: Record<string, unknown>;
+beforeEach(() => {
+  sent.length = 0;
+  mockPush.mockClear();
+  mockUser = { id: 'a' };
+  sessionStorage.clear();
+  forgetClaim();
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  answers = { a: { userId: 'a', locations: ['Area for A'] }, b: { userId: 'b', locations: ['Area for B'] } };
+  global.fetch = jest.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      sent.push({ body: JSON.parse(init.body as string), headers: init.headers });
+      return { ok: false, status: 409, headers: new Headers(), text: async () => '{"success":false}' };
+    }
+    return { ok: true, status: 200, json: async () => answers[mockUser!.id] };
+  }) as never;
+});
+afterEach(() => jest.restoreAllMocks());
+
+it('the contractor form starts again, with the second person\'s own answers, when the account changes', async () => {
+  const page = render(<ContractorPreferencesPage />);
+  await screen.findByText('finish with Area for A');
+  mockUser = { id: 'b' };
+  page.rerender(<ContractorPreferencesPage />);
+  expect(screen.queryByText('finish with Area for A')).toBeNull();
+  fireEvent.click(await screen.findByText('finish with Area for B'));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ body: { locations: ['Area for B'] }, headers: { 'x-for-account': 'b' } });
+});
+
+it('a page still open for the first person names that person, so the server can refuse', async () => {
+  render(<ContractorPreferencesPage />);
+  fireEvent.click(await screen.findByText('finish with Area for A'));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0].headers).toMatchObject({ 'x-for-account': 'a' });
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+describe('a claim being written', () => {
+  const type = () => {
+    updateClaimProgress({ step2: { propertyAddress: '42 Test Property' } as never });
+    saveClaimReceipt({ reference: 'C0123456789ABCDE', emailSent: true, searchStarted: true });
+  };
+  const pressSignOut = async (reply: object) => {
+    global.fetch = jest.fn(async () => reply) as never;
+    render(<SignOutButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button'));
+    });
+  };
+
+  it('is gone after signing out, with its receipt', async () => {
+    type();
+    await pressSignOut({ ok: true, json: async () => null });
+    expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+  });
+
+  it.each([
+    ['the account is still open', { ok: true, json: async () => ({ user: { id: 'a' } }) }, /still signed in/],
+    ['nobody can say', { ok: false, status: 503 }, /could not confirm that you are signed out/],
+  ])('stays when %s, and the page says which', async (_name, reply, words) => {
+    type();
+    await pressSignOut(reply);
+    expect(screen.getByRole('alert')).toHaveTextContent(words);
+    expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+  });
+
+  it('stays for the person who signs in part way, and goes when another account opens', () => {
+    type();
+    keepClaimFor('a');
+    keepClaimFor('a');
+    expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+    keepClaimFor('b');
+    expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+  });
+});

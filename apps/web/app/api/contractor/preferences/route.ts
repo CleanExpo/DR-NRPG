@@ -3,6 +3,7 @@ import { getTenantDb } from '@/lib/get-tenant-db';
 import { authenticateRequest, requireRole, unauthorizedRoleResponse } from '@/lib/auth-middleware';
 import { handleValidationError, handleUnexpectedError } from '@/lib/api-errors';
 import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
+import { otherAccount } from '@/lib/forms/for-account';
 import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
@@ -71,6 +72,8 @@ export async function POST(request: NextRequest) {
     }
 
     const { user } = authResult.context;
+    const refusal = otherAccount(request, user.id);
+    if (refusal) return refusal;
     
     // Get tenant-scoped database client
     const db = getTenantDb(authResult.context);

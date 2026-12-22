@@ -150,3 +150,28 @@ describe('plain /signup', () => {
     expect(registerBodies()[0].userType).toBe('CLIENT');
   });
 });
+
+describe('a sign-up whose first answer was lost', () => {
+  it('that only opened an older account never says an account was created', async () => {
+    const { getSession } = jest.requireMock('next-auth/react');
+    getSession.mockResolvedValue({ user: { id: 'old', email: 'pat@example.test', name: 'Older Name', userType: 'CLIENT' } });
+    let tries = 0;
+    fetchMock.mockImplementation((url: string) => {
+      if (!String(url).endsWith('/api/auth/register')) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => null } as Response);
+      }
+      tries += 1;
+      return tries === 1
+        ? Promise.resolve({ ok: false, status: 504, text: async () => '<html></html>' } as Response)
+        : jsonResponse(400, { error: 'VALIDATION_ERROR', message: 'Taken', details: { accountExists: true } });
+    });
+    window.history.replaceState({}, '', '/signup');
+    renderForm();
+    fill();
+    submit();
+    await screen.findByText(/could not confirm whether your account was created/i);
+    submit();
+    expect(await screen.findByText('You are signed in')).toBeInTheDocument();
+    expect(screen.queryByText(/account created/i)).toBeNull();
+  });
+});

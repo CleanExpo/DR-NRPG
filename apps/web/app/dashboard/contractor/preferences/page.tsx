@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { Loader2 } from 'lucide-react';
 import ContractorOnboarding from '@/components/onboarding/contractor-onboarding';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import { readSetup, saveSetup } from '@/lib/forms/save-setup';
 
 /**
@@ -14,33 +14,43 @@ import { readSetup, saveSetup } from '@/lib/forms/save-setup';
  */
 export default function ContractorPreferencesPage() {
   const router = useRouter();
-  const { status } = useSession();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !user) router.push('/');
+  }, [loading, user, router]);
+
+  // The key starts the page again for another account, so nobody sees or saves the last person's answers.
+  return user ? <Preferences key={user.id} account={user.id} /> : <Loading />;
+}
+
+const Loading = () => (
+  <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading your preferences">
+    <Loader2 className="h-6 w-6 animate-spin" />
+  </div>
+);
+
+function Preferences({ account }: { account: string }) {
+  const router = useRouter();
   const [saved, setSaved] = useState<Record<string, unknown> | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   const load = useCallback(async () => {
     setState('loading');
     try {
-      setSaved(await readSetup('/api/contractor/preferences'));
+      setSaved(await readSetup('/api/contractor/preferences', account));
       setState('ready');
     } catch (error) {
       console.error('Error loading preferences:', error);
       setState('failed');
     }
-  }, []);
+  }, [account]);
 
   useEffect(() => {
-    if (status === 'authenticated') load();
-    else if (status === 'unauthenticated') router.push('/');
-  }, [status, router, load]);
+    load();
+  }, [load]);
 
-  if (state === 'loading') {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading your preferences">
-        <Loader2 className="h-6 w-6 animate-spin" />
-      </div>
-    );
-  }
+  if (state === 'loading') return <Loading />;
 
   if (state === 'failed') {
     return (
@@ -58,7 +68,7 @@ export default function ContractorPreferencesPage() {
       saved={saved}
       onComplete={async (answers) => {
         // If it is not proven saved, this throws and the set-up screen says so and stays open.
-        await saveSetup('/api/contractor/preferences', answers);
+        await saveSetup('/api/contractor/preferences', answers, account);
         router.push('/dashboard/contractor/onboarding/checklist');
       }}
       onSkip={() => router.push('/dashboard/contractor')}

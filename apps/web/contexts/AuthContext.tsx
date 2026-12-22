@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getSession, signOut, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { forgetClaim, keepClaimFor } from '@/lib/claim-wizard/storage'
 import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form'
 import { SIGN_IN_FAILED, signInWithPassword, WRONG_PASSWORD } from '@/lib/forms/sign-in'
 
@@ -105,12 +106,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [session])
 
+  const account = user?.id
+  useEffect(() => {
+    if (account) keepClaimFor(account)
+  }, [account])
+
   const login = useCallback(async (email: string, password: string): Promise<void> => {
     const outcome = await signInWithPassword(email, password)
     if (outcome !== 'in') throw new Error(outcome === 'refused' ? WRONG_PASSWORD : SIGN_IN_FAILED)
   }, [])
 
   const logout = useCallback((): void => {
+    forgetClaim()
     void signOut({ redirect: false })
   }, [])
 
