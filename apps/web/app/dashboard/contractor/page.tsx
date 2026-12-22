@@ -101,11 +101,15 @@ function Dashboard() {
     } else if (user && user.userType === 'CLIENT') {
       router.push('/dashboard/client');
     } else if (user && user.userType === 'CONTRACTOR') {
-      checkOnboardingStatus();
       fetchDashboardData();
     }
-    // The session is read again whenever the tab comes back. For the same person nothing is loaded again, or an open form would start over.
-  }, [user?.id, user?.userType, loading, router]);
+  }, [user, loading, router]);
+
+  // The session is read again whenever the tab comes back. For the same person the set-up is not loaded again, or an open form would start over.
+  const contractor = !loading && user?.userType === 'CONTRACTOR' ? user.id : null;
+  useEffect(() => {
+    if (contractor) checkOnboardingStatus();
+  }, [contractor]);
 
   const checkOnboardingStatus = async () => {
     try {

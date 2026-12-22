@@ -46,15 +46,18 @@ it('no step of the set-up form offers a way to the checkout, because that leaves
   expect(asked.filter((url) => url.includes('certification'))).toEqual([]);
 });
 
-it('the dashboard keeps the open form when the session is read again for the same person', async () => {
+it('the dashboard keeps the open form, and still asks for new jobs, when the session is read again for the same person', async () => {
   const user = { id: 'c1', userType: 'CONTRACTOR', email: 'c1@example.test', name: 'C' };
   mockUser = user;
   const page = render(<ContractorDashboard />);
   await settle();
   fireEvent.click(screen.getByRole('button', { name: /next/i }));
   expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+  const jobs = () => asked.filter((url) => url.includes('available-requests')).length;
+  expect(jobs()).toBe(1);
   mockUser = { ...user }; // What AuthContext gives when the tab comes back into view.
   page.rerender(<ContractorDashboard />);
   await settle();
   expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+  expect(jobs()).toBe(2);
 });
