@@ -162,6 +162,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         // The answer to an earlier press was lost and the account is there: the same password opens it.
         if (exists && unsureOf.current === email && (await signInWithPassword(email, password)) === 'in') {
           const signedIn = (await getSession())?.user as unknown as User | undefined
+          if (signedIn?.id && signedIn.email?.trim().toLowerCase() !== email.trim().toLowerCase()) {
+            throw new Error(
+              'A different account is open in this browser. Sign out of it, then sign in with the email address and password you just gave.'
+            )
+          }
           // The account may also be an older one with the same password, so its own kind decides, not the form's.
           if (signedIn?.id && signedIn.userType !== userType) {
             const kind = signedIn.userType === 'CONTRACTOR' ? 'contractor' : 'client'

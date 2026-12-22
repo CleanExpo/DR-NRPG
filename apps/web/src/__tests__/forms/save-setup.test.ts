@@ -24,16 +24,29 @@ it.each<[string, Response | Error, RegExp]>([
 ])('%s', async (_name, response, words) => expect(await said(response)).toMatch(words));
 
 describe('reading stored set-up answers', () => {
+  const contractor = {
+    userId: 'u1', serviceCategories: [], locations: ['Ipswich'], expertise: [], experience: null, background: null,
+    hourlyRate: null, availability: '24-7', maxDistance: null, isOnboardingComplete: true,
+  };
+  const client = {
+    userId: 'u1', interests: [], serviceTypes: ['water-damage'], budgetRange: null, urgencyLevel: null,
+    communicationStyle: null, isOnboardingComplete: true,
+  };
   const answer = (status: number, body: string) => {
     global.fetch = jest.fn(async () => ({ ok: status < 300, status, json: async () => JSON.parse(body) })) as never;
   };
   it('gives the record, or null when the app says there is none', async () => {
-    answer(200, '{"userId":"u1","locations":["Ipswich"]}');
+    answer(200, JSON.stringify(contractor));
     expect(await readSetup('/api/contractor/preferences', 'u1')).toMatchObject({ locations: ['Ipswich'] });
+    answer(200, JSON.stringify(client));
+    expect(await readSetup('/api/user/preferences', 'u1')).toMatchObject({ serviceTypes: ['water-damage'] });
     answer(200, 'null');
     expect(await readSetup('/api/contractor/preferences', 'u1')).toBeNull();
   });
   it.each([
+    ...Object.keys(contractor).map((missing): [number, string] => [200, JSON.stringify({ ...contractor, [missing]: undefined })]),
+    [200, JSON.stringify({ ...contractor, locations: 'Ipswich' })],
+    [200, JSON.stringify({ ...contractor, availability: 7 })],
     [200, '{}'],
     [200, '{"userId":"u2"}'],
     [200, '<!doctype html>'],

@@ -58,6 +58,14 @@ export default function ClaimStep3Page() {
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const sending = React.useRef(false);
   const problem = React.useRef<HTMLDivElement>(null);
+  const open = React.useRef(false);
+
+  React.useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     if (submitError) problem.current?.scrollIntoView({ block: 'center' });
@@ -147,6 +155,11 @@ export default function ClaimStep3Page() {
   const onSubmit = async (data: DetailsInsuranceData) => {
     // Never submit without a CAPTCHA token; the server verifies it as well
     if (!captchaToken || photosOnTheWay || sending.current) return;
+    // The date may have been cleared on step 1 since that step was finished.
+    if (Number.isNaN(new Date(existingState?.step1?.incidentDate ?? '').getTime())) {
+      setSubmitError('Please go back to step 1 and tell us when this happened. Nothing has been sent yet.');
+      return;
+    }
     sending.current = true;
     setIsLoading(true);
     setSubmitError(null);
@@ -170,6 +183,9 @@ export default function ClaimStep3Page() {
       },
       (reply) => reply.claimId === state.reference,
     );
+
+    // They went back and may have changed the claim. Those answers stay. Sending them says that this claim was already saved.
+    if (!open.current) return;
 
     if (outcome.kind === 'saved') {
       saveClaimReceipt({

@@ -33,14 +33,35 @@ export async function saveSetup(
 export const setupProblemText = (error: unknown) =>
   error instanceof SetupProblem ? error.message : 'We could not confirm that your answers were saved. Please try again.';
 
+/** Every column a set-up page fills its questions from. A record without one of them is not the whole record. */
+const RECORD = {
+  '/api/user/preferences': {
+    lists: ['interests', 'serviceTypes'],
+    words: ['budgetRange', 'urgencyLevel', 'communicationStyle'],
+  },
+  '/api/contractor/preferences': {
+    lists: ['serviceCategories', 'locations', 'expertise'],
+    words: ['experience', 'background', 'hourlyRate', 'availability', 'maxDistance'],
+  },
+};
+
+const isWord = (value: unknown) => typeof value === 'string';
+
 /**
  * Reads the stored set-up answers: the person's record, or null when this app says there is none. Anything else throws,
  * because blank questions shown over answers that could not be read would be saved over them. Another person's record throws too.
  */
-export async function readSetup(url: '/api/user/preferences' | '/api/contractor/preferences', account: string) {
-  const response = await fetch(url, { cache: 'no-store', headers: { [FOR_ACCOUNT]: account } });
+export async function readSetup(url: '/api/user/preferences' | '/api/contractor/preferences', account: string, signal?: AbortSignal) {
+  const response = await fetch(url, { signal, cache: 'no-store', headers: { [FOR_ACCOUNT]: account } });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   const record = (await response.json()) as Record<string, unknown> | null;
-  if (record !== null && record?.userId !== account) throw new Error(`${url} did not answer with this account's record`);
+  if (record === null) return null;
+  const { lists, words } = RECORD[url];
+  const whole =
+    record?.userId === account &&
+    typeof record.isOnboardingComplete === 'boolean' &&
+    lists.every((name) => Array.isArray(record[name]) && (record[name] as unknown[]).every(isWord)) &&
+    words.every((name) => record[name] === null || isWord(record[name]));
+  if (!whole) throw new Error(`${url} did not answer with this account's whole record`);
   return record;
 }

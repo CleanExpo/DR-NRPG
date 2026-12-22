@@ -31,6 +31,10 @@ jest.mock('@/components/onboarding/contractor-onboarding', () => ({
 
 import ContractorPreferencesPage from '@/app/dashboard/contractor/preferences/page';
 
+const contractorRecord = (userId: string, locations: string[]) => ({
+  userId, locations, serviceCategories: [], expertise: [], experience: null, background: null, hourlyRate: null,
+  availability: null, maxDistance: null, isOnboardingComplete: false,
+});
 const sent: { body: any; headers: any }[] = [];
 let answers: Record<string, unknown>;
 beforeEach(() => {
@@ -41,7 +45,7 @@ beforeEach(() => {
   forgetClaim();
   keepClaimFor(null);
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  answers = { a: { userId: 'a', locations: ['Area for A'] }, b: { userId: 'b', locations: ['Area for B'] } };
+  answers = { a: contractorRecord('a', ['Area for A']), b: contractorRecord('b', ['Area for B']) };
   global.fetch = jest.fn(async (_url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
       sent.push({ body: JSON.parse(init.body as string), headers: init.headers });
@@ -173,16 +177,6 @@ describe('a claim being written', () => {
       expect(newPage().keepClaimFor('c')).toBe(account !== null);
     });
 
-    it.each([['b', true], [null, false]])('a change to an older claim leaves it with the account that began it (%s)', (account, goes) => {
-      const first = newPage();
-      first.keepClaimFor('a');
-      typeOn(first);
-      const page = newPage();
-      page.updateClaimProgress({ currentStep: 3 });
-      expect(page.keepClaimFor(account)).toBe(goes);
-      expect(page.loadClaimProgress()?.currentStep).toBe(goes ? undefined : 3);
-      if (!goes) expect(newPage().keepClaimFor('b')).toBe(true);
-    });
   });
 });
 

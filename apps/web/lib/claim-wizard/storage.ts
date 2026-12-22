@@ -33,6 +33,18 @@ const inThisPage = new Map<string, string>();
 /** The account this page was told is signed in, null for a visitor, and undefined until it has been told. */
 let signedIn: string | null | undefined;
 
+const waiting = new Set<() => void>();
+
+export const toldWhoIsHere = (): boolean => signedIn !== undefined;
+
+/** Calls back when the page is told. Returns the way to stop. */
+export function whenTold(heard: () => void): () => void {
+  waiting.add(heard);
+  return () => {
+    waiting.delete(heard);
+  };
+}
+
 /** Nothing is stored until the page knows whose it is, so no one's answers are ever left for the next person (UNI-4253). */
 function keep(key: string, value: string): void {
   inThisPage.set(key, value);
@@ -48,6 +60,7 @@ function keep(key: string, value: string): void {
 function kept(key: string): string | null {
   const here = inThisPage.get(key);
   if (here !== undefined) return here;
+  if (signedIn === undefined) return null; // It may be somebody else's.
   try {
     return sessionStorage.getItem(key);
   } catch {
@@ -207,6 +220,7 @@ export function keepClaimFor(account: string | null): boolean {
       }
     }
   }
+  waiting.forEach((heard) => heard());
   return removed;
 }
 

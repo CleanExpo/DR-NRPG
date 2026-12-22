@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { contractorAnswersComplete } from '@/lib/forms/contractor-answers';
+import { readSetup } from '@/lib/forms/save-setup';
 import Link from 'next/link';
 import { signIn, useSession } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,11 +15,12 @@ import { RetakeCountdown } from '@/src/components/onboarding/retake-countdown';
 
 // DR-918: fetch with a hard timeout so a hung endpoint can't spin the checklist forever.
 const FETCH_TIMEOUT_MS = 10_000;
-const fetchWithTimeout = (url: string) => {
+const withTimeout = <T,>(ask: (signal: AbortSignal) => Promise<T>): Promise<T> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  return fetch(url, { cache: 'no-store', signal: controller.signal }).finally(() => clearTimeout(timer));
+  return ask(controller.signal).finally(() => clearTimeout(timer));
 };
+const fetchWithTimeout = (url: string) => withTimeout((signal) => fetch(url, { cache: 'no-store', signal }));
 
 // DR-919: retake state for a FAILED module quiz, mirrored from the DR-894
 // server policy (`retake` payload / evaluateNrpgRetakePolicy).
@@ -64,8 +66,9 @@ export default function ContractorOnboardingChecklistPage() {
       setLoading(true);
       setLoadError(false);
       try {
-        const [preferencesRes, profileRes, nrpgRes, onboardingRes, stripeRes, nrpgCertRes, nrpgPhasesRes] = await Promise.all([
-          fetchWithTimeout('/api/contractor/preferences'),
+        const [preferences, profileRes, nrpgRes, onboardingRes, stripeRes, nrpgCertRes, nrpgPhasesRes] = await Promise.all([
+          // Throws when they could not be read: those are not missing answers.
+          withTimeout((signal) => readSetup('/api/contractor/preferences', userId, signal)),
           fetchWithTimeout('/api/contractor/profile'),
           fetchWithTimeout('/api/contractors/me'),
           fetchWithTimeout(`/api/onboarding/progress/${userId}`),
@@ -74,9 +77,6 @@ export default function ContractorOnboardingChecklistPage() {
           fetchWithTimeout('/api/onboarding/nrpg/phases'),
         ]);
 
-        // Answers that could not be read are not missing answers.
-        if (!preferencesRes.ok) throw new Error(`preferences answered ${preferencesRes.status}`);
-        const preferences = await preferencesRes.json();
         const profilePayload = await profileRes.json().catch(() => null);
         const nrpgPayload = await nrpgRes.json().catch(() => null);
         const onboardingPayload = await onboardingRes.json().catch(() => null);

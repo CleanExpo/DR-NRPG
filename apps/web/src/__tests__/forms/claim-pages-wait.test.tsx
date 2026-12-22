@@ -1,0 +1,129 @@
+/** UNI-4253: a claim page shows and sends only the work of the person in front of it, as it is now. */
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import ClaimLayout from '@/app/claim/layout';
+import ClaimStep3Page from '@/app/claim/step-3/page';
+import ClaimSuccessPage from '@/app/claim/success/page';
+import * as storage from '@/lib/claim-wizard/storage';
+
+const mockPush = jest.fn();
+const mockRouter = { push: mockPush };
+jest.mock('next/navigation', () => ({
+  useRouter: () => mockRouter,
+  usePathname: () => '/claim/step-3',
+  useSearchParams: () => new URLSearchParams('claimId=C0123456789ABCDE'),
+}));
+jest.mock('@/lib/analytics', () => ({ GA4_EVENTS: {}, trackEventAndWait: async () => undefined }));
+jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({
+  PageTransition: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+jest.mock('@/components/upload/PhotoUpload', () => ({ PhotoUpload: () => null }));
+let captcha: ((token: string) => void) | undefined;
+jest.mock('@/components/captcha/HCaptcha', () => ({
+  HCaptcha: (props: { onVerify?: (token: string) => void }) => {
+    captcha = props.onVerify;
+    return null;
+  },
+}));
+
+const REFERENCE = 'C0123456789ABCDE';
+const step1 = { disasterType: 'storm-water', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' };
+const step2 = { propertyAddress: '42 Test Property', email: 'a@example.test' };
+const draft = (more: object = {}) =>
+  storage.updateClaimProgress({ reference: REFERENCE, completedSteps: [1, 2], step1, step2, ...more } as never);
+
+beforeAll(() => {
+  // jsdom has neither of these.
+  Element.prototype.scrollIntoView = jest.fn();
+  window.matchMedia = jest.fn().mockImplementation(() => ({ matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() }));
+});
+beforeEach(() => {
+  mockPush.mockClear();
+  sessionStorage.clear();
+  storage.forgetClaim();
+});
+
+// First on purpose: this file's copy of the storage code has not been told anything yet.
+it('the claim pages wait until it is known who is here', () => {
+  render(<ClaimLayout><p>the form</p></ClaimLayout>);
+  expect(screen.queryByText('the form')).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent('Opening your claim');
+  act(() => void storage.keepClaimFor(null));
+  expect(screen.getByText('the form')).toBeInTheDocument();
+});
+
+it('shows nothing kept from before until the page knows who is here, then only what is theirs', () => {
+  storage.keepClaimFor('a');
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
+  jest.isolateModules(() => {
+    // The next page load in the same tab: the same storage, and code that has not been told anything.
+    const fresh = jest.requireActual('@/lib/claim-wizard/storage') as typeof storage;
+    expect(fresh.loadClaimReceipt()).toBeNull();
+    expect(fresh.loadClaimProgress()).toBeNull();
+    expect(fresh.toldWhoIsHere()).toBe(false);
+    const heard = jest.fn();
+    fresh.whenTold(heard);
+    fresh.keepClaimFor('b');
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(fresh.toldWhoIsHere()).toBe(true);
+    expect(fresh.loadClaimReceipt()).toBeNull();
+  });
+});
+
+describe('step 3', () => {
+  let answer: (reply: object) => void;
+  const send = async () => {
+    global.fetch = jest.fn(() => new Promise((resolve) => (answer = resolve as never))) as never;
+    const page = render(<ClaimStep3Page />);
+    fireEvent.change(page.container.querySelector('textarea[name="damageDescription"]')!, {
+      target: { value: 'Water through the ceiling in two rooms after the storm.' },
+    });
+    fireEvent.click(page.container.querySelector('input[name="hasInsurance"][value="no"]')!);
+    act(() => captcha?.('token'));
+    const button = screen.getByRole('button', { name: /submit claim/i });
+    await waitFor(() => expect(button).not.toBeDisabled());
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    return page;
+  };
+  const saved = {
+    ok: true, status: 201, headers: new Headers(),
+    text: async () => JSON.stringify({ success: true, claimId: REFERENCE, emailSent: true, searchStarted: true }),
+  };
+
+  beforeEach(() => storage.keepClaimFor(null));
+
+  it('a late answer leaves alone what was changed after the person went back', async () => {
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    page.unmount();
+    draft({ step2: { ...step2, propertyAddress: '7 New Address' } });
+    await act(async () => {
+      answer(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(storage.loadClaimProgress()?.step2?.propertyAddress).toBe('7 New Address');
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('an answer to the page that is still open clears the claim and moves on', async () => {
+    draft();
+    await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    await act(async () => answer(saved));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`));
+    expect(storage.loadClaimProgress()).toBeNull();
+    render(<ClaimSuccessPage />);
+    expect(await screen.findByText('We have your claim')).toBeInTheDocument();
+  });
+
+  it('a date that was cleared later is asked for, and nothing is sent or locked', async () => {
+    draft({ step1: { ...step1, incidentDate: '' } });
+    await send();
+    expect(await screen.findByText(/when this happened/i)).toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
+    act(() => captcha?.('token'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /submit claim/i })).not.toBeDisabled());
+  });
+});

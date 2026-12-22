@@ -152,9 +152,12 @@ describe('plain /signup', () => {
 });
 
 describe('a sign-up whose first answer was lost', () => {
-  it('that only opened an older account never says an account was created', async () => {
+  it.each([
+    ['pat@example.test', 'You are signed in'],
+    ['second@example.test', /a different account is open/i],
+  ])('never says an account was created when %s is the one signed in', async (email, words) => {
     const { getSession } = jest.requireMock('next-auth/react');
-    getSession.mockResolvedValue({ user: { id: 'old', email: 'pat@example.test', name: 'Older Name', userType: 'CLIENT' } });
+    getSession.mockResolvedValue({ user: { id: 'old', email, name: 'Older Name', userType: 'CLIENT' } });
     let tries = 0;
     fetchMock.mockImplementation((url: string) => {
       if (!String(url).endsWith('/api/auth/register')) {
@@ -171,7 +174,8 @@ describe('a sign-up whose first answer was lost', () => {
     submit();
     await screen.findByText(/could not confirm whether your account was created/i);
     submit();
-    expect(await screen.findByText('You are signed in')).toBeInTheDocument();
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    if (email !== 'pat@example.test') expect(screen.queryByText('You are signed in')).toBeNull();
     expect(screen.queryByText(/account created/i)).toBeNull();
   });
 });
