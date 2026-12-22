@@ -270,7 +270,7 @@ export default function PersonalizedWidgets({ preferences, userStats, onAction }
           <CardContent>
             <div className="flex items-center space-x-2">
               <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                {preferences.budgetRange.replace('-', ' ').toUpperCase()}
+                {preferences.budgetRange?.replace('-', ' ').toUpperCase() ?? 'NOT SET'}
               </Badge>
             </div>
           </CardContent>
@@ -284,7 +284,7 @@ export default function PersonalizedWidgets({ preferences, userStats, onAction }
           <CardContent>
             <div className="flex items-center space-x-2">
               <Badge className={getUrgencyColor(preferences.urgencyLevel)}>
-                {preferences.urgencyLevel.toUpperCase()}
+                {preferences.urgencyLevel?.toUpperCase() ?? 'NOT SET'}
               </Badge>
             </div>
           </CardContent>

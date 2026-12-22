@@ -83,6 +83,7 @@ export function PhotoUpload({
    * Upload a single file to Cloudinary
    */
   const uploadFile = async (file: File): Promise<void> => {
+    const deadline = Date.now() + LONGEST_UPLOAD_MS;
     const uploadId = `upload_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
     // Add to uploading list
@@ -156,11 +157,11 @@ export function PhotoUpload({
         xhr.addEventListener('load', () => {
           let response: { secure_url?: string; public_id?: string } = {};
           try {
-            response = JSON.parse(xhr.responseText);
+            response = JSON.parse(xhr.responseText) ?? {};
           } catch {
             // Not a reply from the photo store: refused below.
           }
-          if (xhr.status === 200 && response.secure_url) {
+          if (xhr.status === 200 && typeof response.secure_url === 'string' && response.secure_url) {
             resolve({
               url: response.secure_url,
               publicId: response.public_id,
@@ -181,7 +182,7 @@ export function PhotoUpload({
         });
 
         // A stalled photo must not hold the claim back for ever.
-        xhr.timeout = LONGEST_UPLOAD_MS;
+        xhr.timeout = Math.max(1000, deadline - Date.now());
         xhr.addEventListener('timeout', () => {
           reject(new Error(PHOTO_FAILED));
         });
@@ -328,7 +329,7 @@ export function PhotoUpload({
               ) : file.progress === 100 ? (
                 <>
                   <CheckCircle className="h-8 w-8 text-green-500 mb-1" />
-                  <p className="text-xs text-green-600">Complete</p>
+                  <p className="text-xs text-green-600">Finishing</p>
                 </>
               ) : (
                 <>

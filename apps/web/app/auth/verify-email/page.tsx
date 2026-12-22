@@ -82,7 +82,7 @@ function VerifyEmailContent() {
     if (outcome.kind === 'saved') {
       setReply({
         ok: true,
-        text: `If ${email.trim()} has an account that is not confirmed yet, a new link should arrive within a few minutes. Only the newest link works. If nothing arrives, check your junk folder, then ask again.`,
+        text: `If ${email.trim()} has an account that is not confirmed yet, we have asked for a new link to be sent there. Only the newest link works. If it does not arrive within a few minutes, check your junk folder, then ask again or contact us.`,
       });
     } else if (outcome.kind === 'wait') setReply({ ok: false, text: waitMessage(outcome.minutes) });
     else if (outcome.kind === 'refused')

@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/net/client-ip';
 import { z } from 'zod';
+import type { PublicClaim } from '@prisma/client';
 import { basePrisma } from '@/lib/prisma';
 import {
   completeClaimSchema,
@@ -25,6 +26,7 @@ import { sendClaimSubmissionConfirmationEmail } from '@/lib/email/client-notific
 import { createJob } from '@/lib/queue/background-jobs';
 import { getStateFromPostcode } from '@/src/lib/validation/australia';
 import { getRequiredCerts } from '@/lib/claim-wizard/cert-requirements';
+import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
 import { sameAnswers } from '@/lib/forms/same-answers';
 import { newReference } from '@/lib/forms/send-form';
 
@@ -60,9 +62,7 @@ function claimNotes({ step1, step3 }: z.infer<typeof completeClaimSchema>): stri
     step1.inBushfireZone && `In a bushfire zone: ${step1.inBushfireZone}`,
     step1.propertyBALRating && `Bushfire attack level: ${step1.propertyBALRating}`,
     step1.propertyCycloneRating && `Cyclone rating: ${step1.propertyCycloneRating}`,
-    ...step3.photoUrls
-      .filter((url) => url.startsWith('https://res.cloudinary.com/'))
-      .map((url) => `Photo: ${url}`),
+    ...step3.photoUrls.map((url) => `Photo: ${url}`),
   ].filter(Boolean);
   return lines.length > 0 ? lines.join('\n') : null;
 }
@@ -81,17 +81,27 @@ const CLAIM_URGENCY: Record<ClaimPriority, { queue: number; urgency: 'emergency'
   medium: { queue: 5, urgency: 'standard' },
 };
 
+/** Has a search been queued for this claim, and has it not failed for good? */
+async function searchQueued(claimId: string): Promise<boolean | null> {
+  const job = await basePrisma.backgroundJob.findFirst({
+    where: { claimId, jobType: 'CONTRACTOR_MATCHING' },
+    orderBy: { createdAt: 'desc' },
+    select: { status: true },
+  });
+  return job && job.status !== 'FAILED';
+}
+
 async function startSearch(
-  claim: { id: string; suburb: string; postcode: string; hasInsurance: boolean; tenantId: string | null },
+  claim: { id: string; status: string; suburb: string; postcode: string; hasInsurance: boolean; tenantId: string | null },
   serviceType: string,
   { queue, urgency }: (typeof CLAIM_URGENCY)[ClaimPriority]
 ): Promise<boolean> {
   try {
-    const started = await basePrisma.backgroundJob.findFirst({
-      where: { claimId: claim.id, jobType: 'CONTRACTOR_MATCHING' },
-      select: { id: true },
-    });
-    if (started) return true;
+    // A claim that has moved on is past its first search. Sending the form again must not start another.
+    if (claim.status !== 'PENDING') return claim.status !== 'CANCELLED';
+    const queued = await searchQueued(claim.id);
+    if (queued !== null) return queued;
+    // The job's id comes from the claim, so two sends at the same moment can only ever queue one search.
     // No initiatedBy: that column must name a real user, and a guest is not one (UNI-4253).
     const job = await createJob(
       'CONTRACTOR_MATCHING',
@@ -108,10 +118,11 @@ async function startSearch(
           specialRequirements: claim.hasInsurance ? ['insurance'] : [],
         },
       },
-      { priority: queue, claimId: claim.id, tenantId: claim.tenantId || undefined }
+      { id: `search-${claim.id}`, priority: queue, claimId: claim.id, tenantId: claim.tenantId || undefined }
     );
-    if (!job.success) console.error('[claim] search for contractors NOT started for claim', claim.id);
-    return job.success;
+    if (job.success || (await searchQueued(claim.id))) return true;
+    console.error('[claim] search for contractors NOT started for claim', claim.id);
+    return false;
   } catch (error) {
     console.error('[claim] search for contractors NOT started for claim', claim.id, error);
     return false;
@@ -210,25 +221,17 @@ export async function POST(request: NextRequest) {
       // Damage Details
       damageDescription: step3.damageDescription,
       hasInsurance: step3.hasInsurance === 'yes',
-      insuranceProvider: step3.insuranceProvider || null,
-      policyNumber: step3.policyNumber || null,
+      // The page hides these when the answer is no, but may still hold what was typed before.
+      insuranceProvider: (step3.hasInsurance === 'yes' && step3.insuranceProvider) || null,
+      policyNumber: (step3.hasInsurance === 'yes' && step3.policyNumber) || null,
       notes: claimNotes(validatedData),
     };
-    let savedClaim;
+    const findClaim = () => basePrisma.publicClaim.findUnique({ where: { id: claimId } });
+    let savedClaim: PublicClaim | null = null;
+    let stored: PublicClaim | null = null;
     try {
-      const existing = await basePrisma.publicClaim.findUnique({ where: { id: claimId } });
-      if (existing) {
-        if (!sameAnswers(answers, existing)) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: `We already have this claim, saved with your earlier answers. Your reference is ${claimId}. To correct it, send us the reference from our contact page.`,
-            },
-            { status: 409 }
-          );
-        }
-        savedClaim = existing;
-      } else {
+      stored = await findClaim();
+      if (!stored) {
         savedClaim = await basePrisma.publicClaim.create({
           data: {
             id: claimId,
@@ -244,15 +247,21 @@ export async function POST(request: NextRequest) {
       }
     } catch (dbError) {
       console.error('Database error saving claim:', dbError);
+      // Also when the same claim was sent twice at once and the other send was first.
+      const { saved } = await afterFailedWrite<PublicClaim>(findClaim);
+      if (!saved) return faultWhileSaving(saved, 'Your claim was not saved.');
+      stored = saved;
+    }
+    if (stored && !sameAnswers(answers, stored)) {
       return NextResponse.json(
         {
           success: false,
-          saved: false,
-          error: 'Your claim was not saved.',
+          error: `We already have this claim, saved with your earlier answers. Your reference is ${claimId}. To correct it, send us the reference from our contact page.`,
         },
-        { status: 500 }
+        { status: 409 }
       );
     }
+    savedClaim = savedClaim ?? stored!;
 
     // 6. Queue the search for contractors, once per claim. The claim is safe by now, so a fault here is reported to the
     // page as "not started" and never as a lost claim.

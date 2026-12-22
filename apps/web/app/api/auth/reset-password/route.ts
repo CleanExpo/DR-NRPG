@@ -8,6 +8,7 @@ import {
 } from '@/lib/auth';
 import { isMailConfigured } from '@/lib/email/mailtrap';
 import { findUserByEmail, prisma } from '@/lib/db';
+import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
 import { validateRequest, formatZodErrors, passwordSchema } from '@/lib/validation';
 import { authRateLimiter } from '@/lib/api/redis-rate-limit';
 import { changePassword, isCurrentPassword } from '@/lib/services/password-policy.service';
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'If an account exists, a reset link should arrive within a few minutes',
+      message: 'If an account exists, we have asked for a reset link to be sent',
     });
   } catch (error) {
     console.error('Password reset request error:', error);
@@ -126,15 +127,17 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    const newHash = await hashPassword(password);
     let changed: boolean;
     try {
-      changed = await changePassword(user.id, await hashPassword(password), user.password);
+      changed = await changePassword(user.id, newHash, user.password);
     } catch (error) {
-      console.error('[reset-password] password not changed:', error);
-      return NextResponse.json(
-        { success: false, saved: false, error: 'Your password was not changed.' },
-        { status: 500 }
+      console.error('[reset-password] fault while changing the password:', error);
+      const { saved } = await afterFailedWrite<{ id: string }>(() =>
+        prisma.user.findFirst({ where: { id: user.id, password: newHash }, select: { id: true } })
       );
+      if (!saved) return faultWhileSaving(saved, 'Your password was not changed.');
+      changed = true;
     }
     if (!changed) return linkNoLongerWorks();
 

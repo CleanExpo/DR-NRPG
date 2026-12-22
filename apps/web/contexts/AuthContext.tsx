@@ -14,6 +14,9 @@ interface User {
   avatar?: string | null
 }
 
+/** mayBeOlder: signed in after a lost answer, so this account may have been here before this sign-up. */
+type RegisteredUser = User & { mayBeOlder?: boolean }
+
 interface AuthContextType {
   user: User | null
   isAuthenticated: boolean
@@ -27,7 +30,7 @@ interface AuthContextType {
     name: string,
     userType: 'CLIENT' | 'CONTRACTOR',
     consentAccepted: boolean
-  ) => Promise<User>
+  ) => Promise<RegisteredUser>
 }
 
 interface RegisterData {
@@ -111,7 +114,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     void signOut({ redirect: false })
   }, [])
 
-  /** The address whose sign-up got no usable answer, so the account may already exist. */
+  /** The sign-up that got no usable answer, so the account may already exist. */
   const unsureOf = useRef<string | null>(null)
 
   const register = useCallback(
@@ -121,12 +124,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       name: string,
       userType: 'CLIENT' | 'CONTRACTOR',
       consentAccepted: boolean
-    ): Promise<User> => {
+    ): Promise<RegisteredUser> => {
       const userData: RegisterData = { email, password, name, userType, consentAccepted }
       const outcome = await sendForm(
         '/api/auth/register',
         userData,
-        (data) => typeof (data.data as { user?: { id?: unknown } } | undefined)?.user?.id === 'string'
+        (data) => Boolean((data.data as { user?: { id?: unknown } } | undefined)?.user?.id)
       )
 
       if (outcome.kind === 'unknown') {
@@ -150,7 +153,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         // The answer to an earlier press was lost and the account is there: the same password opens it.
         if (exists && unsureOf.current === email && (await signInWithPassword(email, password)) === 'in') {
           const signedIn = (await getSession())?.user as unknown as User | undefined
-          if (signedIn?.id) return signedIn
+          // The account may also be an older one with the same password, so its own kind decides, not the form's.
+          if (signedIn?.id && signedIn.userType !== userType) {
+            const kind = signedIn.userType === 'CONTRACTOR' ? 'contractor' : 'client'
+            throw new Error(
+              `This email already has a ${kind} account, and you are now signed in to it. To open another kind of account, use a different email address.`
+            )
+          }
+          if (signedIn?.id) return { ...signedIn, mayBeOlder: true }
         }
         throw new Error(refusalMessage(outcome.data, 'Your account was not created. Please check your answers.'))
       }

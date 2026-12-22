@@ -15,6 +15,12 @@ const GOLIVE_SPECS = [
 ];
 
 /**
+ * The full journeys (UNI-4253) run only under their own config, e2e/journeys/playwright.config.ts, which starts the
+ * app on a throwaway database and a stand-in mailbox. They must never run against the server this file starts.
+ */
+const NOT_IN_THE_MATRIX = [...GOLIVE_SPECS, '**/journeys/**'];
+
+/**
  * The analytics consent spec (e2e/analytics-consent.spec.ts) needs a server of
  * its own: ANALYTICS_E2E=1 starts one on a separate port with a fake
  * measurement id and never reuses a server that is already running, so the
@@ -98,43 +104,43 @@ export default defineConfig({
 
     {
       name: 'chromium',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Desktop Safari'] },
     },
 
     /* Test against mobile viewports */
     {
       name: 'Mobile Chrome',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Pixel 5'] },
     },
     {
       name: 'Mobile Safari',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['iPhone 12'] },
     },
 
     /* Test against branded browsers */
     {
       name: 'Microsoft Edge',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Desktop Edge'], channel: 'msedge' },
     },
     {
       name: 'Google Chrome',
-      testIgnore: GOLIVE_SPECS,
+      testIgnore: NOT_IN_THE_MATRIX,
       use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     },
   ],

@@ -38,6 +38,8 @@ import { THEMES, useTheme } from "@/contexts/ThemeContext";
 import { CertificationCheckoutPanel } from '@/components/payments/certification-checkout-panel';
 
 interface ContractorOnboardingProps {
+  /** What is saved now. Without it, finishing would write empty answers over the person's own. */
+  saved?: Partial<Record<keyof ContractorPreferences, any>> | null;
   onComplete: (preferences: ContractorPreferences) => void;
   onSkip: () => void;
 }
@@ -99,27 +101,27 @@ const DISTANCE_OPTIONS = [
 ];
 
 
-export default function ContractorOnboarding({ onComplete, onSkip }: ContractorOnboardingProps) {
+export default function ContractorOnboarding({ saved, onComplete, onSkip }: ContractorOnboardingProps) {
   const { setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [notSaved, setNotSaved] = useState('');
   const problem = useSeen<HTMLParagraphElement>(notSaved);
   const [preferences, setPreferences] = useState<ContractorPreferences>({
-    serviceCategories: [],
-    locations: [],
-    experience: '',
-    expertise: [],
-    background: '',
-    hourlyRate: '',
-    availability: '',
-    maxDistance: '',
-    selectedTheme: '',
+    serviceCategories: saved?.serviceCategories ?? [],
+    locations: saved?.locations ?? [],
+    experience: saved?.experience ?? '',
+    expertise: saved?.expertise ?? [],
+    background: saved?.background ?? '',
+    hourlyRate: saved?.hourlyRate ?? '',
+    availability: saved?.availability ?? '',
+    maxDistance: saved?.maxDistance ?? '',
+    selectedTheme: saved?.selectedTheme ?? '',
     isOnboardingComplete: false
   });
 
   // The words as typed. Splitting them into a list on every key took away the comma that had just been typed.
-  const [locationText, setLocationText] = useState('');
+  const [locationText, setLocationText] = useState((saved?.locations ?? []).join(', '));
 
   const totalSteps = 5;
 

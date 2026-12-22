@@ -31,7 +31,8 @@ function passesDr900(where: any, r: Row): boolean {
 }
 
 const mockDb = {
-  publicClaim: { findUnique: jest.fn(), update: jest.fn() },
+  $transaction: async (work: (tx: unknown) => unknown): Promise<unknown> => work(mockDb),
+  publicClaim: { findUnique: jest.fn(), updateMany: jest.fn() },
   contractor: {
     findMany: jest.fn(async ({ where }: { where: any }) => {
       if (where?.userId?.in) {
@@ -49,7 +50,7 @@ const mockDb = {
     }),
     updateMany: jest.fn(),
   },
-  contractorMatch: { create: jest.fn() },
+  contractorMatch: { create: jest.fn(), count: jest.fn(async () => 0) },
   contractorAgreementAcceptance: {
     findMany: jest.fn(async ({ where }: { where: any }) => where.contractorId.in.map((id: string) => ({ contractorId: id }))),
   },
@@ -97,7 +98,7 @@ beforeEach(() => {
   });
   mockDb.contractorMatch.create.mockImplementation(async ({ data }) => ({ id: `cm_${data.contractorId}`, ...data }));
   mockDb.contractor.updateMany.mockResolvedValue({ count: 1 });
-  mockDb.publicClaim.update.mockResolvedValue({});
+  mockDb.publicClaim.updateMany.mockResolvedValue({ count: 1 });
   mockCreateJob.mockResolvedValue({ id: 'job_1' });
 });
 

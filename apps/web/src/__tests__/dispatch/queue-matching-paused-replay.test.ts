@@ -13,6 +13,7 @@ type Row = Record<string, any>;
 const rows: Row[] = [];
 
 const mockPrisma = {
+  $transaction: async (work: (tx: unknown) => unknown): Promise<unknown> => work(mockPrisma),
   backgroundJob: {
     findFirst: jest.fn(async ({ where }: { where: Row }) => {
       return (
@@ -45,9 +46,9 @@ const mockPrisma = {
     }),
   },
   $queryRawUnsafe: jest.fn(() => [{ maxAttempts: 3 }]),
-  publicClaim: { findUnique: jest.fn(), update: jest.fn() },
+  publicClaim: { findUnique: jest.fn(), updateMany: jest.fn() },
   contractor: { findMany: jest.fn(), updateMany: jest.fn() },
-  contractorMatch: { create: jest.fn() },
+  contractorMatch: { create: jest.fn(), count: jest.fn(async () => 0) },
 };
 jest.mock('@/lib/prisma', () => ({
   get basePrisma() {
@@ -88,7 +89,7 @@ beforeEach(() => {
     disasterType: 'WATER', postcode: '4000', requiredIICRCCerts: [],
   });
   mockPrisma.contractor.findMany.mockResolvedValue([]);
-  mockPrisma.publicClaim.update.mockResolvedValue({});
+  mockPrisma.publicClaim.updateMany.mockResolvedValue({ count: 1 });
 });
 
 afterAll(() => {

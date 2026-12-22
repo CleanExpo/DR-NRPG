@@ -184,6 +184,46 @@ test('J3 client outage: nothing was created, and every answer is kept', async ({
   await db.heal(unique);
 });
 
+for (const contractor of [false, true]) {
+  const asked = contractor ? 'contractor' : 'client';
+  test(`J3 client older account: a ${asked} sign-up with an unclear answer never writes over it`, async ({
+    page,
+    db,
+    unique,
+  }, info) => {
+    // The person forgot they have a client account, with its questions answered, and signs up again.
+    const email = `j3-${unique}@example.test`;
+    await createAccount(page, email, firstPassword(unique));
+    await signIn(page, email, firstPassword(unique));
+    await expect(page).toHaveURL(/\/dashboard/);
+    const saved = await page.request.post('/api/user/preferences', {
+      data: { serviceTypes: ['mould-remediation'], isOnboardingComplete: true },
+    });
+    expect(saved.ok()).toBe(true);
+    await page.context().clearCookies();
+
+    await answerWith(page, REGISTER, NOT_OUR_REPLY['a gateway timeout']);
+    await fillSignUp(page, unique, { email, contractor });
+    await create(page).click();
+    await expect(alert(page)).toContainText(/could not confirm/i);
+    await page.unroute(`**${REGISTER}`);
+    await create(page).click();
+    if (contractor) {
+      await expect(alert(page)).toContainText('This email already has a client account');
+      await seenWithoutScrolling(alert(page));
+      await evidence(page, `J3-client-${info.project.name}-older-account`);
+    } else {
+      await expect(page).toHaveURL(/\/dashboard\/client/);
+      await expect(page.getByText(/Welcome back, Bartholomew/)).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { name: /(Client|Contractor) Setup/ })).toHaveCount(0);
+    const [user] = await db.rows('users', 'email', email);
+    expect(user.userType).toBe('CLIENT');
+    const [kept] = await db.rows('user_preferences', 'userId', String(user.id));
+    expect(kept.serviceTypes).toEqual(['mould-remediation']);
+  });
+}
+
 test('J3 client address in use: the page says so and points to sign in', async ({
   page,
   unique,
@@ -237,6 +277,39 @@ test('J4 contractor happy: open an account, answer the set-up questions and reac
   await evidence(page, `J4-contractor-${info.project.name}-happy`);
   await page.reload();
   await expect(page.getByText(/Welcome back, Sam/)).toBeVisible();
+
+  // Answers that cannot be read are not empty answers: no blank set-up to save over them.
+  const read = '**/api/contractor/preferences';
+  await page.route(read, (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+  await page.reload();
+  const notRead = page.getByRole('alert').filter({ hasText: 'We could not load your set-up answers' });
+  await seenWithoutScrolling(notRead);
+  await expect(page.getByRole('heading', { name: 'Contractor Setup' })).toHaveCount(0);
+  await page.unroute(read);
+  await notRead.getByRole('button', { name: 'Try again' }).click();
+  await expect(notRead).toHaveCount(0);
+
+  // The preferences page starts from what is saved, and can finish the step.
+  await page.goto('/dashboard/contractor/preferences');
+  await expect(page.getByRole('heading', { name: 'Contractor Setup' })).toBeVisible();
+  await page.getByText('Water Damage Restoration').click();
+  await next.click();
+  await expect(page.locator('#locations')).toHaveValue('Ipswich QLD, Hamilton NZ');
+  await next.click();
+  await next.click();
+  await page.getByText('Business Hours Only').click();
+  await next.click();
+  await page.getByRole('button', { name: 'Complete Setup' }).click();
+  await expect(page).toHaveURL(/onboarding\/checklist/);
+  const [kept] = await db.rows('contractor_preferences', 'userId', String(users[0].id));
+  expect(kept).toMatchObject({
+    serviceCategories: ['water-damage'],
+    locations: ['Ipswich QLD', 'Hamilton NZ'],
+    experience: 'expert',
+    availability: 'business-hours',
+  });
+  await page.goto('/dashboard/contractor');
+  await expect(page.getByText('1 of 5 requirements complete')).toBeVisible();
 });
 
 test('J4 contractor set-up outage: the page says the answers were not saved and still lets them on', async ({
@@ -403,7 +476,7 @@ test('J5 contractor confirm email: an old link is explained and a new one works'
   await expect(page.locator('#email')).toBeFocused();
   await page.locator('#email').fill(email);
   await page.getByRole('button', { name: 'Send a new link' }).click();
-  await seenWithoutScrolling(page.getByText(/a new link should arrive/));
+  await seenWithoutScrolling(page.getByText(/we have asked for a new link to be sent there/));
   await evidence(page, `J5-contractor-${info.project.name}-new-link`);
   await expect.poll(async () => (await mailbox.to(email)).length).toBe(2);
   const newest = { to: async () => (await mailbox.to(email)).slice(1) };

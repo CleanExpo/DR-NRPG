@@ -24,7 +24,6 @@ import {
   Shield,
   TrendingUp,
   GraduationCap,
-  PlusCircle,
   Settings,
   ChevronLeft,
   Menu,
@@ -111,19 +110,6 @@ export function ContractorPortalLayout({
             );
           })}
         </nav>
-
-        {/* New Initiative Button */}
-        <div className="p-4 border-t border-portal-border">
-          <button
-            className={cn(
-              'w-full flex items-center justify-center gap-2 bg-nrpg-teal-dark hover:bg-earth-secondary text-white text-sm font-bold font-heading py-2.5 rounded-lg transition-[background-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] shadow-md hover:shadow-lg',
-              sidebarCollapsed && 'px-2'
-            )}
-          >
-            <PlusCircle className="size-4" />
-            {!sidebarCollapsed && <span>Propose New Initiative</span>}
-          </button>
-        </div>
 
         {/* Collapse Toggle */}
         <button

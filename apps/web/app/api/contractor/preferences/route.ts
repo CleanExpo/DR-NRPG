@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getTenantDb } from '@/lib/get-tenant-db';
 import { authenticateRequest, requireRole, unauthorizedRoleResponse } from '@/lib/auth-middleware';
 import { handleValidationError, handleUnexpectedError } from '@/lib/api-errors';
+import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
+import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
 export const dynamic = 'force-dynamic';
@@ -85,18 +87,12 @@ export async function POST(request: NextRequest) {
     const { isOnboardingComplete, ...preferencesData } = preferences;
 
     // The answers and the profile made from them are saved together or not at all, so "not saved" is always true (UNI-4253).
-    const contractorPreferences = await db.$transaction(async (tx) => {
+    const answers = { ...preferencesData, isOnboardingComplete: isOnboardingComplete ?? true };
+    const save = () => db.$transaction(async (tx) => {
       const saved = await tx.contractorPreferences.upsert({
         where: { userId: user.id },
-        update: {
-          ...preferencesData,
-          isOnboardingComplete: isOnboardingComplete ?? true,
-        },
-        create: {
-          userId: user.id,
-          ...preferencesData,
-          isOnboardingComplete: isOnboardingComplete ?? true,
-        },
+        update: answers,
+        create: { userId: user.id, ...answers },
       });
 
       // If onboarding is completed, also create a basic contractor profile
@@ -122,6 +118,19 @@ export async function POST(request: NextRequest) {
       }
       return saved;
     });
+    let contractorPreferences;
+    try {
+      contractorPreferences = await save();
+    } catch (error) {
+      console.error('[preferences] fault while saving', error);
+      const { saved } = await afterFailedWrite(async () => {
+        const kept = await db.contractorPreferences.findUnique({ where: { userId: user.id } });
+        const profile = !isOnboardingComplete || (await db.contractorProfile.findUnique({ where: { userId: user.id } }));
+        return kept && profile && sameLists(answers, kept) ? kept : null;
+      });
+      if (!saved) return faultWhileSaving(saved, 'Your answers were not saved.');
+      contractorPreferences = saved;
+    }
 
     return NextResponse.json({
       success: true,
@@ -132,10 +141,8 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
+    // The save answers for its own faults above, so this one came before it.
     console.error('[preferences] not saved', error);
-    return NextResponse.json(
-      { success: false, saved: false, error: 'Your answers were not saved.' },
-      { status: 500 }
-    );
+    return faultWhileSaving(false, 'Your answers were not saved.');
   }
 }

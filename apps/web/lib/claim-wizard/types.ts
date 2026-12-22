@@ -91,7 +91,11 @@ export const detailsInsuranceSchema = z.object({
   hasInsurance: z.enum(['yes', 'no'], { required_error: 'Please indicate if you have insurance' }),
   insuranceProvider: z.string().trim().optional(),
   policyNumber: z.string().trim().optional(),
-  photoUrls: z.array(z.string()).optional().default([]),
+  // Only links from the photo store, with no spaces or line breaks: each is kept as one line of the claim's notes.
+  photoUrls: z
+    .array(z.string().regex(/^https:\/\/res\.cloudinary\.com\/\S+$/, 'One of the photos could not be read. Please remove it and add it again'))
+    .optional()
+    .default([]),
 }).refine(
   (data) => {
     // If has insurance, provider is required

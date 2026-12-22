@@ -24,6 +24,32 @@ import { isGoLiveEnabled } from '@/lib/feature-flags/nrpg-go-live';
 /** How many contractors one claim is offered to, in rotation order. */
 const OFFER_COUNT = 5;
 
+/** A claim in any other state is taken, closed or withdrawn, and a late search must leave it alone (UNI-4253). */
+const STILL_OPEN = ['PENDING', 'NO_CONTRACTORS_AVAILABLE', 'CONTRACTORS_MATCHED'];
+
+/**
+ * Moves an open claim that has been offered to no one yet. The database decides, so of two searches only one goes on.
+ * The matches are counted after the claim is held, which is when a search that finished first can be seen.
+ */
+async function moveClaim(tx: any, claimId: string, status: string): Promise<boolean> {
+  const { count } = await tx.publicClaim.updateMany({
+    where: { id: claimId, status: { in: STILL_OPEN }, contractorMatches: { none: {} } },
+    data: { status },
+  });
+  return count === 1 && (await tx.contractorMatch.count({ where: { claimId } })) === 0;
+}
+
+const leftAlone = (claimId: string) => ({
+  claimId,
+  matchingCompleted: true,
+  matchedContractorCount: 0,
+  recommendedContractorId: null,
+  notificationJobsQueued: 0,
+  rotationBased: true,
+  fallbackUsed: false,
+  noMatchReason: 'Claim is closed or was already offered',
+});
+
 /**
  * Keep only contractors that pass the canonical dispatch gate (ICA, insurance,
  * certification, Stripe, training certificate), in rotation order, then cap the offer.
@@ -261,12 +287,7 @@ export async function processContractorMatchingJob(
       `[Contractor Matching - ROTATION] No contractors available for claim ${claimId} in area ${criteria.location.postcode}`
     );
 
-    await basePrisma.publicClaim.update({
-      where: { id: claimId },
-      data: {
-        status: 'NO_CONTRACTORS_AVAILABLE',
-      },
-    });
+    if (!(await moveClaim(basePrisma, claimId, 'NO_CONTRACTORS_AVAILABLE'))) return leftAlone(claimId);
 
     // TODO: Send Slack alert to admin
     console.error(
@@ -290,8 +311,7 @@ export async function processContractorMatchingJob(
     `[Contractor Matching - ROTATION] Creating match records for ${eligibleContractors.length} contractors`
   );
 
-  const matchRecords = await Promise.all(
-    eligibleContractors.map(async (contractor, index) => {
+  const matchData = eligibleContractors.map((contractor, index) => {
       const isPrimary = index === 0; // First in rotation = primary
 
       // Calculate response deadline based on urgency
@@ -308,79 +328,60 @@ export async function processContractorMatchingJob(
         `Last updated: ${contractor.updatedAt.toISOString().split('T')[0]}`,
       ];
 
-      return basePrisma.contractorMatch.create({
-        data: {
-          claimId,
-          contractorId: contractor.id,
-          matchScore: 100 - index * 5, // Simple score for display: 100, 95, 90, 85, 80
-          matchReason: matchReasons,
-          notificationStatus: 'PENDING',
-          responseDeadline,
-          isBackup: !isPrimary,
-        },
-      });
-    })
-  );
+      return {
+        claimId,
+        contractorId: contractor.id,
+        matchScore: 100 - index * 5, // Simple score for display: 100, 95, 90, 85, 80
+        matchReason: matchReasons,
+        notificationStatus: 'PENDING',
+        responseDeadline,
+        isBackup: !isPrimary,
+      };
+  });
+
+  // The new status, the offers, the rotation and the alert are kept together or not at all, so a search that is run again after a
+  // fault starts clean. Never the notes: they hold the owner's photo links and zone answers (UNI-4253). Who was matched
+  // is in the ContractorMatch rows, and how is in this job's own output.
+  const matchRecords = await basePrisma.$transaction(async (tx: any) => {
+    if (!(await moveClaim(tx, claimId, 'CONTRACTORS_MATCHED'))) return [];
+    const created: any[] = [];
+    for (const data of matchData) created.push(await tx.contractorMatch.create({ data }));
+    // Using updatedAt as the rotation tracker for now (no ContractorRotation table join)
+    await tx.contractor.updateMany({
+      where: { id: { in: eligibleContractors.map((c) => c.id) } },
+      data: { updatedAt: new Date() },
+    });
+
+    // Tell the first in the rotation. If that cannot be queued, nothing is kept and the search is run again: an offer
+    // that nobody was told about would never be found out.
+    const alert = await createJob(
+      'CONTRACTOR_NOTIFICATION',
+      {
+        matchId: created[0].id,
+        claimId,
+        contractorId: created[0].contractorId,
+        urgency: criteria.urgency,
+        isPrimary: true,
+      },
+      {
+        priority: criteria.urgency === 'emergency' ? 1 : criteria.urgency === 'urgent' ? 2 : 5,
+        claimId,
+        tenantId: claim.tenantId || undefined,
+      },
+      tx
+    );
+    if (alert?.success === false) throw new Error(`Contractor alert not queued for claim ${claimId}`);
+    return created;
+  });
+  if (matchRecords.length === 0) return leftAlone(claimId);
 
   console.log(
     `[Contractor Matching - ROTATION] Created ${matchRecords.length} ContractorMatch records`
   );
 
-  // 7. Update rotation tracking for all matched contractors
-  const contractorIds = eligibleContractors.map((c) => c.id);
+  const primaryMatch = matchRecords[0]; // First in rotation
 
-  if (contractorIds.length > 0) {
-    const now = new Date();
-
-    // Update contractors directly (simplified - no ContractorRotation table join)
-    await basePrisma.contractor.updateMany({
-      where: { id: { in: contractorIds } },
-      data: {
-        updatedAt: now, // Using updatedAt as rotation tracker for now
-      },
-    });
-
-    console.log(
-      `[Contractor Matching - ROTATION] Updated rotation for ${contractorIds.length} contractors`
-    );
-  }
-
-  // 8. Update claim status. Never the notes: they hold the owner's photo links and zone answers (UNI-4253). Who was
-  // matched is in the ContractorMatch rows, and how is in this job's own output.
-  await basePrisma.publicClaim.update({
-    where: { id: claimId },
-    data: {
-      status: 'CONTRACTORS_MATCHED',
-    },
-  });
-
-  // 9. Queue contractor notification job (only for PRIMARY - first in rotation)
-  const primaryMatch = matchRecords[0];
-
-  if (primaryMatch) {
-    await createJob(
-      'CONTRACTOR_NOTIFICATION',
-      {
-        matchId: primaryMatch.id,
-        claimId,
-        contractorId: primaryMatch.contractorId,
-        urgency: criteria.urgency,
-        isPrimary: true,
-      },
-      {
-        priority:
-          criteria.urgency === 'emergency' ? 1 : criteria.urgency === 'urgent' ? 2 : 5,
-        claimId,
-        tenantId: claim.tenantId || undefined,
-      }
-    );
-
-    console.log(
-      `[Contractor Matching - ROTATION] Queued notification for primary contractor ${primaryMatch.contractorId}`
-    );
-  }
-
-  // 10. Return processor output
+  // 7. Return processor output
   const output: ProcessorOutput = {
     claimId,
     matchingCompleted: true,

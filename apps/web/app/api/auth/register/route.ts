@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { registerSchema } from '@/lib/validation-schemas';
 import { handleValidationError, handleUnexpectedError, createErrorResponse, ErrorCode } from '@/lib/api-errors';
 import { ZodError } from 'zod';
+import type { User } from '@prisma/client';
+import { afterFailedWrite } from '@/lib/forms/after-failed-write';
 import { authRateLimiter } from '@/lib/api/redis-rate-limit';
 import { randomBytes } from 'crypto';
 import { sendVerificationEmail } from '@/lib/email/resend';
@@ -133,7 +135,13 @@ export async function POST(request: NextRequest) {
           { accountExists: true }
         );
       }
-      throw txError;
+      // Only the database's answer may be lost. The token was made for this request, so it shows whose account it is.
+      const { saved } = await afterFailedWrite<User>(() =>
+        prisma.user.findUnique({ where: { email: validatedData.email } })
+      );
+      if (saved === undefined) return handleUnexpectedError(txError);
+      if (!saved || saved.emailVerificationToken !== verificationToken) throw txError;
+      user = saved;
     }
 
     // Send the verification email. A send failure must NOT fail registration —

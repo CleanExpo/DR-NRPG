@@ -56,7 +56,7 @@ export function ContactForm() {
 
   useEffect(() => setReady(true), []);
   useEffect(() => {
-    if (status === 'success') answer.current?.scrollIntoView({ block: 'center' });
+    if (status === 'success') answer.current?.parentElement?.scrollIntoView({ block: 'start' });
     if (status === 'error') problem.current?.scrollIntoView({ block: 'center' });
   }, [status]);
 
@@ -83,7 +83,7 @@ export function ContactForm() {
         message: text('message'),
         website: text('website'), // honeypot
       },
-      (data) => typeof data.enquiryId === 'string',
+      (data) => data.enquiryId === reference,
     );
     sending.current = false;
 

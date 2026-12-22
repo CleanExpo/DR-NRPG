@@ -12,9 +12,10 @@
  */
 
 const mockPrisma = {
-  publicClaim: { findUnique: jest.fn(), update: jest.fn() },
+  $transaction: async (work: (tx: unknown) => unknown): Promise<unknown> => work(mockPrisma),
+  publicClaim: { findUnique: jest.fn(), updateMany: jest.fn() },
   contractor: { findMany: jest.fn(), updateMany: jest.fn() },
-  contractorMatch: { create: jest.fn() },
+  contractorMatch: { create: jest.fn(), count: jest.fn(async () => 0) },
 };
 jest.mock('@/lib/prisma', () => ({
   get basePrisma() {
@@ -75,7 +76,7 @@ beforeEach(() => {
   });
   mockPrisma.contractorMatch.create.mockImplementation(async ({ data }) => ({ id: `cm_${data.contractorId}`, ...data }));
   mockPrisma.contractor.updateMany.mockResolvedValue({ count: 1 });
-  mockPrisma.publicClaim.update.mockResolvedValue({});
+  mockPrisma.publicClaim.updateMany.mockResolvedValue({ count: 1 });
   mockCreateJob.mockResolvedValue({ id: 'job_1' });
 });
 

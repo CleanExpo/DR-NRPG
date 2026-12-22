@@ -8,10 +8,12 @@
  * POST /api/public/contact
  */
 
+import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
 import { sameAnswers } from '@/lib/forms/same-answers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIpOrNull } from '@/lib/net/client-ip';
 import { z } from 'zod';
+import type { ContactEnquiry } from '@prisma/client';
 import { basePrisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/services/email.service';
 import { bridgeLeadToCrm } from '@/lib/crm/lead-bridge';
@@ -75,28 +77,12 @@ export async function POST(request: NextRequest) {
     const referrer = request.headers.get('referer') || undefined;
 
     // The page makes the id, so the same message sent again after a lost reply is kept once (UNI-4253).
-    const alreadySaved = async () => {
-      if (!data.reference) return null;
-      const earlier = await basePrisma.contactEnquiry.findUnique({
-        where: { id: data.reference },
-      });
-      if (!earlier) return null;
-      const { firstName, lastName, email, phone, subject, message } = data;
-      const same = sameAnswers({ firstName, lastName, email, phone, subject, message }, earlier);
-      return same
-        ? NextResponse.json({ success: true, enquiryId: earlier.id }, { status: 200 })
-        : NextResponse.json(
-            {
-              success: false,
-              error:
-                'We already have your earlier message. To send this one as well, press Send Message again.',
-            },
-            { status: 409 },
-          );
-    };
+    const { reference, firstName, lastName, email, phone, subject, message } = data;
+    const findMessage = () => basePrisma.contactEnquiry.findUnique({ where: { id: reference } });
 
-    const enquiry = await basePrisma.contactEnquiry
-      .create({
+    let enquiry;
+    try {
+      enquiry = await basePrisma.contactEnquiry.create({
       data: {
         ...(data.reference ? { id: data.reference } : {}),
         firstName: data.firstName,
@@ -115,13 +101,27 @@ export async function POST(request: NextRequest) {
         consentGivenAt: new Date(),
         consentVersion: CURRENT_CONSENT_VERSION,
       },
-      })
-      .catch(async (error: { code?: string }) => {
-        const reply = error?.code === 'P2002' ? await alreadySaved() : null;
-        if (reply) return reply;
-        throw error;
       });
-    if (enquiry instanceof NextResponse) return enquiry;
+    } catch (error) {
+      console.error('[contact] fault while saving:', error);
+      // With no reference there is nothing to look for, so nothing is proven.
+      const { saved } = reference ? await afterFailedWrite<ContactEnquiry>(findMessage) : { saved: undefined };
+      if (!saved) return faultWhileSaving(saved, 'Your message was not saved.');
+      if ((error as { code?: string })?.code === 'P2002') {
+        return sameAnswers({ firstName, lastName, email, phone, subject, message }, saved)
+          ? NextResponse.json({ success: true, enquiryId: saved.id }, { status: 200 })
+          : NextResponse.json(
+              {
+                success: false,
+                error:
+                  'We already have your earlier message. To send this one as well, press Send Message again.',
+              },
+              { status: 409 },
+            );
+      }
+      // This very message was stored and only the database's answer was lost: carry on, so we are told about it.
+      enquiry = saved;
+    }
 
     // Bridge into the CRM so the enquirer is visible as a customer (no postcode,
     // so this seeds a lifecycle without opening an opportunity). Best-effort.
@@ -169,10 +169,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error('Contact enquiry error:', error);
-    return NextResponse.json(
-      { success: false, saved: false, error: 'Your message was not saved.' },
-      { status: 500 },
-    );
+    return faultWhileSaving(undefined, '');
   }
 }
 

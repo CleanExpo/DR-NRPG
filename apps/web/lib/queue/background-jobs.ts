@@ -28,6 +28,8 @@ export type JobType =
 export type JobStatus = 'HELD' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'RETRY';
 
 export interface CreateJobOptions {
+  /** Given when only one such job may ever exist: the second one is refused by the database. */
+  id?: string;
   priority?: number; // 1 = critical, 5 = normal, 10 = low
   scheduledFor?: Date;
   maxAttempts?: number;
@@ -80,10 +82,13 @@ const JOB_CONFIG = {
 export async function createJob(
   jobType: JobType,
   input: Record<string, unknown>,
-  options: CreateJobOptions = {}
+  options: CreateJobOptions = {},
+  /** A transaction, when the job must be kept together with other records or not at all. */
+  db: { backgroundJob: typeof basePrisma.backgroundJob } = basePrisma
 ): Promise<JobResult> {
   try {
     const {
+      id,
       priority = JOB_CONFIG.defaultPriority,
       scheduledFor = new Date(),
       maxAttempts = JOB_CONFIG.defaultMaxAttempts,
@@ -92,8 +97,9 @@ export async function createJob(
       initiatedBy,
     } = options;
 
-    const job = await basePrisma.backgroundJob.create({
+    const job = await db.backgroundJob.create({
       data: {
+        id,
         jobType,
         status: 'PENDING',
         priority,

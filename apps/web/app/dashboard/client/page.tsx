@@ -3,7 +3,7 @@
 'use client';
 
 import ClientOnboarding from '@/components/client-onboarding';
-import { saveSetup } from '@/lib/forms/save-setup';
+import { readSetup, saveSetup } from '@/lib/forms/save-setup';
 import FloatingChatWidget from '@/components/floating-chat-widget';
 import ActiveProjectDetailsModal from '@/components/configurable/active-project-details-modal';
 import { RealtimeNotifications } from '@/components/realtime/RealtimeNotifications';
@@ -150,14 +150,7 @@ export default function ClientDashboard() {
   // Fetch user preferences
   const fetchUserPreferences = async () => {
     try {
-      const response = await fetch('/api/user/preferences', {
-        cache: 'no-store',
-      });
-
-      if (response.ok) {
-        const preferences = await response.json();
-        setUserPreferences(preferences);
-      }
+      setUserPreferences((await readSetup('/api/user/preferences')) as any);
     } catch (error) {
       console.error('Failed to fetch user preferences:', error);
     } finally {

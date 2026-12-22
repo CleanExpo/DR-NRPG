@@ -55,7 +55,7 @@ export default function ContactPage() {
 
           <div className="grid lg:grid-cols-2 gap-12 mb-16">
             {/* Contact Form */}
-            <div className="bg-gradient-to-br from-[#1F2937] to-[#0F1115] rounded-2xl p-8 border border-[#374151]">
+            <div className="scroll-mt-32 bg-gradient-to-br from-[#1F2937] to-[#0F1115] rounded-2xl p-8 border border-[#374151]">
               <h2 className="font-poppins font-bold text-2xl text-white mb-6">Send us a Message</h2>
               <ContactForm />
             </div>

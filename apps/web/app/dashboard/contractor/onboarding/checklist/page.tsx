@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { contractorAnswersComplete } from '@/lib/forms/contractor-answers';
 import Link from 'next/link';
 import { signIn, useSession } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -81,7 +82,7 @@ export default function ContractorOnboardingChecklistPage() {
         const nrpgCertPayload = await nrpgCertRes.json().catch(() => null);
         const nrpgPhasesPayload = await nrpgPhasesRes.json().catch(() => null);
 
-        const preferencesComplete = Boolean(preferences?.isOnboardingComplete);
+        const preferencesComplete = contractorAnswersComplete(preferences);
         const profileComplete = Boolean(profilePayload?.profile?.isProfileComplete);
         const nrpgRegistrationComplete = Boolean(nrpgPayload?.success && nrpgPayload?.contractor?.nrpgMemberId);
         const completionPercentage = Number(onboardingPayload?.progress?.completionPercentage ?? 0);

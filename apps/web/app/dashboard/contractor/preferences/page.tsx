@@ -1,172 +1,67 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2 } from 'lucide-react';
+import ContractorOnboarding from '@/components/onboarding/contractor-onboarding';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowLeft, Settings } from 'lucide-react';
-import PreferenceSelector from '@/components/onboarding/preference-selector';
+import { readSetup, saveSetup } from '@/lib/forms/save-setup';
 
-interface ContractorPreferences {
-  serviceCategories: string[];
-  locations: string[];
-  experience?: string;
-  expertise?: string[];
-  background?: string;
-  hourlyRate?: string;
-  availability?: string;
-  maxDistance?: string;
-  isOnboardingComplete: boolean;
-}
-
+/**
+ * A contractor's own set-up answers. This page used to show the client's questions (interests and budget), so the areas
+ * and hours a contractor needs could never be given here (UNI-4253).
+ */
 export default function ContractorPreferencesPage() {
   const router = useRouter();
-  const { data: session, status } = useSession();
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [preferences, setPreferences] = useState<ContractorPreferences | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { status } = useSession();
+  const [saved, setSaved] = useState<Record<string, unknown> | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  const load = useCallback(async () => {
+    setState('loading');
+    try {
+      setSaved(await readSetup('/api/contractor/preferences'));
+      setState('ready');
+    } catch (error) {
+      console.error('Error loading preferences:', error);
+      setState('failed');
+    }
+  }, []);
 
   useEffect(() => {
-    if (status === 'authenticated') {
-      fetchPreferences();
-    } else if (status === 'unauthenticated') {
-      router.push('/');
-    }
-  }, [status, router]);
+    if (status === 'authenticated') load();
+    else if (status === 'unauthenticated') router.push('/');
+  }, [status, router, load]);
 
-  const fetchPreferences = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/contractor/preferences', {
-        cache: 'no-store',
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setPreferences(data);
-      }
-    } catch (error) {
-      console.error('Error fetching preferences:', error);
-      setError('Failed to load preferences');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSavePreferences = async (newPreferences: ContractorPreferences) => {
-    try {
-      setSaving(true);
-      setError(null);
-
-      const response = await fetch('/api/contractor/preferences', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...newPreferences,
-          isOnboardingComplete: true,
-        }),
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        setPreferences(result.preferences);
-
-        // Navigate back to dashboard or checklist
-        router.push('/dashboard/contractor/onboarding/checklist');
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || 'Failed to save preferences');
-      }
-    } catch (error) {
-      console.error('Error saving preferences:', error);
-      setError('An unexpected error occurred while saving preferences');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (status === 'loading' || loading) {
+  if (state === 'loading') {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <Card>
-          <CardContent className="py-12 flex items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin" />
-          </CardContent>
-        </Card>
+      <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading your preferences">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (state === 'failed') {
+    return (
+      <div role="alert" className="mx-auto max-w-xl rounded-lg border border-red-300 bg-red-50 p-6 text-red-900">
+        <p className="mb-4">We could not load your preferences. Nothing has been changed.</p>
+        <Button onClick={load} className="bg-blue-700 hover:bg-blue-800 text-white">
+          Try again
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto py-6 max-w-6xl space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => router.back()}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
-            <Settings className="h-6 w-6 text-[#00BFA6]" />
-            <h1 className="text-3xl font-bold">Contractor Preferences</h1>
-          </div>
-          <p className="text-muted-foreground">
-            {preferences?.isOnboardingComplete
-              ? 'Update your service preferences and availability'
-              : 'Complete your profile to start receiving service requests'}
-          </p>
-        </div>
-      </div>
-
-      {/* Error Message */}
-      {error && (
-        <Card className="border-destructive">
-          <CardContent className="pt-6">
-            <p className="text-destructive text-sm">{error}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Preferences Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Service Preferences</CardTitle>
-          <CardDescription>
-            Tell us about your services, expertise, and availability so we can match you with the right opportunities.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PreferenceSelector
-            onComplete={handleSavePreferences as any}
-            onSkip={() => router.push('/dashboard')}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Help Card */}
-      <Card className="bg-muted/50">
-        <CardContent className="pt-6">
-          <h3 className="font-semibold mb-2">Need Help?</h3>
-          <p className="text-sm text-muted-foreground mb-3">
-            Your preferences help us match you with relevant service requests in your area. You can update these anytime.
-          </p>
-          <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-            <li>Service Categories: Types of disaster recovery services you provide</li>
-            <li>Locations: Areas where you're willing to work</li>
-            <li>Experience Level: Your years of experience in the industry</li>
-            <li>Expertise: Specialized skills and certifications</li>
-            <li>Availability: Your typical working hours and schedule</li>
-          </ul>
-        </CardContent>
-      </Card>
-    </div>
+    <ContractorOnboarding
+      saved={saved}
+      onComplete={async (answers) => {
+        // If it is not proven saved, this throws and the set-up screen says so and stays open.
+        await saveSetup('/api/contractor/preferences', answers);
+        router.push('/dashboard/contractor/onboarding/checklist');
+      }}
+      onSkip={() => router.push('/dashboard/contractor')}
+    />
   );
 }

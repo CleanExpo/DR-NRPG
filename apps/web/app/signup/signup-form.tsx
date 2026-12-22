@@ -18,7 +18,7 @@ import ContractorOnboarding from '@/components/onboarding/contractor-onboarding'
 import ClientOnboarding from '@/components/client-onboarding';
 import { GA4_EVENTS, trackEvent } from '@/lib/analytics';
 import { registerSchema } from '@/lib/validation-schemas';
-import { saveSetup } from '@/lib/forms/save-setup';
+import { readSetup, saveSetup } from '@/lib/forms/save-setup';
 import { usePageReady } from '@/lib/forms/use-page-ready';
 
 type AccountType = 'CONTRACTOR' | 'CLIENT';
@@ -30,6 +30,15 @@ const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
 
 function isAccountType(value: unknown): value is AccountType {
   return value === 'CLIENT' || value === 'CONTRACTOR';
+}
+
+/** True only when the account's own record says no set-up answers are stored. A read that failed is not an empty record. */
+async function hasNoSetup(accountType: AccountType): Promise<boolean> {
+  try {
+    return (await readSetup(accountType === 'CONTRACTOR' ? '/api/contractor/preferences' : '/api/user/preferences')) === null;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -125,6 +134,12 @@ export function SignupForm({
     try {
       const user = await register(formData.email, formData.password, formData.name, formData.userType, consentAccepted);
       setRegisteredUser(user);
+      // Signed in to an account whose first answer was lost. If it already holds set-up answers it is an older account:
+      // the blank questions must not write over them. An unreadable record goes to the dashboard, which asks again.
+      if (user.mayBeOlder && !(await hasNoSetup(formData.userType))) {
+        router.push(formData.userType === 'CONTRACTOR' ? '/dashboard/contractor' : '/dashboard');
+        return;
+      }
       setSuccess(true);
       if (formData.userType === 'CONTRACTOR') {
         trackEvent(GA4_EVENTS.CONTRACTOR_SIGNUP, { event_category: 'Contractor', method: 'email' });

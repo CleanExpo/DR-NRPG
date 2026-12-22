@@ -104,9 +104,9 @@ function RequestReset() {
           <CardContent className="pt-6 text-center">
             <Mail className="h-10 w-10 sm:h-16 sm:w-16 text-gray-300 mx-auto mb-4" />
             <p className="text-gray-300 break-words">
-              If an account exists for <span className="text-white font-medium">{email}</span>, a
-              password reset link should arrive within a few minutes. If nothing arrives, check your junk folder, then
-              ask again.
+              If an account exists for <span className="text-white font-medium">{email}</span>, we have asked for a
+              password reset link to be sent there. If it does not arrive within a few minutes, check your junk folder,
+              then ask again or contact us.
             </p>
             <button type="button" onClick={() => setSent(false)} className="mt-4 underline text-white">
               Ask again

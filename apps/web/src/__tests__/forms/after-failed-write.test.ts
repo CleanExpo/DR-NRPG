@@ -1,0 +1,230 @@
+/**
+ * @jest-environment node
+ *
+ * UNI-4253: "not saved" may only be said when the record is known to be missing. Each route here is given the same three
+ * faults: the write failed, the write was stored but the database's answer was lost, and nothing can be read.
+ */
+import { NextRequest } from 'next/server';
+
+type Row = Record<string, any>;
+const store: { rows: Record<string, Row[]>; fault: '' | 'refused' | 'answer lost' | 'gone' } = { rows: {}, fault: '' };
+const matches = (row: Row, where: Row) =>
+  Object.entries(where).every(([key, value]) => (value && value.in ? value.in.includes(row[key]) : row[key] === value));
+
+/** A table that behaves like the real one for unique ids and for the fault asked for. */
+function table(name: string, unique = 'id') {
+  const rows = () => (store.rows[name] ??= []);
+  const read = async ({ where }: Row) => {
+    if (store.fault === 'gone') throw new Error('database gone');
+    return rows().find((row) => matches(row, where)) ?? null;
+  };
+  const write = async (change: () => any) => {
+    if (store.fault === 'gone' || store.fault === 'refused') throw new Error('write refused');
+    const result = change();
+    if (store.fault === 'answer lost') throw new Error('connection closed');
+    return result;
+  };
+  const add = (data: Row) => {
+    const row = { id: `new-${rows().length}`, ...data };
+    if (rows().some((other) => other[unique] === row[unique])) throw Object.assign(new Error('taken'), { code: 'P2002' });
+    rows().push(row);
+    return row;
+  };
+  return {
+    findUnique: read,
+    findFirst: read,
+    create: ({ data }: Row) => write(() => add({ status: 'PENDING', ...data })),
+    updateMany: ({ where, data }: Row) =>
+      write(() => {
+        const hit = rows().filter((row) => matches(row, where));
+        hit.forEach((row) => Object.assign(row, data));
+        return { count: hit.length };
+      }),
+    upsert: ({ where, update, create }: Row) =>
+      write(() => {
+        const row = rows().find((each) => matches(each, where));
+        return row ? Object.assign(row, update) : add(create);
+      }),
+  };
+}
+const mockDb: Row = {
+  publicClaim: table('claims'),
+  backgroundJob: table('jobs'),
+  contactEnquiry: table('messages'),
+  user: table('users', 'email'),
+  userPreferences: table('clientAnswers', 'userId'),
+  contractorPreferences: table('contractorAnswers', 'userId'),
+  contractorProfile: table('profiles', 'userId'),
+  $transaction: async (work: (tx: unknown) => unknown) => work(mockDb),
+};
+jest.mock('@sentry/nextjs', () => ({ captureException: jest.fn() }), { virtual: true });
+jest.mock('@/lib/prisma', () => ({ get prisma() { return mockDb; }, get basePrisma() { return mockDb; } }));
+jest.mock('@/lib/db', () => ({ get prisma() { return mockDb; }, findUserByEmail: jest.fn() }));
+jest.mock('@/lib/get-tenant-db', () => ({ getTenantDb: () => mockDb }));
+jest.mock('@/lib/auth-middleware', () => ({
+  authenticateRequest: async () => ({ success: true, context: { user: { id: 'u1', name: 'Pat', userType: 'CONTRACTOR' } } }),
+  requireRole: () => true,
+  unauthorizedRoleResponse: jest.fn(),
+}));
+jest.mock('@/lib/auth', () => ({
+  generateResetToken: jest.fn(),
+  hashPassword: async () => 'new-hash',
+  isResetTokenValid: () => true,
+  userIdInResetToken: () => 'u1',
+}));
+jest.mock('@/lib/services/password-policy.service', () => ({
+  isCurrentPassword: async () => false,
+  changePassword: async (id: string, next: string, was: string) =>
+    (await mockDb.user.updateMany({ where: { id, password: was }, data: { password: next } })).count === 1,
+}));
+jest.mock('@/lib/api/redis-rate-limit', () => ({ authRateLimiter: async () => null }));
+jest.mock('@/lib/email/resend', () => ({ sendVerificationEmail: async () => ({ success: true }), sendPasswordResetEmail: jest.fn() }));
+jest.mock('@/lib/tenant-return-origin', () => ({ getTenantReturnOrigin: async () => '', getUserReturnOrigin: async () => '' }));
+jest.mock('@/lib/services/captcha.service', () => ({ verifyCaptcha: async () => true }));
+const mockMail = jest.fn(async () => ({ success: true }));
+jest.mock('@/lib/email/client-notifications', () => ({ sendClaimSubmissionConfirmationEmail: () => mockMail() }));
+jest.mock('@/lib/services/email.service', () => ({ sendEmail: () => mockMail() }));
+jest.mock('@/lib/crm/lead-bridge', () => ({ bridgeLeadToCrm: jest.fn() }));
+
+import { POST as claim } from '@/app/api/public/claims/submit/route';
+import { POST as contact } from '@/app/api/public/contact/route';
+import { POST as register } from '@/app/api/auth/register/route';
+import { PUT as reset } from '@/app/api/auth/reset-password/route';
+import { POST as clientSetup } from '@/app/api/user/preferences/route';
+import { POST as contractorSetup } from '@/app/api/contractor/preferences/route';
+
+let caller = 0;
+const send = async (handler: (request: NextRequest) => Promise<Response>, body: unknown) => {
+  const reply = await handler(
+    new NextRequest('http://localhost/api', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': `203.0.113.${(caller += 1) % 250}` },
+      body: JSON.stringify(body),
+    })
+  );
+  return { status: reply.status, body: await reply.json() };
+};
+
+const REFERENCE = 'C0123456789ABCDE';
+const PHOTO = 'https://res.cloudinary.com/example/image/upload/one.jpg';
+const claimBody = (suburb = 'Ipswich', step3 = {}) => ({
+  reference: REFERENCE,
+  captchaToken: 'ok',
+  step1: { disasterType: 'storm-water', incidentDate: '2026-12-01T09:00', isOngoing: 'no', isEmergency: 'no' },
+  step2: { propertyAddress: '1 Example Street', suburb, postcode: '4305', name: 'Pat Example', phone: '0212345678', email: 'pat@example.test' },
+  step3: { damageDescription: 'Water came through the ceiling overnight', hasInsurance: 'no', photoUrls: [PHOTO], ...step3 },
+});
+const accountBody = { email: 'pat@example.test', password: 'Example1pass', name: 'Pat Example', userType: 'CLIENT', consentAccepted: true };
+
+const routes: [string, () => ReturnType<typeof send>][] = [
+  ['a claim', () => send(claim, claimBody())],
+  ['a message', () => send(contact, { reference: REFERENCE, firstName: 'Pat', lastName: 'Example', email: 'pat@example.test', subject: 'General Inquiry', message: 'Please call me back about training' })],
+  ['an account', () => send(register, accountBody)],
+  ['a password', () => send(reset, { token: 'link', password: 'Example1!pass' })],
+  ['client answers', () => send(clientSetup, { serviceTypes: ['water-damage'], isOnboardingComplete: true })],
+  ['contractor answers', () => send(contractorSetup, { locations: ['Ipswich'], isOnboardingComplete: true })],
+];
+
+beforeEach(() => {
+  store.rows = {};
+  store.fault = '';
+  mockMail.mockClear();
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+});
+afterEach(() => jest.restoreAllMocks());
+
+describe.each(routes)('a fault while saving %s', (name, post) => {
+  // The password belongs to a person who is there already; the account must not be.
+  beforeEach(() => {
+    if (name === 'a password') store.rows.users = [{ id: 'u1', email: 'x@example.test', password: 'old-hash' }];
+  });
+
+  it('says "not saved" when the record is not there', async () => {
+    store.fault = 'refused';
+    expect(await post()).toMatchObject({ status: 500, body: { saved: false } });
+  });
+
+  it('never says "not saved" when only the answer was lost', async () => {
+    store.fault = 'answer lost';
+    const { status, body } = await post();
+    // Two tables: the first lost answer already stops the pair, so here the profile is missing and nothing counts as saved.
+    if (name === 'contractor answers') return expect(status).toBe(500);
+    expect(body.saved).toBeUndefined();
+    expect(body.success).toBe(true);
+    expect(status).toBeLessThan(300);
+  });
+
+  it('says it cannot tell when the database cannot be read', async () => {
+    const read = { ...mockDb };
+    if (name === 'a password' || name === 'an account') {
+      // Both read the person first, so the database goes away at the write.
+      const users = mockDb.user;
+      const down = () => {
+        store.fault = 'gone';
+        throw new Error('database gone');
+      };
+      mockDb.user = { ...users, create: down, updateMany: down };
+    } else store.fault = 'gone';
+    const { status, body } = await post();
+    Object.assign(mockDb, read);
+    expect(status).toBe(500);
+    expect(body.saved).toBeUndefined();
+  });
+});
+
+it('contractor answers stored with their profile, answer lost: saved', async () => {
+  const run = mockDb.$transaction;
+  mockDb.$transaction = async (work: (tx: unknown) => unknown) => {
+    await work(mockDb);
+    throw new Error('connection closed');
+  };
+  const { status, body } = await send(contractorSetup, { locations: ['Ipswich'], isOnboardingComplete: true });
+  mockDb.$transaction = run;
+  expect({ status, saved: body.success }).toEqual({ status: 200, saved: true });
+});
+
+describe('one claim sent twice at the same moment', () => {
+  it('is saved once, searched for once, and both sends get the receipt', async () => {
+    const replies = await Promise.all([send(claim, claimBody()), send(claim, claimBody())]);
+    expect(replies.map((reply) => [reply.status, reply.body.claimId, reply.body.searchStarted])).toEqual([
+      [201, REFERENCE, true],
+      [201, REFERENCE, true],
+    ]);
+    expect(store.rows.claims).toHaveLength(1);
+    expect(store.rows.jobs).toHaveLength(1);
+  });
+
+  it('with a different suburb is a correction, not a lost claim', async () => {
+    const replies = await Promise.all([send(claim, claimBody()), send(claim, claimBody('Perth'))]);
+    expect(replies.map((reply) => reply.status)).toEqual([201, 409]);
+    expect(replies[1].body.error).toContain(REFERENCE);
+  });
+});
+
+it('a claim that has moved on is receipted without a new search', async () => {
+  await send(claim, claimBody());
+  store.rows.jobs = [];
+  store.rows.claims[0].status = 'CONTRACTOR_ASSIGNED';
+  expect(await send(claim, claimBody())).toMatchObject({ status: 201 });
+  expect(store.rows.jobs).toHaveLength(0);
+});
+
+it('a search that failed for good is not called started', async () => {
+  await send(claim, claimBody());
+  store.rows.jobs[0].status = 'FAILED';
+  expect((await send(claim, claimBody())).body.searchStarted).toBe(false);
+});
+
+it.each([
+  ['from another site', 'https://example.test/a.jpg'],
+  ['holding two lines', `${PHOTO}\nPhoto: ${PHOTO}`],
+])('refuses a photo link %s before saving', async (_name, url) => {
+  expect((await send(claim, claimBody('Ipswich', { photoUrls: [url] }))).status).toBe(400);
+  expect(store.rows.claims ?? []).toHaveLength(0);
+});
+
+it('does not keep insurance details typed before the answer was changed to no', async () => {
+  await send(claim, claimBody('Ipswich', { insuranceProvider: 'Example Mutual', policyNumber: 'P-1' }));
+  expect(store.rows.claims[0]).toMatchObject({ insuranceProvider: null, policyNumber: null });
+});

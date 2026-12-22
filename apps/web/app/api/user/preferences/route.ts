@@ -6,6 +6,8 @@ export const dynamic = 'force-dynamic';
 import { prisma } from '@/lib/prisma';
 import { authenticateRequest } from '@/lib/auth-middleware';
 import { handleUnexpectedError, handleValidationError } from '@/lib/api-errors';
+import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
+import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
 const preferencesSchema = z.object({
@@ -61,18 +63,23 @@ export async function POST(request: NextRequest) {
     const { isOnboardingComplete, ...preferencesData } = preferences;
 
     // Upsert user preferences
-    const userPreferences = await prisma.userPreferences.upsert({
-      where: { userId: user.id },
-      update: {
-        ...preferencesData,
-        isOnboardingComplete: isOnboardingComplete ?? true,
-      },
-      create: {
-        userId: user.id,
-        ...preferencesData,
-        isOnboardingComplete: isOnboardingComplete ?? true,
-      },
-    });
+    const answers = { ...preferencesData, isOnboardingComplete: isOnboardingComplete ?? true };
+    let userPreferences;
+    try {
+      userPreferences = await prisma.userPreferences.upsert({
+        where: { userId: user.id },
+        update: answers,
+        create: { userId: user.id, ...answers },
+      });
+    } catch (error) {
+      console.error('[preferences] fault while saving', error);
+      const { saved } = await afterFailedWrite(async () => {
+        const kept = await prisma.userPreferences.findUnique({ where: { userId: user.id } });
+        return kept && sameLists(answers, kept) ? kept : null;
+      });
+      if (!saved) return faultWhileSaving(saved, 'Your answers were not saved.');
+      userPreferences = saved;
+    }
 
     return NextResponse.json({
       success: true,
@@ -82,10 +89,8 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
+    // The save answers for its own faults above, so this one came before it.
     console.error('[preferences] not saved', error);
-    return NextResponse.json(
-      { success: false, saved: false, error: 'Your answers were not saved.' },
-      { status: 500 }
-    );
+    return faultWhileSaving(false, 'Your answers were not saved.');
   }
 }

@@ -13,14 +13,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { saveSetup } from '@/lib/forms/save-setup';
+import { readSetup, saveSetup } from '@/lib/forms/save-setup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import {
   StatsCard,
   FeaturedStory,
   OpportunityTable,
-  ComplianceSection,
 } from '@/components/portal';
 import ContractorOnboarding from '@/components/onboarding/contractor-onboarding';
 import FloatingChatWidget from '@/components/floating-chat-widget';
@@ -68,6 +67,9 @@ export default function ContractorDashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [showOnboarding, setShowOnboarding] = useState(false);
+  // A read that failed is not an empty set-up: starting again from blank would write over the person's answers.
+  const [preferencesNotLoaded, setPreferencesNotLoaded] = useState(false);
+  const [timesSaved, setTimesSaved] = useState(0);
   const [contractorPreferences, setContractorPreferences] = useState<any>(null);
   const [loadingPreferences, setLoadingPreferences] = useState(true);
   const [stats, setStats] = useState<DashboardStats>({
@@ -102,25 +104,13 @@ export default function ContractorDashboardPage() {
   const checkOnboardingStatus = async () => {
     try {
       setLoadingPreferences(true);
-      const response = await fetch('/api/contractor/preferences', {
-        cache: 'no-store',
-      });
-
-      if (response.ok) {
-        const preferences = await response.json();
-        setContractorPreferences(preferences);
-
-        if (!preferences || !preferences.isOnboardingComplete) {
-          setShowOnboarding(true);
-        } else {
-          setShowOnboarding(false);
-        }
-      } else {
-        setShowOnboarding(true);
-      }
+      setPreferencesNotLoaded(false);
+      const preferences: any = await readSetup('/api/contractor/preferences');
+      setContractorPreferences(preferences);
+      setShowOnboarding(!preferences?.isOnboardingComplete);
     } catch (error) {
       console.error('Error checking onboarding status:', error);
-      setShowOnboarding(true);
+      setPreferencesNotLoaded(true);
     } finally {
       setLoadingPreferences(false);
     }
@@ -313,6 +303,7 @@ export default function ContractorDashboardPage() {
   const handleOnboardingComplete = async (preferences: any) => {
     // If it is not proven saved, this throws and the set-up screen says so and stays open.
     setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences) as any);
+    setTimesSaved((times) => times + 1);
     setShowOnboarding(false);
   };
 
@@ -335,8 +326,17 @@ export default function ContractorDashboardPage() {
 
   return (
     <div className="space-y-8">
+      {preferencesNotLoaded && (
+        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">
+          We could not load your set-up answers. Nothing has been changed.{' '}
+          <button type="button" onClick={checkOnboardingStatus} className="underline font-medium">
+            Try again
+          </button>
+        </div>
+      )}
+
       {/* Eligibility Banner */}
-      <EligibilityBanner />
+      <EligibilityBanner key={timesSaved} />
 
       {/* Welcome Section */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -494,9 +494,8 @@ export default function ContractorDashboardPage() {
         />
         <StatsCard
           title="Total Earnings"
-          value={`$${stats.totalEarnings.toLocaleString()}`}
-          trend={{ value: '+8%', direction: 'up' }}
-          subtitle="YTD"
+          // Nothing sends this figure yet, and $0 would be wrong for a contractor who has been paid.
+          value={stats.totalEarnings ? `$${stats.totalEarnings.toLocaleString()}` : 'Not available yet'}
         />
       </div>
 
@@ -550,18 +549,13 @@ export default function ContractorDashboardPage() {
             imageUrl="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80"
             href="/dashboard/contractor/training"
           />
-
-          {/* Brand & Compliance */}
-          <ComplianceSection
-            nextSession="Dec 15, 2024"
-            progress={82}
-          />
         </div>
       </div>
 
       {/* Contractor Onboarding Modal */}
       {showOnboarding && (
         <ContractorOnboarding
+          saved={contractorPreferences}
           onComplete={handleOnboardingComplete}
           onSkip={handleOnboardingSkip}
         />

@@ -50,7 +50,7 @@ export async function sendForm(
   if (!data) return { kind: 'unknown' };
 
   if (response.ok) {
-    return data.success === true && provesSaved(data)
+    return data.success === true && data.saved !== false && provesSaved(data)
       ? { kind: 'saved', data }
       : { kind: 'unknown' };
   }

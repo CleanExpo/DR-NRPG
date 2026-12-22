@@ -38,6 +38,7 @@ export class PreferenceService {
   /**
    * Get personalized service categories based on user preferences
    */
+  // Every question may be left blank, and the record then holds null for it.
   static getPersonalizedCategories(preferences: UserPreferences): ServiceCategory[] {
     const allCategories: ServiceCategory[] = [
       {
@@ -63,7 +64,7 @@ export class PreferenceService {
         name: 'Mould Remediation',
         description: 'Professional mould removal and prevention services',
         icon: 'shield',
-        tags: ['health', 'mold', 'prevention', 'cleaning'],
+        tags: ['health', 'mould', 'prevention', 'cleaning'],
         urgencyLevels: ['urgent', 'standard'],
         budgetRanges: ['$300-$1500', '$1500-$5000', '$5000+']
       },
@@ -260,7 +261,7 @@ export class PreferenceService {
       tips.push('Document damage immediately for insurance claims');
     }
 
-    if (preferences.budgetRange.includes('$5000+')) {
+    if (preferences.budgetRange?.includes('$5000+')) {
       tips.push('Consider comprehensive insurance coverage for high-value properties');
     }
 
