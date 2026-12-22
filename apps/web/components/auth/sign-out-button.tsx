@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { signOut } from 'next-auth/react';
 import { LogOut } from 'lucide-react';
-import { forgetClaim } from '@/lib/claim-wizard/storage';
+import { leaveAccount, STILL_HERE } from '@/lib/forms/leave-account';
 
 /** Leaves the page only when the server has ended the session. On a shared computer, a false goodbye leaves the account open. */
 export function SignOutButton({ className = '' }: { className?: string }) {
@@ -11,18 +10,9 @@ export function SignOutButton({ className = '' }: { className?: string }) {
 
   const leave = async () => {
     setState('leaving');
-    try {
-      // A lost answer proves nothing, so the session itself is asked either way.
-      await signOut({ redirect: false }).catch(() => undefined);
-      const reply = await fetch('/api/auth/session', { cache: 'no-store' });
-      if (!reply.ok) throw new Error(`the session answered ${reply.status}`);
-      const session: { user?: unknown } | null = await reply.json();
-      if (session?.user) return setState('still in');
-      forgetClaim();
-      window.location.assign('/login');
-    } catch {
-      setState('not known');
-    }
+    const outcome = await leaveAccount();
+    if (outcome === 'out') window.location.assign('/login');
+    else setState(outcome);
   };
 
   return (
@@ -38,9 +28,7 @@ export function SignOutButton({ className = '' }: { className?: string }) {
       </button>
       {(state === 'still in' || state === 'not known') && (
         <p role="alert" className="mt-2 max-w-60 rounded-lg bg-red-950 p-2 text-sm text-red-100">
-          {state === 'still in'
-            ? 'You are still signed in. Please try again.'
-            : 'We could not confirm that you are signed out. Please try again.'}
+          {STILL_HERE[state]}
         </p>
       )}
     </div>

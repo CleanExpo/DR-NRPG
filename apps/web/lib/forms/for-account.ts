@@ -11,7 +11,7 @@ export function otherAccount(request: { headers: Headers }, userId: string): Nex
   return NextResponse.json(
     {
       success: false,
-      error: 'You are now signed in to a different account, so nothing was saved. Refresh this page to carry on.',
+      error: 'You are now signed in to a different account, so nothing was changed. Refresh this page to carry on.',
     },
     { status: 409 },
   );

@@ -1,5 +1,7 @@
 /** UNI-4253: work left in a tab belongs to the person who typed it, never to the next one. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { signOut } from 'next-auth/react';
+import { leaveAccount } from '@/lib/forms/leave-account';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import {
   forgetClaim,
@@ -97,12 +99,25 @@ describe('a claim being written', () => {
     expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
   });
 
+  it('stays when the sign-out never reached the server, whichever button was used', async () => {
+    type();
+    (signOut as jest.Mock).mockRejectedValueOnce(new Error('network'));
+    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ user: { id: 'a' } }) })) as never;
+    expect(await leaveAccount()).toBe('still in');
+    expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+  });
+
   it('stays for the person who signs in part way, and goes when another account opens', () => {
     type();
-    keepClaimFor('a');
-    keepClaimFor('a');
+    expect([keepClaimFor('a'), keepClaimFor('a')]).toEqual([false, false]);
     expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
-    keepClaimFor('b');
+    expect(keepClaimFor('b')).toBe(true);
     expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
   });
+});
+
+it('no screen signs out by itself: one function does, so none can clear work without proof', () => {
+  const { execFileSync } = jest.requireActual('child_process');
+  const callers = execFileSync('grep', ['-rlE', 'signOut[,( }]', 'app', 'components', 'contexts', 'lib'], { encoding: 'utf8' });
+  expect(callers.trim().split('\n')).toEqual(['lib/forms/leave-account.ts']);
 });

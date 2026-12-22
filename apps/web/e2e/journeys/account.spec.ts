@@ -11,6 +11,7 @@ import {
   seenWithoutScrolling,
   SERVER_WORDS,
   test,
+  unreadable,
 } from './helpers';
 import { answerWith, loseReplyOnce, NOT_OUR_REPLY } from './replies';
 
@@ -241,6 +242,9 @@ test('J3 client unfinished set-up: the questions start from what is saved', asyn
   const [user] = await db.rows('users', 'email', email);
   const [kept] = await db.rows('user_preferences', 'userId', String(user.id));
   expect(kept).toMatchObject({ serviceTypes: ['water-damage'], isOnboardingComplete: true });
+  // The foot of the dashboard can be read too.
+  await page.getByRole('button', { name: 'Schedule Service' }).scrollIntoViewIfNeeded();
+  await expect.poll(() => unreadable(page), { timeout: 10_000 }).toEqual([]);
 });
 
 test('J3 client address in use: the page says so and points to sign in', async ({
@@ -396,23 +400,43 @@ for (const [role, userType, home] of [
   });
 }
 
+async function startClaim(page: Page) {
+  await page.goto('/claim/step-1');
+  await ready(page.locator('form'));
+  await page.locator('select').first().selectOption('storm-water');
+  await page.locator('input[type="datetime-local"]').fill('2026-12-20T09:30');
+  await page.getByText('No, it has stopped').click();
+  await page.getByText('No, everyone is safe').click();
+  await page.getByRole('button', { name: /Next: Location/ }).click();
+  await expect(page).toHaveURL(/step-2/);
+  await ready(page.locator('form'));
+}
+
+test('J5 client another account opens in a second tab: the open claim starts again, empty', async ({ page, context, unique }) => {
+  const [first, second] = [`j5a-${unique}@example.test`, `j5b-${unique}@example.test`];
+  await createAccount(page, first, firstPassword(unique));
+  await createAccount(page, second, firstPassword(unique));
+  await signIn(page, first, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  await startClaim(page);
+  await page.locator('#property-address').fill('42 Test Property');
+  const other = await context.newPage();
+  await signIn(other, second, firstPassword(unique));
+  await expect(other).toHaveURL(/\/dashboard/);
+  // Coming back to the first tab makes it ask who is signed in.
+  await page.bringToFront();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page).toHaveURL(/\/claim\/step-1/);
+  await startClaim(page);
+  await expect(page.locator('#property-address')).toHaveValue('');
+});
+
 test('J5 client on a shared computer: signing out leaves nothing of an unfinished claim', async ({ page, unique }) => {
   const email = `j5-${unique}@example.test`;
   await createAccount(page, email, firstPassword(unique));
   await signIn(page, email, firstPassword(unique));
   await expect(page).toHaveURL(/\/dashboard/);
-  const startClaim = async () => {
-    await page.goto('/claim/step-1');
-    await ready(page.locator('form'));
-    await page.locator('select').first().selectOption('storm-water');
-    await page.locator('input[type="datetime-local"]').fill('2026-12-20T09:30');
-    await page.getByText('No, it has stopped').click();
-    await page.getByText('No, everyone is safe').click();
-    await page.getByRole('button', { name: /Next: Location/ }).click();
-    await expect(page).toHaveURL(/step-2/);
-    await ready(page.locator('form'));
-  };
-  await startClaim();
+  await startClaim(page);
   await page.locator('#property-address').fill('42 Test Property');
   await page.reload();
   await expect(page.locator('#property-address')).toHaveValue('42 Test Property');
@@ -425,7 +449,7 @@ test('J5 client on a shared computer: signing out leaves nothing of an unfinishe
   if ((await out.count()) === 0) await page.getByRole('button', { name: 'Open menu' }).click();
   await out.click();
   await expect(page).toHaveURL(/\/login/);
-  await startClaim();
+  await startClaim(page);
   await expect(page.locator('#property-address')).toHaveValue('');
 });
 

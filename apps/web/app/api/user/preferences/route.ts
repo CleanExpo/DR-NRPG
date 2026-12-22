@@ -36,6 +36,8 @@ export async function GET(request: NextRequest) {
     }
 
     const { user } = authResult.context;
+    const refusal = otherAccount(request, user.id);
+    if (refusal) return refusal;
 
     const preferences = await prisma.userPreferences.findUnique({
       where: { userId: user.id },

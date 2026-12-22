@@ -12,8 +12,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSession, signOut } from 'next-auth/react';
-import { forgetClaim } from '@/lib/claim-wizard/storage';
+import { useSession } from 'next-auth/react';
+import { leaveAccount, STILL_HERE } from '@/lib/forms/leave-account';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -48,6 +48,12 @@ interface TwoFactorSetup {
   backupCodes: string[];
   manualEntryKey: string;
 }
+
+const leave = async () => {
+  const outcome = await leaveAccount();
+  if (outcome === 'out') window.location.assign('/login');
+  else window.alert(STILL_HERE[outcome]);
+};
 
 export default function SecuritySettingsPage() {
   const { data: session, status } = useSession();
@@ -191,8 +197,7 @@ export default function SecuritySettingsPage() {
         setTwoFactorStatus({ twoFactorEnabled: false });
         setShowDisableConfirm(false);
         // Require re-authentication for security
-        forgetClaim();
-        await signOut({ redirect: true, callbackUrl: '/login' });
+        await leave();
       } else {
         throw new Error('Failed to disable 2FA');
       }
@@ -311,10 +316,7 @@ export default function SecuritySettingsPage() {
                 </p>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    forgetClaim();
-                    void signOut({ redirect: true });
-                  }}
+                  onClick={leave}
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign Out

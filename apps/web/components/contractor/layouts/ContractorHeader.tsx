@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { useSession, signOut } from 'next-auth/react'
-import { forgetClaim } from '@/lib/claim-wizard/storage'
+import { useSession } from 'next-auth/react'
+import { leaveAccount, STILL_HERE } from '@/lib/forms/leave-account'
 import { Menu, X, ChevronDown, LogOut, User, Settings } from 'lucide-react'
 
 export function ContractorHeader() {
@@ -24,8 +24,9 @@ export function ContractorHeader() {
   }
 
   const handleSignOut = async () => {
-    forgetClaim()
-    await signOut({ callbackUrl: '/login' })
+    const outcome = await leaveAccount()
+    if (outcome === 'out') window.location.assign('/login')
+    else window.alert(STILL_HERE[outcome])
   }
 
   return (

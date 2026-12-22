@@ -174,12 +174,13 @@ export function forgetClaim(): void {
   }
 }
 
-/** Called for whoever is signed in. A claim begun before signing in stays; one from another account goes. */
-export function keepClaimFor(account: string): void {
+/** Called for whoever is signed in. A claim begun before signing in stays; one from another account goes, and this says so. */
+export function keepClaimFor(account: string): boolean {
   const owner = kept(OWNER_KEY);
-  if (owner === account) return;
+  if (owner === account) return false;
   if (owner) forgetClaim();
   keep(OWNER_KEY, account);
+  return owner !== null;
 }
 
 /**

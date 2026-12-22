@@ -43,6 +43,8 @@ export async function GET(request: NextRequest) {
     }
 
     const { user } = authResult.context;
+    const refusal = otherAccount(request, user.id);
+    if (refusal) return refusal;
     
     // Get tenant-scoped database client
     const db = getTenantDb(authResult.context);

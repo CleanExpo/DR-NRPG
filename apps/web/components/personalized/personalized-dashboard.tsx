@@ -186,7 +186,7 @@ export default function PersonalizedDashboard({
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Button 
-              className="bg-[#00BFA6] hover:bg-[#00A693] text-white"
+              className="bg-[#00BFA6] hover:bg-[#00A693] text-slate-950"
               onClick={() => onServiceSelect('emergency-request')}
             >
               <Zap className="h-4 w-4 mr-2" />
@@ -194,7 +194,7 @@ export default function PersonalizedDashboard({
             </Button>
             <Button 
               variant="outline" 
-              className="border-[#7C4DFF] text-[#7C4DFF] hover:bg-[#7C4DFF] hover:text-white"
+              className="border-violet-400 text-violet-300 hover:bg-[#7C4DFF] hover:text-white"
               onClick={() => onServiceSelect('schedule-service')}
             >
               <Clock className="h-4 w-4 mr-2" />

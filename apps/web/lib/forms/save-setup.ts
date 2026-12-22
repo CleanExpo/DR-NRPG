@@ -38,7 +38,7 @@ export const setupProblemText = (error: unknown) =>
  * because blank questions shown over answers that could not be read would be saved over them. Another person's record throws too.
  */
 export async function readSetup(url: '/api/user/preferences' | '/api/contractor/preferences', account: string) {
-  const response = await fetch(url, { cache: 'no-store' });
+  const response = await fetch(url, { cache: 'no-store', headers: { [FOR_ACCOUNT]: account } });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   const record = (await response.json()) as Record<string, unknown> | null;
   if (record !== null && record?.userId !== account) throw new Error(`${url} did not answer with this account's record`);
