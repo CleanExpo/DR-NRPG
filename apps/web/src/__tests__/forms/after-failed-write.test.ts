@@ -32,7 +32,8 @@ function table(name: string, unique = 'id') {
     const found = rows().find((row) => matches(row, where)) ?? null;
     // Both sends read the empty queue before either may write to it.
     if (name === 'jobs' && meeting) await meeting();
-    return found;
+    // A database hands out a copy: what was read does not change when the row does.
+    return found && { ...found };
   };
   const write = async (change: () => any) => {
     if (store.fault === 'gone' || store.fault === 'refused') throw new Error('write refused');
@@ -89,7 +90,8 @@ jest.mock('@/lib/auth', () => ({
   userIdInResetToken: () => 'u1',
 }));
 jest.mock('@/lib/services/password-policy.service', () => ({
-  isCurrentPassword: async () => false,
+  // Each hash of one password is different, so only this comparison can tell that two are the same password.
+  isCurrentPassword: async (_password: string, hash: string) => /^new-hash/.test(hash),
   changePassword: async (id: string, next: string, was: string) =>
     (await mockDb.user.updateMany({ where: { id, password: was }, data: { password: next } })).count === 1,
 }));
@@ -197,6 +199,37 @@ it.each(routes)('a retry never says "not saved" of %s that an earlier send may h
   const { status, body } = await post();
   expect(status).toBe(500);
   expect(body.saved).toBeUndefined();
+});
+
+it.each([
+  ['the same password, saved by another tab', 'new-hash-from-the-other-tab', 200, undefined],
+  ['another password, saved by another tab', 'something-else', 400, undefined],
+  ['the old password', 'old-hash', 500, false],
+])('a password fault that then finds %s answers for what is stored', async (_what, found, status, saved) => {
+  store.rows.users = [{ id: 'u1', email: 'x@example.test', password: 'old-hash' }];
+  const users = mockDb.user;
+  mockDb.user = {
+    ...users,
+    updateMany: async () => {
+      store.rows.users[0].password = found;
+      throw new Error('fault');
+    },
+  };
+  const reply = await send(reset, { token: 'link', password: 'Example1!pass' });
+  mockDb.user = users;
+  expect(reply.status).toBe(status);
+  expect(reply.body.saved).toBe(saved);
+});
+
+it.each([
+  ['client', clientSetup],
+  ['contractor', contractorSetup],
+])('%s answers that arrive cut off are not called "not saved": an earlier send may have stored them', async (_name, handler) => {
+  const reply = await handler(
+    new NextRequest('http://localhost/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"isOnb' })
+  );
+  expect(reply.status).toBe(500);
+  expect((await reply.json()).saved).toBeUndefined();
 });
 
 it('a sign-up fault that finds an account made by another send says that it exists, not that none was made', async () => {

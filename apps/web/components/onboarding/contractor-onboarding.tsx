@@ -192,6 +192,8 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
   };
 
   const toggleTheme = (themeId: string) => {
+    // The answers on their way to be saved are the ones on the page.
+    if (isLoading) return;
     setPreferences(prev => ({
       ...prev,
       selectedTheme: prev.selectedTheme === themeId ? '' : themeId
@@ -519,7 +521,7 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
             <Button
               variant="outline"
               onClick={handlePrevious}
-              disabled={currentStep === 1}
+              disabled={currentStep === 1 || isLoading}
               className="border-gray-600 text-gray-300 hover:bg-gray-700"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />

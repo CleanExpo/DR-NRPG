@@ -22,6 +22,7 @@ it.each([
   ['an empty reply', 201, '', 'unknown'],
   ['a reply that is not an object', 200, 'null', 'unknown'],
   ['a refusal', 400, '{"error":"no"}', 'refused'],
+  ['a refusal code with no reason, from something in between', 408, '{}', 'unknown'],
   ['a web page with a refusal code', 403, '<html></html>', 'unknown'],
   ['our own word that nothing was saved', 500, '{"saved":false}', 'not-saved'],
   ['a fault that says nothing about saving', 500, '{"error":"x"}', 'unknown'],

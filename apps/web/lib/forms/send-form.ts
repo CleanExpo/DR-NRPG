@@ -62,7 +62,12 @@ export async function sendForm(
     const seconds = Number(response.headers?.get('Retry-After')) || 15 * 60;
     return { kind: 'wait', minutes: Math.max(1, Math.ceil(seconds / 60)) };
   }
-  if (response.status < 500) return { kind: 'refused', status: response.status, data };
+  // A refusal from this app gives a reason. Anything else came from something in between, and proves nothing.
+  if (response.status < 500) {
+    return data.error || data.message || data.details
+      ? { kind: 'refused', status: response.status, data }
+      : { kind: 'unknown' };
+  }
   return data.saved === false ? { kind: 'not-saved', data } : { kind: 'unknown' };
 }
 

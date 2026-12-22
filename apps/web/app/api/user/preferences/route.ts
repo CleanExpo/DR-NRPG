@@ -94,8 +94,8 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
-    // The save answers for its own faults above, so this one came before it.
-    console.error('[preferences] not saved', error);
-    return faultWhileSaving(false, 'Your answers were not saved.');
+    // Nobody has looked at what is stored, and an earlier send may have saved these answers.
+    console.error('[preferences] fault before saving', error);
+    return faultWhileSaving(undefined, '');
   }
 }
