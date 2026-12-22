@@ -19,6 +19,7 @@ export function RealtimeNotifications({ userId, className = '' }: RealtimeNotifi
   const [notifications, setNotifications] = useState<UserNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
+  const [notLoaded, setNotLoaded] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -75,13 +76,14 @@ export function RealtimeNotifications({ userId, className = '' }: RealtimeNotifi
   const loadNotifications = async () => {
     try {
       const response = await fetch('/api/notifications');
-      if (response.ok) {
-        const data = await response.json();
-        setNotifications(data.notifications || []);
-        setUnreadCount(data.unreadCount || 0);
-      }
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data?.data)) throw new Error(`notifications answered ${response.status}`);
+      setNotifications(data.data);
+      setUnreadCount(data.unreadCount || 0);
+      setNotLoaded(false);
     } catch (error) {
       console.error('Error loading notifications:', error);
+      setNotLoaded(true);
     }
   };
 
@@ -214,8 +216,12 @@ export function RealtimeNotifications({ userId, className = '' }: RealtimeNotifi
               {notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-8 text-center">
                   <Bell className="h-12 w-12 text-portal-muted mb-3 opacity-50" />
-                  <p className="text-gray-900 font-medium mb-1">No notifications</p>
-                  <p className="text-sm text-portal-muted">You're all caught up!</p>
+                  <p className="text-gray-900 font-medium mb-1">
+                    {notLoaded ? 'We could not load your notifications' : 'No notifications'}
+                  </p>
+                  <p className="text-sm text-portal-muted">
+                    {notLoaded ? 'There may be some you cannot see here.' : "You're all caught up!"}
+                  </p>
                 </div>
               ) : (
                 <div className="divide-y divide-portal-border">

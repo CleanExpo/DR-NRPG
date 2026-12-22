@@ -94,8 +94,7 @@ export async function checkClientEligibility(userId: string): Promise<ClientElig
 
   // 2. Check Service Preferences (REQUIRED)
   const servicesConfigured = Boolean(
-    userPreferences?.primaryServiceTypes &&
-    (userPreferences.primaryServiceTypes as string[]).length > 0
+    userPreferences?.serviceTypes && userPreferences.serviceTypes.length > 0
   );
 
   checks.push({

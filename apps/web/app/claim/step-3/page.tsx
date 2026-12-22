@@ -32,22 +32,23 @@ import { PhotoUpload, type UploadedPhoto } from '@/components/upload/PhotoUpload
 
 import {
   type DetailsInsuranceData,
-  type ClaimFormState,
-  type CompleteClaimData,
   detailsInsuranceSchema,
   calculatePriority,
 } from '@/lib/claim-wizard/types';
 import {
-  saveClaimProgress,
+  updateClaimProgress,
   loadClaimProgress,
   clearClaimProgress,
+  saveClaimReceipt,
 } from '@/lib/claim-wizard/storage';
 import { GA4_EVENTS, trackEventAndWait } from '@/lib/analytics';
+import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form';
 
 export default function ClaimStep3Page() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [uploadedPhotos, setUploadedPhotos] = React.useState<UploadedPhoto[]>([]);
+  const [photosOnTheWay, setPhotosOnTheWay] = React.useState(false);
   const [captchaToken, setCaptchaToken] = React.useState<string>('');
   // DR-949: the widget used to render only after a submit click, but Submit is
   // disabled until a token exists, so it could never appear. It now renders up
@@ -55,13 +56,19 @@ export default function ClaimStep3Page() {
   const [captchaUnavailable, setCaptchaUnavailable] = React.useState(false);
   const [captchaAttempt, setCaptchaAttempt] = React.useState(0);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const sending = React.useRef(false);
+  const problem = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (submitError) problem.current?.scrollIntoView({ block: 'center' });
+  }, [submitError]);
 
   // Load existing progress
   const existingState = React.useMemo(() => loadClaimProgress(), []);
 
   // Redirect if previous steps not completed
   React.useEffect(() => {
-    if (!existingState?.step1 || !existingState?.step2) {
+    if (![1, 2].every((step) => existingState?.completedSteps?.includes(step))) {
       router.push('/claim/step-1');
     }
   }, [existingState, router]);
@@ -84,6 +91,19 @@ export default function ClaimStep3Page() {
       photoUrls: [],
     },
   });
+
+  // Keep every answer as it is typed, so a refresh loses nothing.
+  React.useEffect(() => {
+    const { unsubscribe } = watch(() => updateClaimProgress({ step3: getValues() }));
+    return unsubscribe;
+  }, [watch, getValues]);
+
+  // Photos added before a refresh are shown again, so adding one more does not replace them.
+  React.useEffect(() => {
+    const urls = existingState?.step3?.photoUrls ?? [];
+    if (urls.length > 0)
+      setUploadedPhotos(urls.map((url, index) => ({ url, name: `Photo ${index + 1}`, size: 0 })));
+  }, [existingState]);
 
   const hasInsurance = watch('hasInsurance');
   const damageDescription = watch('damageDescription');
@@ -118,127 +138,82 @@ export default function ClaimStep3Page() {
     setCaptchaAttempt((n) => n + 1);
   };
 
+  // A used or refused security check cannot be sent again, so every failed send asks for a new one.
+  const newSecurityCheck = () => {
+    setCaptchaToken('');
+    setCaptchaAttempt((n) => n + 1);
+  };
+
   const onSubmit = async (data: DetailsInsuranceData) => {
     // Never submit without a CAPTCHA token; the server verifies it as well
-    if (!captchaToken) {
+    if (!captchaToken || photosOnTheWay || sending.current) return;
+    sending.current = true;
+    setIsLoading(true);
+    setSubmitError(null);
+
+    const state = updateClaimProgress({
+      ...(existingState?.reference ? { reference: existingState.reference } : {}),
+      step1: existingState!.step1!,
+      step2: existingState!.step2!,
+      step3: data,
+    });
+    const step1 = state.step1!;
+    const outcome = await sendForm(
+      '/api/public/claims/submit',
+      {
+        reference: state.reference,
+        // The page asks in the person's own clock, so the zone has to go with it.
+        step1: { ...step1, incidentDate: new Date(step1.incidentDate).toISOString() },
+        step2: state.step2,
+        step3: data,
+        captchaToken,
+      },
+      (reply) => reply.claimId === state.reference,
+    );
+
+    if (outcome.kind === 'saved') {
+      saveClaimReceipt({
+        reference: state.reference!,
+        emailSent: outcome.data.emailSent === true,
+        searchStarted: outcome.data.searchStarted === true,
+      });
+      clearClaimProgress();
+
+      // The claim is saved. Count it, then move on. The success page is not a
+      // counted page, so the event is sent from here and given up to a second
+      // to leave. Analytics can never fail the claim: the wait never rejects,
+      // and it is caught here so it cannot reach the error handling below.
+      try {
+        await trackEventAndWait(GA4_EVENTS.CLAIM_SUBMITTED, {
+          event_category: 'Claim',
+          claim_type: step1.disasterType,
+          priority: calculatePriority(state),
+        });
+      } catch {
+        // Counting the claim is optional; the claim itself is already saved.
+      }
+
+      router.push(`/claim/success?claimId=${state.reference}`);
       return;
     }
 
-    setIsLoading(true);
-
-    try {
-      // Prepare complete claim data
-      const completeData: CompleteClaimData = {
-        step1: existingState!.step1!,
-        step2: existingState!.step2!,
-        step3: data,
-        captchaToken,
-      };
-
-      // Calculate priority
-      const priority = calculatePriority(existingState!);
-
-      // Submit to API with timeout
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000); // 30 second timeout
-
-      try {
-        const response = await fetch('/api/public/claims/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            ...completeData,
-            priority,
-          }),
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeout);
-
-        // Handle rate limiting
-        if (response.status === 429) {
-          setSubmitError(
-            'Too many claim submissions from your location. Please wait an hour before submitting another claim.'
-          );
-          setIsLoading(false);
-          return;
-        }
-
-        // Handle validation errors
-        if (response.status === 400) {
-          const errorData = await response.json();
-          setSubmitError(
-            errorData.error || 'Please check all required fields are filled correctly.'
-          );
-          setIsLoading(false);
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error(`Server error: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        // Clear saved progress
-        clearClaimProgress();
-
-        // The claim is saved. Count it, then move on. The success page is not a
-        // counted page, so the event is sent from here and given up to a second
-        // to leave. Analytics can never fail the claim: the wait never rejects,
-        // and it is caught here so it cannot reach the error handling below.
-        try {
-          await trackEventAndWait(GA4_EVENTS.CLAIM_SUBMITTED, {
-            event_category: 'Claim',
-            claim_type: completeData.step1.disasterType,
-            priority,
-          });
-        } catch {
-          // Counting the claim is optional; the claim itself is already saved.
-        }
-
-        // Navigate to success page
-        router.push(`/claim/success?claimId=${result.claimId}`);
-      } catch (fetchError) {
-        clearTimeout(timeout);
-
-        if (fetchError instanceof TypeError && fetchError.message === 'Failed to fetch') {
-          setSubmitError(
-            'Network connection failed. Please check your internet connection and try again.'
-          );
-        } else if (fetchError instanceof Error && fetchError.name === 'AbortError') {
-          setSubmitError(
-            'Request timeout. Your connection may be slow. Please check your connection and try again.'
-          );
-        } else {
-          setSubmitError(
-            'Failed to submit claim. Please check your connection and try again.'
-          );
-        }
-      }
-    } catch (error) {
-      console.error('Unexpected error during claim submission:', error);
-      setSubmitError('An unexpected error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+    sending.current = false;
+    setIsLoading(false);
+    newSecurityCheck();
+    const again = 'Your answers are still here. Complete the security check again and press Submit Claim.';
+    setSubmitError(
+      outcome.kind === 'refused'
+        ? refusalMessage(outcome.data, 'Please check your answers and try again.')
+        : outcome.kind === 'wait'
+          ? waitMessage(outcome.minutes)
+          : outcome.kind === 'not-saved'
+            ? `Your claim was not saved because of a fault on our side. ${again}`
+            : `We could not confirm that your claim arrived. ${again} The same claim is only ever saved once.`
+    );
   };
 
   const handleBack = () => {
-    // Save current form data (using React Hook Form state, not DOM)
-    const formData = getValues();
-
-    const formState: ClaimFormState = {
-      ...existingState,
-      step3: formData,
-      currentStep: 2,
-      startedAt: existingState?.startedAt || new Date().toISOString(),
-      lastUpdatedAt: new Date().toISOString(),
-    };
-
-    saveClaimProgress(formState);
+    updateClaimProgress({ step3: getValues(), currentStep: 2 });
     router.push('/claim/step-2');
   };
 
@@ -250,7 +225,7 @@ export default function ClaimStep3Page() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-gray-900">Report a Claim</h1>
-            <div className="text-sm text-gray-400">Step 3 of 3</div>
+            <div className="text-sm text-gray-700">Step 3 of 3</div>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div className="bg-dr-emergency h-2 rounded-full" style={{ width: '100%' }} />
@@ -263,15 +238,9 @@ export default function ClaimStep3Page() {
             Damage Details & Insurance
           </h2>
 
-          {/* Submit Error */}
-          {submitError && (
-            <Alert className="mb-6 border-red-600 bg-red-50">
-              <AlertCircle className="h-5 w-5 text-red-600" />
-              <AlertDescription className="text-red-900">{submitError}</AlertDescription>
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {/* Locked while sending, so what is on the screen is what was sent. */}
+            <fieldset disabled={isLoading} className="space-y-6 min-w-0">
             {/* Damage Description */}
             <FormTextarea
               label="Describe the damage"
@@ -291,13 +260,14 @@ export default function ClaimStep3Page() {
               <label className="block text-base font-medium text-foreground">
                 Upload Photos (Optional)
               </label>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-700">
                 Photos help contractors assess the damage faster. You can upload up to 5 photos.
               </p>
 
               <PhotoUpload
                 photos={uploadedPhotos}
                 onPhotosChange={handlePhotosChange}
+                onUploadingChange={setPhotosOnTheWay}
                 maxPhotos={5}
                 folder="claims"
               />
@@ -416,9 +386,28 @@ export default function ClaimStep3Page() {
               <Alert className="border-green-600 bg-green-50">
                 <CheckCircle className="h-5 w-5 text-green-600" />
                 <AlertDescription className="text-green-900">
-                  Verification complete. You can now submit your claim.
+                  {!isValid
+                    ? 'Security check complete. Some answers above still need your attention.'
+                    : photosOnTheWay
+                      ? 'Security check complete. Your photos are still being added.'
+                      : 'Security check complete. You can now submit your claim.'}
                 </AlertDescription>
               </Alert>
+            )}
+
+            {/* Beside the button that was pressed */}
+            {submitError && (
+              <div ref={problem}>
+                <Alert className="border-red-600 bg-red-50">
+                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertDescription className="text-red-900">
+                    {submitError}{' '}
+                    <Link href="/contact" className="underline font-medium">
+                      Contact us
+                    </Link>
+                  </AlertDescription>
+                </Alert>
+              </div>
             )}
 
             {/* Navigation */}
@@ -439,19 +428,20 @@ export default function ClaimStep3Page() {
                 variant="emergency-primary"
                 size="crisis"
                 loading={isLoading}
-                disabled={isLoading || !isValid || !captchaToken}
-                title={!isValid ? 'Please fill in all required fields' : !captchaToken ? 'Please complete CAPTCHA verification' : ''}
+                disabled={isLoading || !isValid || !captchaToken || photosOnTheWay}
+                title={!isValid ? 'Please fill in all required fields' : !captchaToken ? 'Please complete CAPTCHA verification' : photosOnTheWay ? 'Your photos are still being added' : ''}
               >
                 {isLoading ? 'Submitting...' : 'Submit Claim'}
               </Button>
             </div>
+            </fieldset>
           </form>
         </div>
 
         {/* Security Notice */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-400">
-            Your claim is encrypted and will be matched with certified contractors in your area.
+          <p className="text-sm text-gray-700">
+            We share your claim only with contractors who may take your job.
           </p>
           {/* The claim pages have no site footer, so the cookie control sits here. */}
           <CookieSettingsButton className="text-sm text-gray-600 underline hover:text-gray-900 transition-colors focus-visible:ring-blue-700 focus-visible:ring-offset-white" />

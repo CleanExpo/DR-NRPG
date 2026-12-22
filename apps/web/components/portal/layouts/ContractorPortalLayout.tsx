@@ -7,7 +7,7 @@
  * - Earth-tone color palette (#7A5C58, #C89F97, #20B2AA)
  * - Magazine-style card hover effects
  * - Sidebar navigation with collapsible menu
- * - Header with search, notifications, and profile
+ * - Header with settings and profile
  * - Outfit (headings) + Lora (body) typography
  */
 
@@ -17,6 +17,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import {
   LayoutDashboard,
   FileText,
@@ -24,8 +25,6 @@ import {
   TrendingUp,
   GraduationCap,
   PlusCircle,
-  Search,
-  Bell,
   Settings,
   ChevronLeft,
   Menu,
@@ -117,7 +116,7 @@ export function ContractorPortalLayout({
         <div className="p-4 border-t border-portal-border">
           <button
             className={cn(
-              'w-full flex items-center justify-center gap-2 bg-nrpg-teal hover:bg-nrpg-teal-dark text-white text-sm font-bold font-heading py-2.5 rounded-lg transition-[background-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] shadow-md hover:shadow-lg',
+              'w-full flex items-center justify-center gap-2 bg-nrpg-teal-dark hover:bg-earth-secondary text-white text-sm font-bold font-heading py-2.5 rounded-lg transition-[background-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] shadow-md hover:shadow-lg',
               sidebarCollapsed && 'px-2'
             )}
           >
@@ -172,6 +171,9 @@ export function ContractorPortalLayout({
                 );
               })}
             </nav>
+            <div className="p-4">
+              <SignOutButton className="text-portal-text hover:bg-portal-border" />
+            </div>
           </aside>
         </div>
       )}
@@ -182,46 +184,35 @@ export function ContractorPortalLayout({
         <header className="flex items-center justify-between px-4 lg:px-8 py-4 border-b border-portal-border bg-portal-card sticky top-0 z-10 shadow-sm">
           {/* Mobile Menu Button */}
           <button
+            aria-label="Open menu"
             onClick={() => setMobileMenuOpen(true)}
             className="lg:hidden p-2 rounded-lg bg-portal-border/50 text-portal-muted"
           >
             <Menu className="size-5" />
           </button>
 
-          {/* Search Bar */}
-          <div className="flex items-center gap-4 flex-1 max-w-xl ml-4 lg:ml-0">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-portal-muted size-5" />
-              <input
-                type="text"
-                placeholder="Explore opportunities, projects, or certifications..."
-                className="w-full bg-portal-border/50 border border-portal-border focus:ring-1 focus:ring-earth-primary rounded-lg py-2 pl-11 pr-4 text-sm text-portal-text placeholder-portal-muted font-body"
-              />
-            </div>
-          </div>
-
           {/* Right Side */}
-          <div className="flex items-center gap-4 lg:gap-6">
-            {/* Notification & Settings */}
-            <div className="flex gap-2">
-              <button className="p-2 rounded-lg bg-portal-border/50 text-portal-muted hover:text-earth-primary relative">
-                <Bell className="size-5" />
-                <span className="absolute top-2 right-2 size-2 bg-earth-primary rounded-full border border-portal-card" />
-              </button>
-              <button className="p-2 rounded-lg bg-portal-border/50 text-portal-muted hover:text-earth-primary hidden sm:block">
-                <Settings className="size-5" />
-              </button>
-            </div>
+          <div className="ml-auto flex items-center gap-4 lg:gap-6">
+            <Link
+              href="/dashboard/contractor/preferences"
+              aria-label="Set-up and preferences"
+              className="p-2 rounded-lg bg-portal-border/50 text-portal-muted hover:text-earth-primary"
+            >
+              <Settings className="size-5" />
+            </Link>
 
             {/* Profile Section */}
             <div className="flex items-center gap-3 pl-4 lg:pl-6 border-l border-portal-border">
               <div className="text-right hidden sm:block">
                 <p className="text-sm font-bold text-portal-text font-heading">{firmName}</p>
-                <p className="text-xs text-nrpg-teal font-medium">{firmStatus}</p>
+                <p className="text-xs text-nrpg-teal-dark font-medium">{firmStatus}</p>
               </div>
               <div className="size-10 rounded-full bg-earth-secondary ring-2 ring-earth-secondary/50 flex items-center justify-center text-white font-heading font-bold">
                 {firmName.charAt(0)}
               </div>
+            </div>
+            <div className="hidden lg:block">
+              <SignOutButton className="text-portal-text hover:bg-portal-border" />
             </div>
           </div>
         </header>

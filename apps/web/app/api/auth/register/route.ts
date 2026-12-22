@@ -11,6 +11,11 @@ import { getTenantReturnOrigin } from '@/lib/tenant-return-origin';
 import { CURRENT_CONSENT_VERSION } from '@/lib/consent';
 import { isGoLiveEnabled, GO_LIVE_KILLED_MESSAGE } from '@/lib/feature-flags/nrpg-go-live';
 
+/** Marks a fault as this app's own word that no account was made. The page may only say so when it reads this. */
+async function notCreated(response: NextResponse): Promise<NextResponse> {
+  return NextResponse.json({ ...(await response.json()), saved: false }, { status: response.status });
+}
+
 /**
  * POST /api/auth/register
  * Registers a new user account
@@ -35,10 +40,8 @@ export async function POST(request: NextRequest) {
     // (and existing contractor logins, elsewhere) are never gated by this
     // flag; this stops NEW contractor go-live activity, not existing users.
     if (validatedData.userType === 'CONTRACTOR' && !isGoLiveEnabled()) {
-      return createErrorResponse(
-        ErrorCode.SERVICE_UNAVAILABLE,
-        GO_LIVE_KILLED_MESSAGE,
-        503
+      return notCreated(
+        createErrorResponse(ErrorCode.SERVICE_UNAVAILABLE, GO_LIVE_KILLED_MESSAGE, 503)
       );
     }
 
@@ -51,7 +54,8 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(
         ErrorCode.INVALID_INPUT,
         'An account with this email already exists',
-        400
+        400,
+        { accountExists: true }
       );
     }
 
@@ -125,7 +129,8 @@ export async function POST(request: NextRequest) {
         return createErrorResponse(
           ErrorCode.INVALID_INPUT,
           'An account with this email already exists',
-          400
+          400,
+          { accountExists: true }
         );
       }
       throw txError;
@@ -169,6 +174,6 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
-    return handleUnexpectedError(error);
+    return notCreated(handleUnexpectedError(error));
   }
 }

@@ -13,7 +13,8 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  email: z.string().email('Invalid email format'),
+  // Sign-in looks the address up in small letters, so it is stored that way (UNI-4253).
+  email: z.string().trim().toLowerCase().email('Invalid email format'),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
@@ -21,7 +22,7 @@ export const registerSchema = z.object({
       /(?=.*[A-Za-z])(?=.*\d)/,
       'Password must include at least one letter and one number'
     ),
-  name: z.string().min(2, 'Name must be at least 2 characters'),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters'),
   userType: z.enum(['CLIENT', 'CONTRACTOR', 'ADMIN']),
   // Terms of Service + Privacy Policy acceptance is mandatory at signup (DR-881).
   // The server stamps the timestamp + version; the client must explicitly opt in.

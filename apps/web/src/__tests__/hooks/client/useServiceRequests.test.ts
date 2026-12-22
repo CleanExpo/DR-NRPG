@@ -74,7 +74,7 @@ describe('useServiceRequests Hook', () => {
   it('initializes with default state', () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => [],
+      json: async () => ({ success: true, data: [] }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -98,7 +98,7 @@ describe('useServiceRequests Hook', () => {
   it('fetches requests on mount', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -143,7 +143,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by search query (title)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -167,7 +167,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by search query (description)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -190,7 +190,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by search query (location)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -213,7 +213,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by status', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -236,7 +236,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by category', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -258,7 +258,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by urgency', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -281,7 +281,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by insurance (yes)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -304,7 +304,7 @@ describe('useServiceRequests Hook', () => {
   it('filters requests by insurance (no)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -327,7 +327,7 @@ describe('useServiceRequests Hook', () => {
   it('sorts requests by newest (default)', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -346,7 +346,7 @@ describe('useServiceRequests Hook', () => {
   it('sorts requests by oldest', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -371,7 +371,7 @@ describe('useServiceRequests Hook', () => {
   it('sorts requests by title', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -396,7 +396,7 @@ describe('useServiceRequests Hook', () => {
   it('sorts requests by urgency', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -422,7 +422,7 @@ describe('useServiceRequests Hook', () => {
   it('applies ascending sort order', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -447,7 +447,7 @@ describe('useServiceRequests Hook', () => {
   it('applies multiple filters simultaneously', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -473,11 +473,11 @@ describe('useServiceRequests Hook', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockRequests,
+        json: async () => ({ success: true, data: mockRequests }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => [mockRequests[0]],
+        json: async () => ({ success: true, data: [mockRequests[0]] }),
       });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -499,7 +499,7 @@ describe('useServiceRequests Hook', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockRequests,
+        json: async () => ({ success: true, data: mockRequests }),
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -536,7 +536,7 @@ describe('useServiceRequests Hook', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockRequests,
+        json: async () => ({ success: true, data: mockRequests }),
       })
       .mockResolvedValueOnce({
         ok: false,
@@ -560,7 +560,7 @@ describe('useServiceRequests Hook', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockRequests,
+        json: async () => ({ success: true, data: mockRequests }),
       })
       .mockRejectedValueOnce(new Error('Network error'));
 
@@ -587,7 +587,7 @@ describe('useServiceRequests Hook', () => {
 
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => [todayRequest, ...mockRequests],
+      json: async () => ({ success: true, data: [todayRequest, ...mockRequests] }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -618,7 +618,7 @@ describe('useServiceRequests Hook', () => {
 
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => [recentRequest, ...mockRequests],
+      json: async () => ({ success: true, data: [recentRequest, ...mockRequests] }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -649,7 +649,7 @@ describe('useServiceRequests Hook', () => {
 
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => [recentRequest, ...mockRequests],
+      json: async () => ({ success: true, data: [recentRequest, ...mockRequests] }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -672,7 +672,7 @@ describe('useServiceRequests Hook', () => {
   it('handles empty requests array', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => [],
+      json: async () => ({ success: true, data: [] }),
     });
 
     const { result } = renderHook(() => useServiceRequests());
@@ -688,7 +688,7 @@ describe('useServiceRequests Hook', () => {
   it('updates filters using function form', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => mockRequests,
+      json: async () => ({ success: true, data: mockRequests }),
     });
 
     const { result } = renderHook(() => useServiceRequests());

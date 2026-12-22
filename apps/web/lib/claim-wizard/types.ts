@@ -14,6 +14,7 @@ import {
   AUSTRALIAN_DISASTER_TYPES,
 } from '@/lib/disaster-types/australian-disasters';
 import { getStateFromPostcode } from '@/src/lib/validation/australia';
+import { REFERENCE } from '@/lib/forms/send-form';
 
 // ============================================================================
 // Step 1: Triage (Emergency Assessment)
@@ -22,18 +23,38 @@ import { getStateFromPostcode } from '@/src/lib/validation/australia';
 // Use Australian disaster types for claim intake
 export const disasterTypes = getAustralianDisasterTypeOptions();
 
+/**
+ * An optional question left alone. The form hands over null for a radio group nobody touched and '' for a list left on
+ * its first line. Read as answers, those are wrong, and Next stayed grey with no reason given (UNI-4253).
+ */
+const leftBlank = <T extends z.ZodTypeAny>(answer: T) =>
+  z.preprocess((value) => (value === null || value === '' ? undefined : value), answer.optional());
+
+/**
+ * The page asks in the person's own clock, which the server cannot know: a time with no zone may look up to 14 hours
+ * ahead of it. The page itself checks to the minute.
+ */
+const notInTheFuture = (value: string) => {
+  const slack = typeof window === 'undefined' ? 14 * 60 * 60 * 1000 : 5 * 60 * 1000;
+  return new Date(value).getTime() <= Date.now() + slack;
+};
+
 // Enhanced triage schema with Australian disaster types
 export const triageSchema = z.object({
   disasterType: australianDisasterTypeSchema,
-  incidentDate: z.string().min(1, 'Please select when this happened'),
+  incidentDate: z
+    .string()
+    .min(1, 'Please select when this happened')
+    .refine((value) => !Number.isNaN(new Date(value).getTime()), 'Please select when this happened')
+    .refine(notInTheFuture, 'This date is in the future. Please select when it happened'),
   isOngoing: z.enum(['yes', 'no'], { required_error: 'Please indicate if this is still happening' }),
   isEmergency: z.enum(['yes', 'no'], { required_error: 'Please indicate if anyone is in danger' }),
 
   // Optional: Regional risk questions (conditionally shown based on disaster type and location)
-  inBushfireZone: z.enum(['yes', 'no', 'unsure']).optional(),
-  propertyBALRating: z.enum(['BAL-LOW', 'BAL-12.5', 'BAL-19', 'BAL-29', 'BAL-40', 'BAL-FZ', 'not-sure']).optional(),
-  propertyCycloneRating: z.enum(['C1', 'C2', 'C3', 'C4', 'not-sure']).optional(),
-  inFloodZone: z.enum(['yes', 'no', 'unsure']).optional(),
+  inBushfireZone: leftBlank(z.enum(['yes', 'no', 'unsure'])),
+  propertyBALRating: leftBlank(z.enum(['BAL-LOW', 'BAL-12.5', 'BAL-19', 'BAL-29', 'BAL-40', 'BAL-FZ', 'not-sure'])),
+  propertyCycloneRating: leftBlank(z.enum(['C1', 'C2', 'C3', 'C4', 'not-sure'])),
+  inFloodZone: leftBlank(z.enum(['yes', 'no', 'unsure'])),
 });
 
 export type TriageData = z.infer<typeof triageSchema>;
@@ -43,12 +64,13 @@ export type TriageData = z.infer<typeof triageSchema>;
 // ============================================================================
 
 export const locationContactSchema = z.object({
-  propertyAddress: z.string().min(5, 'Please enter your property address'),
-  suburb: z.string().min(2, 'Suburb is required'),
+  propertyAddress: z.string().trim().min(5, 'Please enter your property address'),
+  suburb: z.string().trim().min(2, 'Suburb is required'),
   postcode: z.string()
     .regex(/^\d{4}$/, 'Postcode must be 4 digits')
-    .length(4, 'Postcode must be 4 digits'),
-  name: z.string().min(2, 'Please enter your name'),
+    .length(4, 'Postcode must be 4 digits')
+    .refine((code) => getStateFromPostcode(code) !== null, 'We could not find that Australian postcode'),
+  name: z.string().trim().min(2, 'Please enter your name'),
   phone: z.string()
     .regex(/^(?:\+61|0)[2-8](?:[ -]?[0-9]){8}$/, 'Please enter a valid Australian phone number')
     .transform((val) => val.replace(/\s|-/g, '')), // Normalize phone format
@@ -63,11 +85,12 @@ export type LocationContactData = z.infer<typeof locationContactSchema>;
 
 export const detailsInsuranceSchema = z.object({
   damageDescription: z.string()
+    .trim()
     .min(20, 'Please provide at least 20 characters describing the damage')
     .max(1000, 'Description must be less than 1000 characters'),
   hasInsurance: z.enum(['yes', 'no'], { required_error: 'Please indicate if you have insurance' }),
-  insuranceProvider: z.string().optional(),
-  policyNumber: z.string().optional(),
+  insuranceProvider: z.string().trim().optional(),
+  policyNumber: z.string().trim().optional(),
   photoUrls: z.array(z.string()).optional().default([]),
 }).refine(
   (data) => {
@@ -94,6 +117,7 @@ export const completeClaimSchema = z.object({
   step2: locationContactSchema,
   step3: detailsInsuranceSchema,
   captchaToken: z.string().min(1, 'CAPTCHA verification required'),
+  reference: z.string().regex(REFERENCE).optional(),
 });
 
 export type CompleteClaimData = z.infer<typeof completeClaimSchema>;
@@ -103,6 +127,8 @@ export type CompleteClaimData = z.infer<typeof completeClaimSchema>;
 // ============================================================================
 
 export interface ClaimFormState {
+  /** Made on this device and used as the saved claim's id, so one claim sent twice is saved once. */
+  reference?: string;
   step1?: TriageData;
   step2?: LocationContactData;
   step3?: DetailsInsuranceData;

@@ -1,9 +1,10 @@
 /**
  * Claim Wizard Storage Utility
  *
- * Handles cross-device persistence of claim wizard progress
+ * Keeps the answers of the claim being written in this browser tab
  * Features:
- * - localStorage for immediate persistence
+ * - sessionStorage: a refresh keeps every answer, and two tabs are two claims, so one property's address can never
+ *   be sent with another property's damage (UNI-4253)
  * - Version management for schema migrations
  * - Auto-cleanup of expired/stale data
  * - Type-safe storage operations
@@ -11,6 +12,7 @@
 
 import type { ClaimFormState } from './types';
 import { STORAGE_KEY, STORAGE_VERSION } from './types';
+import { newReference } from '@/lib/forms/send-form';
 
 interface StorageWrapper {
   version: string;
@@ -24,8 +26,30 @@ const EXPIRY_DAYS = 7; // Claims older than 7 days are auto-deleted
 // Storage Operations
 // ============================================================================
 
+/** Used only when the browser refuses storage. It lasts while the page is open, so the three steps still work. */
+const inThisPage = new Map<string, string>();
+
+function keep(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value);
+    inThisPage.delete(key);
+  } catch {
+    inThisPage.set(key, value);
+  }
+}
+
+function kept(key: string): string | null {
+  const here = inThisPage.get(key);
+  if (here !== undefined) return here;
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Save claim form state to localStorage
+ * Save claim form state
  */
 export function saveClaimProgress(state: ClaimFormState): void {
   if (typeof window === 'undefined') return;
@@ -40,7 +64,7 @@ export function saveClaimProgress(state: ClaimFormState): void {
       expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(wrapper));
+    keep(STORAGE_KEY, JSON.stringify(wrapper));
   } catch (error) {
     console.error('Failed to save claim progress:', error);
     // Fail silently - don't block form submission
@@ -48,13 +72,54 @@ export function saveClaimProgress(state: ClaimFormState): void {
 }
 
 /**
- * Load claim form state from localStorage
+ * Save one change on top of what is stored now. Every page of the wizard uses this, so no page can put
+ * its old copy of the other steps back (UNI-4253).
+ */
+export function updateClaimProgress(change: Partial<ClaimFormState>): ClaimFormState {
+  const now = new Date().toISOString();
+  const stored = loadClaimProgress();
+  const next: ClaimFormState = {
+    currentStep: 1,
+    startedAt: now,
+    ...stored,
+    ...change,
+    completedSteps: [...new Set([...(stored?.completedSteps ?? []), ...(change.completedSteps ?? [])])],
+    reference: change.reference ?? stored?.reference ?? newReference(),
+    lastUpdatedAt: now,
+  };
+  saveClaimProgress(next);
+  return next;
+}
+
+const RECEIPT_KEY = 'nrpg-claim-receipt';
+
+/** What this browser tab was told when its claim was saved. The next page shows this and nothing it was not told. */
+export interface ClaimReceipt {
+  reference: string;
+  emailSent: boolean;
+  searchStarted: boolean;
+}
+
+export function saveClaimReceipt(receipt: ClaimReceipt): void {
+  keep(RECEIPT_KEY, JSON.stringify(receipt));
+}
+
+export function loadClaimReceipt(): ClaimReceipt | null {
+  try {
+    return JSON.parse(kept(RECEIPT_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load claim form state
  */
 export function loadClaimProgress(): ClaimFormState | null {
   if (typeof window === 'undefined') return null;
 
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = kept(STORAGE_KEY);
     if (!stored) return null;
 
     const wrapper: StorageWrapper = JSON.parse(stored);
@@ -80,13 +145,14 @@ export function loadClaimProgress(): ClaimFormState | null {
 }
 
 /**
- * Clear claim form state from localStorage
+ * Clear claim form state
  */
 export function clearClaimProgress(): void {
   if (typeof window === 'undefined') return;
 
+  inThisPage.delete(STORAGE_KEY);
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
   } catch (error) {
     console.error('Failed to clear claim progress:', error);
   }

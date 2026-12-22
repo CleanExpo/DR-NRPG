@@ -1,3 +1,4 @@
+import Link from "next/link"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
 import { Phone, Clock, Users, Shield, Headphones, Globe, Zap, BarChart3, Smartphone } from "lucide-react"
@@ -68,7 +69,7 @@ export default function ContactPage() {
                 </div>
                 <p className="text-[#9CA3AF] mb-2">General Inquiries</p>
                 <p className="text-[#00BFA6] font-semibold text-lg">Complete the intake form</p>
-                <p className="text-[#9CA3AF] text-sm">Response within 24 hours</p>
+                <p className="text-[#9CA3AF] text-sm">We aim to respond within one business day</p>
               </div>
 
               <div className="bg-gradient-to-br from-[#1F2937] to-[#0F1115] rounded-2xl p-6 border border-[#374151]">
@@ -81,7 +82,7 @@ export default function ContactPage() {
                   <p>Saturday: 9:00 AM - 2:00 PM</p>
                   <p>Sunday: Closed</p>
                 </div>
-                <p className="text-[#00BFA6] font-semibold mt-3">Emergency: 24/7 Available</p>
+                <p className="text-[#00BFA6] font-semibold mt-3">Report a claim online at any time</p>
               </div>
             </div>
           </div>
@@ -136,16 +137,14 @@ export default function ContactPage() {
           </div>
 
           <div className="bg-gradient-to-br from-[#1F2937] to-[#0F1115] rounded-2xl p-8 border border-[#374151] text-center">
-            <h3 className="font-poppins font-bold text-2xl text-white mb-4">24/7 Platform Support</h3>
-            <p className="text-[#9CA3AF] mb-6">For urgent platform issues or emergency restoration needs, our support team is available around the clock</p>
+            <h3 className="font-poppins font-bold text-2xl text-white mb-4">Is your property damaged?</h3>
+            <p className="text-[#9CA3AF] mb-6">Report a claim online at any time. For anything else, use the form on this page.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button className="bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold">
-                <ChatMessage size="sm" className="mr-2" aria-hidden="true" />
-                Complete Intake Form
-              </Button>
-              <Button variant="outline" className="border-[#374151] text-[#F9FAFB] hover:bg-[#1F2937] bg-transparent">
-                <ChatMessage size="sm" className="mr-2" aria-hidden="true" />
-                Live Chat Support
+              <Button asChild className="bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold">
+                <Link href="/claim/step-1">
+                  <ChatMessage size="sm" className="mr-2" aria-hidden="true" />
+                  Report a claim
+                </Link>
               </Button>
             </div>
           </div>

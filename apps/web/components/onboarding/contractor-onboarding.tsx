@@ -32,6 +32,8 @@ import {
   Flame,
   CloudRain
 } from 'lucide-react';
+import { useSeen } from "@/lib/forms/use-seen";
+import { setupProblemText } from '@/lib/forms/save-setup';
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
 import { CertificationCheckoutPanel } from '@/components/payments/certification-checkout-panel';
 
@@ -90,10 +92,10 @@ const AVAILABILITY_OPTIONS = [
 ];
 
 const DISTANCE_OPTIONS = [
-  { value: '10', label: '10 miles', description: 'Local area only' },
-  { value: '25', label: '25 miles', description: 'Regional coverage' },
-  { value: '50', label: '50 miles', description: 'Wide area coverage' },
-  { value: '100', label: '100+ miles', description: 'Statewide coverage' }
+  { value: '10', label: '10 km', description: 'Local area only' },
+  { value: '25', label: '25 km', description: 'Regional coverage' },
+  { value: '50', label: '50 km', description: 'Wide area coverage' },
+  { value: '100', label: '100 km or more', description: 'Will travel' }
 ];
 
 
@@ -101,6 +103,8 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
   const { setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [notSaved, setNotSaved] = useState('');
+  const problem = useSeen<HTMLParagraphElement>(notSaved);
   const [preferences, setPreferences] = useState<ContractorPreferences>({
     serviceCategories: [],
     locations: [],
@@ -113,6 +117,9 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
     selectedTheme: '',
     isOnboardingComplete: false
   });
+
+  // The words as typed. Splitting them into a list on every key took away the comma that had just been typed.
+  const [locationText, setLocationText] = useState('');
 
   const totalSteps = 5;
 
@@ -130,6 +137,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
 
   const handleComplete = async () => {
     setIsLoading(true);
+    setNotSaved('');
     try {
       // Apply the selected theme immediately
       if (preferences.selectedTheme) {
@@ -143,6 +151,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
       await onComplete(completedPreferences);
     } catch (error) {
       console.error('Error completing onboarding:', error);
+      setNotSaved(setupProblemText(error));
     } finally {
       setIsLoading(false);
     }
@@ -192,7 +201,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
                     key={category.id}
                     className={`cursor-pointer transition-[transform,background-color,border-color,color] duration-200 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] hover:scale-105 ${
                       isSelected 
-                        ? 'bg-[#00BFA6] border-[#00BFA6] text-white' 
+                        ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]' 
                         : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                     }`}
                     onClick={() => toggleCategory(category.id)}
@@ -231,12 +240,16 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
                 </Label>
                 <Input
                   id="locations"
-                  placeholder="Enter service locations (e.g., New York, NY or Los Angeles County, CA)"
-                  value={preferences.locations.join(', ')}
-                  onChange={(e) => setPreferences(prev => ({
-                    ...prev,
-                    locations: e.target.value.split(',').map(loc => loc.trim()).filter(Boolean)
-                  }))}
+                  placeholder="For example: Ipswich QLD, Hamilton NZ"
+                  value={locationText}
+                  onChange={(e) => {
+                    const typed = e.target.value;
+                    setLocationText(typed);
+                    setPreferences(prev => ({
+                      ...prev,
+                      locations: typed.split(',').map(loc => loc.trim()).filter(Boolean)
+                    }));
+                  }}
                   className="bg-gray-800 border-gray-600 text-white placeholder-gray-400"
                 />
                 <p className="text-gray-400 text-sm mt-2">
@@ -285,7 +298,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
                       key={level.value}
                       className={`cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                         preferences.experience === level.value
-                          ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                          ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                           : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                       }`}
                       onClick={() => setPreferences(prev => ({ ...prev, experience: level.value }))}
@@ -313,7 +326,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
                         key={area.id}
                         className={`cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                           isSelected
-                            ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                            ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                             : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                         }`}
                         onClick={() => toggleExpertise(area.id)}
@@ -379,7 +392,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
                       key={option.value}
                       className={`cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                         preferences.availability === option.value
-                          ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                          ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                           : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                       }`}
                       onClick={() => setPreferences(prev => ({ ...prev, availability: option.value }))}
@@ -411,40 +424,24 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {THEMES.map((theme) => (
                 <Card
-                  key={theme.id}
+                  key={theme.value}
                   className={`cursor-pointer transition-[background-color,border-color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
-                    preferences.selectedTheme === theme.id
+                    preferences.selectedTheme === theme.value
                       ? 'border-2 border-white'
                       : 'border-gray-700 hover:border-gray-600'
                   }`}
                   style={{
-                    backgroundColor: preferences.selectedTheme === theme.id 
-                      ? theme.primaryColor 
-                      : '#1F2937'
+                    backgroundColor: preferences.selectedTheme === theme.value ? '#374151' : '#1F2937'
                   }}
-                  onClick={() => toggleTheme(theme.id)}
+                  onClick={() => toggleTheme(theme.value)}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-center space-x-4">
-                      <div className="flex space-x-1">
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.primaryColor }}
-                        ></div>
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.secondaryColor }}
-                        ></div>
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.accentColor }}
-                        ></div>
-                      </div>
                       <div>
-                        <h3 className="font-semibold mb-1 text-white">{theme.name}</h3>
+                        <h3 className="font-semibold mb-1 text-white">{theme.label}</h3>
                         <p className="text-sm opacity-80 text-gray-300">{theme.description}</p>
                       </div>
-                      {preferences.selectedTheme === theme.id && (
+                      {preferences.selectedTheme === theme.value && (
                         <CheckCircle className="h-5 w-5 text-white ml-auto" />
                       )}
                     </div>
@@ -492,8 +489,17 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
           {/* Step Content */}
           {renderStepContent()}
 
+          {notSaved && (
+            <p ref={problem} role="alert" className="mt-8 rounded-lg border border-red-400 bg-red-950 p-4 text-red-100">
+              {notSaved}{' '}
+              <button type="button" onClick={onSkip} className="underline font-medium">
+                Continue without saving
+              </button>
+            </p>
+          )}
+
           {/* Navigation */}
-          <div className="flex justify-between mt-8">
+          <div className="flex flex-wrap justify-between gap-3 mt-8">
             <Button
               variant="outline"
               onClick={handlePrevious}
@@ -508,7 +514,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
               <Button
                 onClick={handleComplete}
                 disabled={isLoading}
-                className="bg-[#00BFA6] hover:bg-[#00A693] text-white"
+                className="bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115]"
               >
                 {isLoading ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
@@ -520,7 +526,7 @@ export default function ContractorOnboarding({ onComplete, onSkip }: ContractorO
             ) : (
               <Button
                 onClick={handleNext}
-                className="bg-[#00BFA6] hover:bg-[#00A693] text-white"
+                className="bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115]"
               >
                 Next
                 <ArrowRight className="h-4 w-4 ml-2" />

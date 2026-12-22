@@ -21,6 +21,7 @@ jest.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'unauthenticated' }),
   signIn: jest.fn(async () => ({ ok: true, error: null })),
   signOut: jest.fn(),
+  getSession: jest.fn(async () => null),
 }));
 
 jest.mock('@/components/onboarding/contractor-onboarding', () => () => null);
@@ -30,7 +31,7 @@ jest.mock('@/components/onboarding/preference-selector', () => () => null);
 const fetchMock = jest.fn();
 
 function jsonResponse(status: number, body: unknown) {
-  return Promise.resolve({ ok: status < 400, status, json: async () => body } as Response);
+  return Promise.resolve({ ok: status < 400, status, text: async () => JSON.stringify(body) } as Response);
 }
 
 const created = {

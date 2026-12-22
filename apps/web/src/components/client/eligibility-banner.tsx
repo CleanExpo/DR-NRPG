@@ -159,7 +159,7 @@ export function ClientEligibilityBanner() {
         {/* Progress Bar */}
         <div className="space-y-2">
           <Progress value={eligibility.completionPercentage} className="h-2" />
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-amber-800">
             {eligibility.checks.filter((c) => c.status === 'complete').length} of{' '}
             {eligibility.checks.filter((c) => c.status !== 'optional').length} core requirements complete
           </p>
@@ -174,7 +174,7 @@ export function ClientEligibilityBanner() {
               <div
                 key={check.requirement}
                 className={`flex items-start gap-3 p-3 rounded-lg bg-white/50 dark:bg-gray-900/50 ${
-                  isLocked ? 'opacity-50' : ''
+                  isLocked ? 'border border-dashed border-gray-300' : ''
                 }`}
               >
                 <div className="mt-0.5">

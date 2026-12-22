@@ -35,6 +35,23 @@ export const useTheme = () => {
   return context
 }
 
+/** A browser may refuse storage. The theme is then simply not remembered; the page must still work (UNI-4253). */
+function savedTheme(): Theme | null {
+  try {
+    return localStorage.getItem('theme') as Theme | null
+  } catch {
+    return null
+  }
+}
+
+function saveTheme(theme: Theme): void {
+  try {
+    localStorage.setItem('theme', theme)
+  } catch {
+    // Not remembered.
+  }
+}
+
 interface ThemeProviderProps {
   children: ReactNode
 }
@@ -44,9 +61,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   useEffect(() => {
     // Check user preference on mount
-    const savedTheme = localStorage.getItem('theme') as Theme
-    if (savedTheme) {
-      setThemeState(savedTheme)
+    const saved = savedTheme()
+    if (saved) {
+      setThemeState(saved)
     } else {
       // Check system preference
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -58,7 +75,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     // Apply theme to document
     document.documentElement.classList.remove('light', 'dark')
     document.documentElement.classList.add(theme)
-    localStorage.setItem('theme', theme)
+    saveTheme(theme)
   }, [theme])
 
   const toggleTheme = () => {

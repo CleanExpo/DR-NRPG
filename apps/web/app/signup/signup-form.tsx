@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSeen } from '@/lib/forms/use-seen';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
@@ -17,6 +18,8 @@ import ContractorOnboarding from '@/components/onboarding/contractor-onboarding'
 import ClientOnboarding from '@/components/client-onboarding';
 import { GA4_EVENTS, trackEvent } from '@/lib/analytics';
 import { registerSchema } from '@/lib/validation-schemas';
+import { saveSetup } from '@/lib/forms/save-setup';
+import { usePageReady } from '@/lib/forms/use-page-ready';
 
 type AccountType = 'CONTRACTOR' | 'CLIENT';
 
@@ -51,6 +54,7 @@ export function SignupForm({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const problem = useSeen<HTMLDivElement>(error);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -64,6 +68,8 @@ export function SignupForm({
 
   const { register } = useAuth();
   const router = useRouter();
+  const ready = usePageReady();
+  const sending = useRef(false);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -108,10 +114,12 @@ export function SignupForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending.current) return;
     setError('');
 
     if (!validateForm()) return;
 
+    sending.current = true;
     setLoading(true);
 
     try {
@@ -135,6 +143,7 @@ export function SignupForm({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
+      sending.current = false;
       setLoading(false);
     }
   };
@@ -176,61 +185,12 @@ export function SignupForm({
   };
 
   const handleContractorOnboardingComplete = async (preferences: any) => {
-    try {
-      // Save contractor preferences
-      const preferencesResponse = await fetch('/api/contractor/preferences', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(preferences)
-      });
-
-      if (!preferencesResponse.ok) {
-        console.error('Failed to save contractor preferences');
-        return;
-      }
-
-      // Create basic contractor profile
-      const profileData = {
-        businessName: `${registeredUser?.name || 'Contractor'}'s Business`,
-        phone: '', // Will be filled in profile setup
-        address: '',
-        city: '',
-        state: '',
-        zipCode: '',
-        services: preferences.serviceCategories || [],
-        serviceAreas: preferences.locations || [],
-        hourlyRate: parseFloat(preferences.hourlyRate) || 0,
-        experience: parseInt(preferences.experience) || 0,
-        bio: `Experienced contractor specializing in ${preferences.serviceCategories?.join(', ') || 'various services'}`,
-        availability: 'AVAILABLE'
-      };
-
-      const profileResponse = await fetch('/api/contractor/profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      if (profileResponse.ok) {
-        setContractorPreferences(preferences);
-        setShowContractorOnboarding(false);
-        router.push('/dashboard/contractor');
-      } else {
-        console.error('Failed to create contractor profile');
-        // Still redirect to the contractor dashboard; profile can be completed later
-        setShowContractorOnboarding(false);
-        router.push('/dashboard/contractor');
-      }
-    } catch (error) {
-      console.error('Error saving contractor data:', error);
-      // Still redirect to the contractor dashboard; profile can be completed later
+      // This also opens the contractor's profile. Phone and address are asked for later, in profile set-up.
+      // If it is not proven saved, this throws and the set-up screen says so and offers another try.
+      await saveSetup('/api/contractor/preferences', preferences);
+      setContractorPreferences(preferences);
       setShowContractorOnboarding(false);
       router.push('/dashboard/contractor');
-    }
   };
 
   const handleContractorOnboardingSkip = () => {
@@ -239,31 +199,9 @@ export function SignupForm({
   };
 
   const handleClientOnboardingComplete = async (preferences: any) => {
-    try {
-      // Save preferences to database
-      const response = await fetch('/api/user/preferences', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(preferences)
-      });
-
-      if (response.ok) {
-        const savedPreferences = await response.json();
-        setClientPreferences(savedPreferences);
-      } else {
-        console.error('Failed to save client preferences');
-      }
-      
+      setClientPreferences(await saveSetup('/api/user/preferences', preferences));
       setShowClientOnboarding(false);
       router.push('/dashboard');
-    } catch (error) {
-      console.error('Error saving client preferences:', error);
-      // Still redirect even if saving fails
-      setShowClientOnboarding(false);
-      router.push('/dashboard');
-    }
   };
 
   const handleClientOnboardingSkip = () => {
@@ -313,7 +251,7 @@ export function SignupForm({
             <div className="text-center">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-white mb-2">Account created!</h2>
-              <p className="text-gray-100">Welcome to the restoration marketplace. Redirecting you to your dashboard...</p>
+              <p className="text-gray-100">Next, a few questions to set up your account.</p>
               <div className="mt-4">
                 <Loader2 className="h-6 w-6 animate-spin mx-auto text-white" />
               </div>
@@ -344,7 +282,8 @@ export function SignupForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit}>
+            <fieldset disabled={!ready || loading} className="space-y-4 min-w-0">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-white font-medium">
                   Full name
@@ -429,6 +368,7 @@ export function SignupForm({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -454,6 +394,7 @@ export function SignupForm({
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                   >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -486,14 +427,26 @@ export function SignupForm({
               </div>
 
               {error && (
-                <Alert variant="destructive" className="bg-red-500/10 border-red-500/20">
-                  <AlertDescription className="text-red-200">{error}</AlertDescription>
+                <Alert ref={problem} variant="destructive" className="bg-red-500/10 border-red-500/20">
+                  <AlertDescription className="text-red-200">
+                    <span>
+                      {error}
+                      {/already exists|was created, but/.test(error) && (
+                        <>
+                          {' '}
+                          <Link href="/login" className="underline font-medium text-white">
+                            Sign in
+                          </Link>
+                        </>
+                      )}
+                    </span>
+                  </AlertDescription>
                 </Alert>
               )}
 
               <Button 
                 type="submit" 
-                className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-white font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-[1.02]"
+                className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-[1.02]"
                 disabled={loading}
               >
                 {loading ? (
@@ -505,6 +458,7 @@ export function SignupForm({
                   'Create account'
                 )}
               </Button>
+            </fieldset>
             </form>
 
             <div className="text-center">

@@ -5,7 +5,7 @@
  *
  * Second step in the AI-automated claim reporting wizard
  * Collects contact and location information:
- * - Property address (with GPS auto-detection)
+ * - Property address
  * - Suburb and postcode
  * - Name, phone, email
  */
@@ -16,38 +16,32 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronRight, ChevronLeft, MapPin, Loader2, AlertCircle } from 'lucide-react';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
 
 import { FormInput } from '@/src/design-system/components/Form/FormInput';
 import { Button } from '@/src/design-system/components/Button/Button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
 import { PageTransition } from '@/src/design-system/components/Layout/PageTransition';
 
 import {
   type LocationContactData,
-  type ClaimFormState,
   locationContactSchema,
 } from '@/lib/claim-wizard/types';
 import {
-  saveClaimProgress,
+  updateClaimProgress,
   loadClaimProgress,
-  getCurrentLocation,
 } from '@/lib/claim-wizard/storage';
 
 export default function ClaimStep2Page() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
-  const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
-  const [locationError, setLocationError] = React.useState<string | null>(null);
-  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   // Load existing progress
   const existingState = React.useMemo(() => loadClaimProgress(), []);
 
   // Redirect if step 1 not completed
   React.useEffect(() => {
-    if (!existingState?.step1) {
+    if (!existingState?.completedSteps?.includes(1)) {
       router.push('/claim/step-1');
     }
   }, [existingState, router]);
@@ -56,10 +50,8 @@ export default function ClaimStep2Page() {
     register,
     handleSubmit,
     formState: { errors, isValid },
-    setValue,
     watch,
     getValues,
-    trigger,
   } = useForm<LocationContactData>({
     resolver: zodResolver(locationContactSchema),
     mode: 'onChange', // Changed from 'onBlur' to validate as user types
@@ -73,87 +65,20 @@ export default function ClaimStep2Page() {
     },
   });
 
-  // GPS Location Detection
-  const handleDetectLocation = async () => {
-    setIsDetectingLocation(true);
-    setLocationError(null);
+  // Keep every answer as it is typed, so a refresh loses nothing.
+  React.useEffect(() => {
+    const { unsubscribe } = watch(() => updateClaimProgress({ step2: getValues() }));
+    return unsubscribe;
+  }, [watch, getValues]);
 
-    try {
-      const result = await getCurrentLocation();
-
-      if (result.success && result.latitude && result.longitude) {
-        // In production, this would reverse geocode to get the actual address
-        // For now, show success message and let user manually enter
-        setLocationError(
-          `Location detected (${result.latitude.toFixed(4)}, ${result.longitude.toFixed(
-            4
-          )}). Please enter your address manually for now.`
-        );
-      } else {
-        setLocationError(result.error || 'Unable to detect location');
-      }
-    } catch (error) {
-      setLocationError('Failed to detect location. Please enter manually.');
-    } finally {
-      setIsDetectingLocation(false);
-    }
-  };
-
-  const onSubmit = async (data: LocationContactData) => {
+  const onSubmit = (data: LocationContactData) => {
     setIsLoading(true);
-    setSubmitError(null);
-    console.log('Step 2 form submitted with data:', data);
-
-    try {
-      // Validate data one more time before submit
-      const validationResult = locationContactSchema.safeParse(data);
-      if (!validationResult.success) {
-        const errors = validationResult.error.flatten();
-        setSubmitError('Please check all required fields are filled correctly');
-        console.error('Validation failed:', errors);
-        setIsLoading(false);
-        return;
-      }
-
-      // Save progress to localStorage
-      const formState: ClaimFormState = {
-        ...existingState,
-        step2: data,
-        currentStep: 3,
-        completedSteps: [...new Set([...(existingState?.completedSteps || []), 1, 2])],
-        startedAt: existingState?.startedAt || new Date().toISOString(),
-        lastUpdatedAt: new Date().toISOString(),
-      };
-
-      console.log('Saving step 2 progress:', formState);
-      saveClaimProgress(formState);
-
-      // Navigate to step 3
-      console.log('Navigating to /claim/step-3');
-      await router.push('/claim/step-3');
-    } catch (error) {
-      console.error('Failed to save progress:', error);
-      setSubmitError('Failed to save progress. Please try again.');
-      // Continue anyway
-      await router.push('/claim/step-3');
-    } finally {
-      setIsLoading(false);
-    }
+    updateClaimProgress({ step2: data, currentStep: 3, completedSteps: [1, 2] });
+    router.push('/claim/step-3');
   };
 
   const handleBack = () => {
-    // Save current form data (using React Hook Form state, not DOM)
-    const formData = getValues();
-
-    const formState: ClaimFormState = {
-      ...existingState,
-      step2: formData,
-      currentStep: 1,
-      startedAt: existingState?.startedAt || new Date().toISOString(),
-      lastUpdatedAt: new Date().toISOString(),
-    };
-
-    saveClaimProgress(formState);
+    updateClaimProgress({ step2: getValues(), currentStep: 1 });
     router.push('/claim/step-1');
   };
 
@@ -165,7 +90,7 @@ export default function ClaimStep2Page() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-gray-900">Report a Claim</h1>
-            <div className="text-sm text-gray-400">Step 2 of 3</div>
+            <div className="text-sm text-gray-700">Step 2 of 3</div>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div className="bg-dr-emergency h-2 rounded-full" style={{ width: '66%' }} />
@@ -178,48 +103,7 @@ export default function ClaimStep2Page() {
             Location & Contact Information
           </h2>
 
-          {/* Submit Error */}
-          {submitError && (
-            <Alert className="mb-6 border-red-600 bg-red-50">
-              <AlertCircle className="h-5 w-5 text-red-600" />
-              <AlertDescription className="text-red-900">{submitError}</AlertDescription>
-            </Alert>
-          )}
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* GPS Location Detection */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-blue-900 mb-2">
-                    Auto-detect your location
-                  </p>
-                  <p className="text-xs text-blue-700">
-                    We can use your device's GPS to help fill in your address
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={handleDetectLocation}
-                  disabled={isDetectingLocation}
-                  icon={
-                    isDetectingLocation ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <MapPin className="h-4 w-4" />
-                    )
-                  }
-                >
-                  {isDetectingLocation ? 'Detecting...' : 'Detect'}
-                </Button>
-              </div>
-              {locationError && (
-                <p className="mt-2 text-xs text-blue-800">{locationError}</p>
-              )}
-            </div>
-
             {/* Property Address */}
             <FormInput
               type="text"
@@ -296,7 +180,7 @@ export default function ClaimStep2Page() {
                   label="Email Address"
                   placeholder="john@example.com"
                   error={errors.email?.message}
-                  helpText="We'll send confirmation and updates to this email"
+                  helpText="We send your claim reference to this address"
                   context="emergency"
                   required
                   id="email"
@@ -336,8 +220,8 @@ export default function ClaimStep2Page() {
 
         {/* Privacy Notice */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-400">
-            Your contact information is kept private and only shared with matched contractors.
+          <p className="text-sm text-gray-700">
+            We share your details only with contractors who may take your job.
           </p>
           {/* The claim pages have no site footer, so the cookie control sits here. */}
           <CookieSettingsButton className="text-sm text-gray-600 underline hover:text-gray-900 transition-colors focus-visible:ring-blue-700 focus-visible:ring-offset-white" />

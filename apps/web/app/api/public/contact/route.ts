@@ -8,6 +8,7 @@
  * POST /api/public/contact
  */
 
+import { sameAnswers } from '@/lib/forms/same-answers';
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIpOrNull } from '@/lib/net/client-ip';
 import { z } from 'zod';
@@ -15,6 +16,8 @@ import { basePrisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/services/email.service';
 import { bridgeLeadToCrm } from '@/lib/crm/lead-bridge';
 import { CURRENT_CONSENT_VERSION } from '@/lib/consent';
+import { escapeHtml } from '@/lib/forms/escape-html';
+import { REFERENCE } from '@/lib/forms/send-form';
 
 const SUBJECTS = [
   'Platform Support',
@@ -28,6 +31,7 @@ const SUBJECTS = [
 ] as const;
 
 const contactSchema = z.object({
+  reference: z.string().regex(REFERENCE).optional(),
   firstName: z.string().trim().min(1, 'First name is required').max(100),
   lastName: z.string().trim().min(1, 'Last name is required').max(100),
   email: z.string().trim().email('Enter a valid email address').max(200),
@@ -40,15 +44,7 @@ const contactSchema = z.object({
 
 // Visitor text goes into HTML email bodies. The acknowledgement is sent to the
 // address the visitor typed, so unescaped markup would let anyone send NRPG-branded
-// HTML (links, fake buttons) to any inbox.
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+// HTML (links, fake buttons) to any inbox: every visitor field below goes through escapeHtml.
 
 export async function POST(request: NextRequest) {
   try {
@@ -78,8 +74,31 @@ export async function POST(request: NextRequest) {
     const userAgent = request.headers.get('user-agent') || undefined;
     const referrer = request.headers.get('referer') || undefined;
 
-    const enquiry = await basePrisma.contactEnquiry.create({
+    // The page makes the id, so the same message sent again after a lost reply is kept once (UNI-4253).
+    const alreadySaved = async () => {
+      if (!data.reference) return null;
+      const earlier = await basePrisma.contactEnquiry.findUnique({
+        where: { id: data.reference },
+      });
+      if (!earlier) return null;
+      const { firstName, lastName, email, phone, subject, message } = data;
+      const same = sameAnswers({ firstName, lastName, email, phone, subject, message }, earlier);
+      return same
+        ? NextResponse.json({ success: true, enquiryId: earlier.id }, { status: 200 })
+        : NextResponse.json(
+            {
+              success: false,
+              error:
+                'We already have your earlier message. To send this one as well, press Send Message again.',
+            },
+            { status: 409 },
+          );
+    };
+
+    const enquiry = await basePrisma.contactEnquiry
+      .create({
       data: {
+        ...(data.reference ? { id: data.reference } : {}),
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
@@ -96,7 +115,13 @@ export async function POST(request: NextRequest) {
         consentGivenAt: new Date(),
         consentVersion: CURRENT_CONSENT_VERSION,
       },
-    });
+      })
+      .catch(async (error: { code?: string }) => {
+        const reply = error?.code === 'P2002' ? await alreadySaved() : null;
+        if (reply) return reply;
+        throw error;
+      });
+    if (enquiry instanceof NextResponse) return enquiry;
 
     // Bridge into the CRM so the enquirer is visible as a customer (no postcode,
     // so this seeds a lifecycle without opening an opportunity). Best-effort.
@@ -145,7 +170,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Contact enquiry error:', error);
     return NextResponse.json(
-      { success: false, error: 'Something went wrong. Please try again.' },
+      { success: false, saved: false, error: 'Your message was not saved.' },
       { status: 500 },
     );
   }

@@ -55,10 +55,17 @@ jest.mock('@/contexts/AuthContext', () => ({
 
 jest.mock('@/lib/claim-wizard/storage', () => ({
   loadClaimProgress: () => ({
-    step1: { disasterType: 'water-damage', isEmergency: 'no', isOngoing: 'no' },
+    completedSteps: [1, 2],
+    step1: { disasterType: 'water-damage', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' },
     step2: { name: 'Pat Example', email: 'pat@example.com', suburb: 'Example', postcode: '4000' },
   }),
-  saveClaimProgress: jest.fn(),
+  updateClaimProgress: (change: object) => ({
+    step1: { disasterType: 'water-damage', incidentDate: '2026-12-20T09:30', isEmergency: 'no', isOngoing: 'no' },
+    step2: { name: 'Pat Example', email: 'pat@example.com', suburb: 'Example', postcode: '4000' },
+    reference: 'C0123456789ABCDE',
+    ...change,
+  }),
+  saveClaimReceipt: jest.fn(),
   clearClaimProgress: jest.fn(),
 }));
 
@@ -110,10 +117,11 @@ function onceKeys(): string[] {
 }
 
 function jsonResponse(body: unknown, status = 200) {
-  return Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });
+  return Promise.resolve({ ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(body), json: () => Promise.resolve(body) });
 }
 
 beforeAll(() => {
+  Element.prototype.scrollIntoView = jest.fn();
   window.matchMedia = jest.fn().mockImplementation((query: string) => ({
     matches: false,
     media: query,
@@ -176,7 +184,7 @@ describe('claim_submitted', () => {
   });
 
   it('fires after a successful claim submit, without PII', async () => {
-    fetchMock.mockImplementation(() => jsonResponse({ claimId: 'CLM-1' }));
+    fetchMock.mockImplementation(() => jsonResponse({ success: true, claimId: 'C0123456789ABCDE', emailSent: true, searchStarted: true }));
     const { container } = render(<ClaimStep3Page />);
 
     fireEvent.change(container.querySelector('textarea[name="damageDescription"]')!, {
@@ -195,16 +203,16 @@ describe('claim_submitted', () => {
     expect(JSON.stringify(params)).not.toMatch(PII);
     // The claim id is a record id: it is in the address the visitor moves to,
     // and in nothing that was sent.
-    expect(JSON.stringify(layer())).not.toMatch(/CLM-1/);
+    expect(JSON.stringify(layer())).not.toMatch(/C0123456789ABCDE/);
     // Nothing here answers for Google, so this is the visitor whose event is
     // never confirmed: the page still moves on, at the one-second limit.
     expect(mockPush).not.toHaveBeenCalled();
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/claim/success?claimId=CLM-1'), { timeout: 3000 });
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/claim/success?claimId=C0123456789ABCDE'), { timeout: 3000 });
   });
 
   it('sends nothing when the visitor said no, and the claim still goes through', async () => {
     writeStoredConsent(window.localStorage, false);
-    fetchMock.mockImplementation(() => jsonResponse({ claimId: 'CLM-1' }));
+    fetchMock.mockImplementation(() => jsonResponse({ success: true, claimId: 'C0123456789ABCDE', emailSent: true, searchStarted: true }));
     const { container } = render(<ClaimStep3Page />);
     fireEvent.change(container.querySelector('textarea[name="damageDescription"]')!, {
       target: { value: 'Water through the ceiling in two rooms after the storm.' },
@@ -215,7 +223,7 @@ describe('claim_submitted', () => {
     await waitFor(() => expect(submit).not.toBeDisabled());
     fireEvent.click(submit);
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/claim/success?claimId=CLM-1'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/claim/success?claimId=C0123456789ABCDE'));
     expect(allEvents()).toEqual([]);
   });
 
@@ -231,8 +239,9 @@ describe('claim_submitted', () => {
     await waitFor(() => expect(submit).not.toBeDisabled());
     fireEvent.click(submit);
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    await waitFor(() => expect(submit).not.toBeDisabled());
+    // The page says what it knows and asks for a new security check.
+    expect(await screen.findByText(/could not confirm that your claim arrived/i)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalled();
     expect(eventsNamed('claim_submitted')).toHaveLength(0);
   });
 });

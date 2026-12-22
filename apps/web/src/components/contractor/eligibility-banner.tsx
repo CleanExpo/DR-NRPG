@@ -149,7 +149,7 @@ export function EligibilityBanner() {
         {/* Progress Bar */}
         <div className="space-y-2">
           <Progress value={eligibility.completionPercentage} className="h-2" />
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-amber-800">
             {eligibility.checks.filter(c => c.status === 'complete').length} of {eligibility.checks.length} requirements complete
           </p>
         </div>

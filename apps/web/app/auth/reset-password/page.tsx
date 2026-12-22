@@ -21,25 +21,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSeen } from '@/lib/forms/use-seen';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form';
+import { usePageReady } from '@/lib/forms/use-page-ready';
 import { Loader2, Eye, EyeOff, CheckCircle, Mail, KeyRound } from 'lucide-react';
 
-function extractError(data: any): string {
-  const msg = data?.error || 'Something went wrong. Please try again.';
-  const details = data?.details;
-  if (!details) return msg;
-  let detailText = '';
-  if (Array.isArray(details)) {
-    detailText = details.map((d: any) => d?.message ?? String(d)).join(' ');
-  } else if (typeof details === 'object') {
-    detailText = Object.values(details).flat().map((d: any) => d?.message ?? String(d)).join(' ');
-  } else {
-    detailText = String(details);
-  }
-  return detailText ? `${msg}: ${detailText}` : msg;
-}
-
-function Shell({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Shell({
+  title,
+  description,
+  answer = false,
+  children,
+}: {
+  title: string;
+  description: string;
+  /** The page has changed to its answer. On a phone the reader is still scrolled down at the button. */
+  answer?: boolean;
+  children: React.ReactNode;
+}) {
+  const heading = useSeen<HTMLHeadingElement>(answer, 'start');
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -47,7 +47,9 @@ function Shell({ title, description, children }: { title: string; description: s
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#00BFA6] to-[#2196F3] rounded-2xl mb-4">
             <span className="text-white font-bold text-2xl">N</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">{title}</h1>
+          <h1 ref={heading} className="scroll-mt-4 text-3xl font-bold text-white mb-2">
+            {title}
+          </h1>
           <p className="text-gray-400">{description}</p>
         </div>
         {children}
@@ -72,40 +74,43 @@ function RequestReset() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const problem = useSeen<HTMLDivElement>(error);
   const [sent, setSent] = useState(false);
+  const ready = usePageReady();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        throw new Error(extractError(data));
-      }
-      setSent(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
-    } finally {
-      setLoading(false);
-    }
+    const outcome = await sendForm(
+      '/api/auth/reset-password',
+      { email },
+      (data) => typeof data.message === 'string'
+    );
+    setLoading(false);
+    if (outcome.kind === 'saved') setSent(true);
+    else if (outcome.kind === 'wait') setError(waitMessage(outcome.minutes));
+    else if (outcome.kind === 'refused')
+      setError(refusalMessage(outcome.data, 'Please check your email address.'));
+    else if (outcome.kind === 'not-saved')
+      setError('We could not send a link because of a fault on our side. Please try again in a few minutes.');
+    else setError('We could not confirm that your request reached us. Please try again.');
   };
 
   if (sent) {
     return (
-      <Shell title="Check your email" description="Password reset requested">
+      <Shell answer title="Check your email" description="Password reset requested">
         <Card className="backdrop-blur-sm bg-white/10 border-white/20">
           <CardContent className="pt-6 text-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <p className="text-gray-300">
+            <Mail className="h-10 w-10 sm:h-16 sm:w-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-300 break-words">
               If an account exists for <span className="text-white font-medium">{email}</span>, a
-              password reset link has been sent. The link expires in 1 hour.
+              password reset link should arrive within a few minutes. If nothing arrives, check your junk folder, then
+              ask again.
             </p>
+            <button type="button" onClick={() => setSent(false)} className="mt-4 underline text-white">
+              Ask again
+            </button>
           </CardContent>
         </Card>
       </Shell>
@@ -122,7 +127,8 @@ function RequestReset() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form method="post" onSubmit={handleSubmit}>
+            <fieldset disabled={!ready || loading} className="space-y-4 min-w-0">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-white font-medium">
                 Email address
@@ -140,14 +146,14 @@ function RequestReset() {
             </div>
 
             {error && (
-              <Alert variant="destructive" className="bg-red-500/10 border-red-500/20">
+              <Alert ref={problem} variant="destructive" className="bg-red-500/10 border-red-500/20">
                 <AlertDescription className="text-red-200">{error}</AlertDescription>
               </Alert>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-white font-semibold py-3 rounded-lg transition-all duration-200"
+              className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold py-3 rounded-lg transition-all duration-200"
               disabled={loading}
             >
               {loading ? (
@@ -162,6 +168,7 @@ function RequestReset() {
                 </>
               )}
             </Button>
+            </fieldset>
           </form>
         </CardContent>
       </Card>
@@ -180,7 +187,9 @@ function SetNewPassword({ token }: { token: string }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const problem = useSeen<HTMLDivElement>(error);
   const [done, setDone] = useState(false);
+  const ready = usePageReady();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,31 +201,33 @@ function SetNewPassword({ token }: { token: string }) {
     }
 
     setLoading(true);
-    try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        throw new Error(extractError(data));
-      }
+    const outcome = await sendForm(
+      '/api/auth/reset-password',
+      { token, password },
+      (data) => typeof data.message === 'string',
+      'PUT'
+    );
+    setLoading(false);
+    if (outcome.kind === 'saved') {
       setDone(true);
       setTimeout(() => router.push('/login'), 2000);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Reset failed');
-    } finally {
-      setLoading(false);
-    }
+    } else if (outcome.kind === 'wait') setError(waitMessage(outcome.minutes));
+    else if (outcome.kind === 'refused')
+      setError(refusalMessage(outcome.data, 'Please choose a different password.'));
+    else if (outcome.kind === 'not-saved')
+      setError('Your password was not changed because of a fault on our side. Please try again in a few minutes.');
+    else
+      setError(
+        'We could not confirm whether your password was changed. Try signing in with the new one. If that does not work, press Update password again.'
+      );
   };
 
   if (done) {
     return (
-      <Shell title="Password updated" description="You're all set">
+      <Shell answer title="Password updated" description="You're all set">
         <Card className="backdrop-blur-sm bg-white/10 border-white/20">
           <CardContent className="pt-6 text-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
+            <CheckCircle className="h-10 w-10 sm:h-16 sm:w-16 text-green-500 mx-auto mb-4" />
             <p className="text-gray-300">Your password has been reset. Redirecting you to sign in...</p>
             <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#00BFA6] mt-4" />
           </CardContent>
@@ -235,7 +246,8 @@ function SetNewPassword({ token }: { token: string }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form method="post" onSubmit={handleSubmit}>
+            <fieldset disabled={!ready || loading} className="space-y-4 min-w-0">
             <div className="space-y-2">
               <Label htmlFor="password" className="text-white font-medium">
                 New password
@@ -279,14 +291,26 @@ function SetNewPassword({ token }: { token: string }) {
             </div>
 
             {error && (
-              <Alert variant="destructive" className="bg-red-500/10 border-red-500/20">
-                <AlertDescription className="text-red-200">{error}</AlertDescription>
+              <Alert ref={problem} variant="destructive" className="bg-red-500/10 border-red-500/20">
+                <AlertDescription className="text-red-200">
+                  <span>
+                    {error}
+                    {/link has expired/.test(error) && (
+                      <>
+                        {' '}
+                        <a href="/auth/reset-password" className="underline font-medium text-white">
+                          Ask for a new link
+                        </a>
+                      </>
+                    )}
+                  </span>
+                </AlertDescription>
               </Alert>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-white font-semibold py-3 rounded-lg transition-all duration-200"
+              className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold py-3 rounded-lg transition-all duration-200"
               disabled={loading}
             >
               {loading ? (
@@ -301,6 +325,7 @@ function SetNewPassword({ token }: { token: string }) {
                 </>
               )}
             </Button>
+            </fieldset>
           </form>
         </CardContent>
       </Card>

@@ -102,95 +102,27 @@ export async function getPasswordExpirationInfo(
 }
 
 /**
- * Check if new password matches any historical password (prevent reuse)
+ * Is this the password the account has now? Earlier passwords are not kept anywhere: the users table has no column for
+ * them, and reading one made every reset fail (UNI-4253).
  */
-export async function isPasswordAlreadyUsed(
-  userId: string,
-  newPasswordHash: string,
-  config: PasswordPolicyConfig = DEFAULT_PASSWORD_POLICY
-): Promise<boolean> {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { passwordHistory: true, password: true },
-    });
-
-    if (!user) return false;
-
-    // Check against current password
-    if (user.password) {
-      const matchesCurrent = await bcrypt.compare(
-        newPasswordHash,
-        user.password
-      );
-      if (matchesCurrent) {
-        return true;
-      }
-    }
-
-    // Check against password history
-    if (user.passwordHistory && user.passwordHistory.length > 0) {
-      for (const oldHash of user.passwordHistory) {
-        try {
-          const matches = await bcrypt.compare(newPasswordHash, oldHash);
-          if (matches) {
-            return true;
-          }
-        } catch (error) {
-          console.error('Error comparing password history:', error);
-        }
-      }
-    }
-
-    return false;
-  } catch (error) {
-    console.error('Error checking password reuse:', error);
-    return false;
-  }
+export async function isCurrentPassword(password: string, currentHash: string | null): Promise<boolean> {
+  return currentHash ? bcrypt.compare(password, currentHash) : false;
 }
 
 /**
- * Update user password and manage history
+ * Change a password. The change is made only while the stored password is still `expectedHash`, so two changes at the
+ * same moment cannot both succeed. False means it was no longer that password. A database fault is thrown.
  */
-export async function updatePasswordWithHistory(
+export async function changePassword(
   userId: string,
   newPasswordHash: string,
-  config: PasswordPolicyConfig = DEFAULT_PASSWORD_POLICY
+  expectedHash: string | null
 ): Promise<boolean> {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { password: true, passwordHistory: true },
-    });
-
-    if (!user) return false;
-
-    // Build new password history
-    const history = user.passwordHistory || [];
-
-    // Add current password to history
-    if (user.password) {
-      history.unshift(user.password);
-    }
-
-    // Keep only the last N passwords
-    const trimmedHistory = history.slice(0, config.passwordHistorySize);
-
-    // Update user with new password
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        password: newPasswordHash,
-        passwordHistory: trimmedHistory,
-        lastPasswordChangeAt: new Date(),
-      },
-    });
-
-    return true;
-  } catch (error) {
-    console.error('Error updating password with history:', error);
-    return false;
-  }
+  const { count } = await prisma.user.updateMany({
+    where: { id: userId, password: expectedHash },
+    data: { password: newPasswordHash },
+  });
+  return count === 1;
 }
 
 /**

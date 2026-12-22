@@ -6,8 +6,6 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
@@ -36,6 +34,8 @@ import {
   FileText,
   User
 } from 'lucide-react';
+import { useSeen } from "@/lib/forms/use-seen";
+import { setupProblemText } from '@/lib/forms/save-setup';
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
 
 interface ClientOnboardingProps {
@@ -45,7 +45,6 @@ interface ClientOnboardingProps {
 
 interface ClientPreferences {
   selectedCategories: string[];
-  locations: string[];
   budgetRange: string;
   urgencyLevel: string;
   selectedTheme: string;
@@ -86,16 +85,17 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
   const { setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [notSaved, setNotSaved] = useState('');
+  const problem = useSeen<HTMLParagraphElement>(notSaved);
   const [preferences, setPreferences] = useState<ClientPreferences>({
     selectedCategories: [],
-    locations: [],
     budgetRange: '',
     urgencyLevel: '',
     selectedTheme: '',
     isOnboardingComplete: false
   });
 
-  const totalSteps = 5;
+  const totalSteps = 4;
 
   const handleNext = () => {
     if (currentStep < totalSteps) {
@@ -113,6 +113,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
 
   const handleComplete = async () => {
     setIsLoading(true);
+    setNotSaved('');
     try {
       // Apply the selected theme immediately
       if (preferences.selectedTheme) {
@@ -130,6 +131,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
       await onComplete(completedPreferences);
     } catch (error) {
       console.error('Error completing onboarding:', error);
+      setNotSaved(setupProblemText(error));
     } finally {
       setIsLoading(false);
     }
@@ -184,7 +186,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
                     key={category.id}
                     className={`cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                       preferences.selectedCategories.includes(category.id)
-                        ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                        ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                         : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                     }`}
                     onClick={() => toggleCategory(category.id)}
@@ -210,40 +212,6 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
         return (
           <div className="space-y-8">
             <div className="text-center">
-              <h2 className="text-2xl font-bold text-white mb-4">Service Location</h2>
-              <p className="text-gray-400 text-lg">Enter your primary service location (we'll integrate map API later)</p>
-            </div>
-            
-            <div className="max-w-md mx-auto">
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="location" className="text-white text-lg font-medium mb-2 block">
-                    Primary Service Location
-                  </Label>
-                  <Input
-                    id="location"
-                    type="text"
-                    placeholder="Enter your city, state (e.g., New York, NY)"
-                    value={preferences.locations[0] || ''}
-                    onChange={(e) => setPreferences(prev => ({
-                      ...prev,
-                      locations: e.target.value ? [e.target.value] : []
-                    }))}
-                    className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-[#00BFA6] focus:ring-[#00BFA6]"
-                  />
-                </div>
-                <p className="text-gray-400 text-sm text-center">
-                  💡 We'll integrate a map API in the future to help you select precise locations
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-
-      case 3:
-        return (
-          <div className="space-y-8">
-            <div className="text-center">
               <h2 className="text-2xl font-bold text-white mb-4">Budget Range</h2>
               <p className="text-gray-400 text-lg">What's your typical project budget range?</p>
             </div>
@@ -254,7 +222,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
                   key={budget.value}
                   className={`cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                     preferences.budgetRange === budget.value
-                      ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                      ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                       : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                   }`}
                   onClick={() => setBudgetRange(budget.value)}
@@ -277,7 +245,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
           </div>
         );
 
-      case 4:
+      case 3:
         return (
           <div className="space-y-8">
             <div className="text-center">
@@ -291,7 +259,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
                   key={urgency.value}
                   className={`cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
                     preferences.urgencyLevel === urgency.value
-                      ? 'bg-[#00BFA6] border-[#00BFA6] text-white'
+                      ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                       : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                   }`}
                   onClick={() => setUrgencyLevel(urgency.value)}
@@ -314,7 +282,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
           </div>
         );
 
-      case 5:
+      case 4:
         return (
           <div className="space-y-8">
             <div className="text-center">
@@ -325,40 +293,24 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {THEME_OPTIONS.map((theme) => (
                 <Card
-                  key={theme.id}
+                  key={theme.value}
                   className={`cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${
-                    preferences.selectedTheme === theme.id
+                    preferences.selectedTheme === theme.value
                       ? 'border-2 border-white'
                       : 'border-gray-700 hover:border-gray-600'
                   }`}
                   style={{
-                    backgroundColor: preferences.selectedTheme === theme.id 
-                      ? theme.primaryColor 
-                      : '#1F2937'
+                    backgroundColor: preferences.selectedTheme === theme.value ? '#374151' : '#1F2937'
                   }}
-                  onClick={() => toggleTheme(theme.id)}
+                  onClick={() => toggleTheme(theme.value)}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-center space-x-4">
-                      <div className="flex space-x-1">
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.primaryColor }}
-                        ></div>
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.secondaryColor }}
-                        ></div>
-                        <div 
-                          className="w-4 h-4 rounded-full"
-                          style={{ backgroundColor: theme.accentColor }}
-                        ></div>
-                      </div>
                       <div>
-                        <h3 className="font-semibold mb-1 text-white">{theme.name}</h3>
+                        <h3 className="font-semibold mb-1 text-white">{theme.label}</h3>
                         <p className="text-sm opacity-80 text-gray-300">{theme.description}</p>
                       </div>
-                      {preferences.selectedTheme === theme.id && (
+                      {preferences.selectedTheme === theme.value && (
                         <CheckCircle className="h-5 w-5 text-white ml-auto" />
                       )}
                     </div>
@@ -404,8 +356,17 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
           {/* Step Content */}
           {renderStepContent()}
 
+          {notSaved && (
+            <p ref={problem} role="alert" className="mt-8 rounded-lg border border-red-400 bg-red-950 p-4 text-red-100">
+              {notSaved}{' '}
+              <button type="button" onClick={onSkip} className="underline font-medium">
+                Continue without saving
+              </button>
+            </p>
+          )}
+
           {/* Navigation */}
-          <div className="flex justify-between mt-8">
+          <div className="flex flex-wrap justify-between gap-3 mt-8">
             <Button
               variant="outline"
               onClick={handlePrevious}
@@ -418,7 +379,7 @@ export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardin
             <Button
               onClick={handleNext}
               disabled={isLoading}
-              className="bg-[#00BFA6] hover:bg-[#00A693] text-white"
+              className="bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115]"
             >
               {isLoading ? 'Saving...' : currentStep === totalSteps ? 'Complete Setup' : 'Next'}
               <ArrowRight className="h-4 w-4 ml-2" />

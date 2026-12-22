@@ -2,7 +2,7 @@
  * Claim Wizard - Success Page
  *
  * Confirmation page shown after successful claim submission
- * Uses DesignOS SuccessState component for professional feedback
+ * Shows only what the server said about this claim: saved, emailed, search started
  * NO phone contact CTAs (AI automated only, per spec)
  */
 
@@ -10,9 +10,10 @@
 
 import * as React from 'react';
 import { Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { SuccessState } from '@/src/design-system/components/SuccessState/SuccessState';
-import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { CheckCircle, Loader2 } from 'lucide-react';
+import { loadClaimReceipt, type ClaimReceipt } from '@/lib/claim-wizard/storage';
 
 export default function ClaimSuccessPage() {
   return (
@@ -31,126 +32,70 @@ function ClaimSuccessLoading() {
 }
 
 function ClaimSuccessContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const claimId = searchParams.get('claimId');
+  const claimId = useSearchParams().get('claimId');
+  const [receipt, setReceipt] = React.useState<ClaimReceipt | null | undefined>(undefined);
+  React.useEffect(() => setReceipt(loadClaimReceipt()), []);
 
-  // Redirect to step 1 if accessed without claim ID
-  React.useEffect(() => {
-    if (!claimId) {
-      router.push('/claim/step-1');
-    }
-  }, [claimId, router]);
+  if (receipt === undefined) return <ClaimSuccessLoading />;
 
-  if (!claimId) {
-    return null;
+  // Anyone can type a reference into the address. Only what this tab was told about its own claim is shown.
+  if (!receipt || receipt.reference !== claimId) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="max-w-xl mx-auto bg-white rounded-lg border border-gray-200 p-8 text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">We cannot show a claim here</h1>
+          <p className="text-gray-700 mb-6">
+            If you have already sent a claim, contact us. Give your reference if you have it, or the property address and the
+            email address you used.
+          </p>
+          <div className="flex flex-wrap justify-center gap-6">
+            <Link href="/claim/step-1" className="underline font-medium text-blue-800">
+              Report a claim
+            </Link>
+            <Link href="/contact" className="underline font-medium text-blue-800">
+              Contact us
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        <SuccessState
-          title="Help Is On The Way"
-          message="We've received your claim and matched you with qualified contractors in your area. They'll contact you within 30 minutes to assess the damage and provide a quote."
-          nextSteps={[
-            {
-              number: 1,
-              text: 'Expect 1-3 contractor calls within 30 minutes',
-            },
-            {
-              number: 2,
-              text: 'Each contractor will assess the damage and provide a free quote',
-            },
-            {
-              number: 3,
-              text: 'Choose your preferred contractor based on their quote and availability',
-            },
-            {
-              number: 4,
-              text: 'Your chosen contractor will begin work (often within 2 hours for emergencies)',
-            },
-          ]}
-          primaryAction={{
-            label: 'Track My Claim',
-            onClick: () => router.push(`/dashboard/client?claim=${claimId}`),
-          }}
-          secondaryAction={{
-            label: 'Return to Homepage',
-            onClick: () => router.push('/'),
-          }}
-        />
+  const steps = [
+    receipt.searchStarted
+      ? 'We look for contractors in our network who cover your area.'
+      : 'We have not started looking for a contractor yet, because of a fault on our side. Please contact us and include your reference.',
+    'A contractor who takes your job contacts you by phone or email.',
+    'You compare what they offer. You are under no obligation to accept.',
+  ];
 
-        {/* Claim Reference */}
-        <div className="mt-8 bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            Your Claim Reference
-          </h3>
-          <div className="bg-gray-50 border border-gray-300 rounded-lg p-4 font-mono text-sm">
-            {claimId}
-          </div>
-          <p className="text-sm text-gray-400 mt-3">
-            Please save this reference number. You'll need it to track your claim or contact support.
+  return (
+    <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
+          <CheckCircle className="h-12 w-12 text-green-700 mx-auto mb-3" aria-hidden="true" />
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">We have your claim</h1>
+          <p className="text-gray-700">Your reference is</p>
+          <p
+            data-testid="claim-reference"
+            className="font-mono text-lg font-semibold text-gray-900 my-2 break-all"
+          >
+            {receipt.reference}
+          </p>
+          <p className="text-gray-700">
+            {receipt.emailSent
+              ? 'We have sent it to your email address as well.'
+              : 'We could not send the email with your reference, so please write it down now.'}
           </p>
         </div>
 
-        {/* What Happens Next */}
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-4">
-            What Happens Next?
-          </h3>
-          <div className="space-y-4 text-sm text-blue-900">
-            <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">
-                1
-              </div>
-              <div>
-                <p className="font-semibold mb-1">Contractor Matching (Now)</p>
-                <p className="text-blue-800">
-                  Our AI system is matching you with the best available contractors based on your
-                  location, disaster type, and urgency level.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">
-                2
-              </div>
-              <div>
-                <p className="font-semibold mb-1">First Contact (Within 30 Minutes)</p>
-                <p className="text-blue-800">
-                  Contractors will call you to discuss the damage, ask clarifying questions, and
-                  schedule an on-site assessment if needed.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">
-                3
-              </div>
-              <div>
-                <p className="font-semibold mb-1">Quote & Assessment (Same Day)</p>
-                <p className="text-blue-800">
-                  Each contractor will provide a detailed quote and timeline. Compare their offers
-                  and choose the one that best meets your needs.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">
-                4
-              </div>
-              <div>
-                <p className="font-semibold mb-1">Work Begins (Often Within 2 Hours)</p>
-                <p className="text-blue-800">
-                  For emergency situations, contractors can often begin work the same day to prevent
-                  further damage and start the restoration process.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h2 className="text-lg font-semibold text-blue-900 mb-3">What happens next</h2>
+          <ol className="list-decimal pl-5 space-y-2 text-blue-900">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
         </div>
 
         {/* Important Information */}
@@ -162,8 +107,8 @@ function ClaimSuccessContent() {
             <li className="flex gap-2">
               <span className="text-amber-600">•</span>
               <span>
-                <strong>All contractors are qualified</strong> and have been vetted by our
-                network
+                <strong>Contractor checks:</strong> Contractors must pass our network's checks before
+                they are offered work
               </span>
             </li>
             <li className="flex gap-2">
@@ -183,36 +128,20 @@ function ClaimSuccessContent() {
               <span className="text-amber-600">•</span>
               <span>
                 <strong>Direct payment:</strong> If paying directly, contractors will provide
-                itemized quotes before starting work
-              </span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-amber-600">•</span>
-              <span>
-                <strong>Communication preference:</strong> Contractors will contact you via phone
-                and email as you specified
+                itemised quotes before starting work
               </span>
             </li>
           </ul>
         </div>
 
-        {/* Email Confirmation */}
-        <div className="mt-8 text-center">
-          <p className="text-sm text-gray-400">
-            A confirmation email has been sent with your claim details and next steps.
-            <br />
-            If you don't receive it within 5 minutes, please check your spam folder.
-          </p>
-        </div>
-
         {/* Support */}
         <div className="mt-8 text-center pb-12">
-          <p className="text-sm text-gray-400 mb-2">Need help or have questions?</p>
+          <p className="text-sm text-gray-700 mb-2">Need help or have questions?</p>
           <a
             href="/help-center"
-            className="text-sm text-dr-education hover:text-dr-education-hover underline"
+            className="text-sm text-blue-700 hover:text-blue-900 underline"
           >
-            Visit our Help Center
+            Visit our Help Centre
           </a>
         </div>
       </div>

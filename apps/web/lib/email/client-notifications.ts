@@ -5,6 +5,8 @@
  */
 
 import { SITE_URL } from '@/lib/seo/site-url';
+import { escapeHtml } from '@/lib/forms/escape-html';
+import type { ClaimPriority } from '@/lib/claim-wizard/types';
 import { sendEmail } from './resend';
 
 const EMAIL_CONFIG = {
@@ -13,8 +15,16 @@ const EMAIL_CONFIG = {
   supportEmail: 'support@disasterrecovery.com.au',
 };
 
+const PRIORITY_NAMES: Record<ClaimPriority, string> = {
+  critical: 'Critical',
+  urgent: 'Urgent',
+  high: 'High',
+  medium: 'Standard',
+};
+
 /**
- * Send claim submission confirmation email
+ * Send claim submission confirmation email. It says what is saved and what happens next, and promises no times: nothing
+ * in the platform measures or enforces one (UNI-4253). A guest has no dashboard, so it links to the contact page.
  */
 export async function sendClaimSubmissionConfirmationEmail(data: {
   clientName: string;
@@ -22,169 +32,62 @@ export async function sendClaimSubmissionConfirmationEmail(data: {
   claimId: string;
   damageType: string;
   propertyAddress: string;
-  urgency: string;
-  estimatedValue?: string;
+  priority: ClaimPriority;
+  searchStarted: boolean;
 }): Promise<{ success: boolean; error?: string }> {
-  const trackingUrl = `${EMAIL_CONFIG.baseUrl}/dashboard/client/claims/${data.claimId}`;
+  const contactUrl = `${EMAIL_CONFIG.baseUrl}/contact`;
+  const facts: [string, string][] = [
+    ['Reference', data.claimId],
+    ['Damage', data.damageType],
+    ['Property', data.propertyAddress],
+    ['Priority', PRIORITY_NAMES[data.priority]],
+  ];
+  const next = [
+    data.searchStarted
+      ? 'We look for contractors in our network who cover your area.'
+      : 'We have not started looking for a contractor yet, because of a fault on our side. Please contact us and include your reference.',
+    'A contractor who takes your job contacts you by phone or email.',
+    'You decide who does the work. You are under no obligation to accept.',
+  ];
+  const danger =
+    'If anyone is in danger, call Triple Zero (000) in Australia or 111 in New Zealand. This email address does not reach emergency services.';
 
-  const urgencyInfo: Record<string, { label: string; responseTime: string; color: string }> = {
-    'EMERGENCY': { label: 'Emergency', responseTime: 'within 2 hours', color: '#dc2626' },
-    'URGENT': { label: 'Urgent', responseTime: 'within 4 hours', color: '#f59e0b' },
-    'HIGH': { label: 'High Priority', responseTime: 'within 24 hours', color: '#3b82f6' },
-    'NORMAL': { label: 'Normal', responseTime: 'within 48 hours', color: '#10b981' },
-  };
-
-  const urgencyData = urgencyInfo[data.urgency] || urgencyInfo['NORMAL'];
-
-  const html = `
-<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-    .header h1 { margin: 0; font-size: 24px; }
-    .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-    .button { display: inline-block; background: #059669; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; margin: 20px 0; font-weight: 600; }
-    .success-box { background: #d1fae5; border: 2px solid #10b981; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; }
-    .info-box { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #059669; }
-    .timeline { background: white; padding: 20px; margin: 20px 0; border-radius: 4px; }
-    .timeline-item { margin: 15px 0; padding-left: 20px; border-left: 2px solid #059669; }
-    .urgency-badge { display: inline-block; padding: 6px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; background: ${urgencyData.color}; color: white; }
-    .footer { text-align: center; color: #666; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>✅ Claim Submitted Successfully</h1>
-    </div>
-    <div class="content">
-      <p>Hi ${data.clientName},</p>
-
-      <div class="success-box">
-        <h2 style="margin: 0; color: #059669;">✓ We've Received Your Claim</h2>
-        <p style="margin: 10px 0 0 0; font-size: 18px;"><strong>Reference: ${data.claimId}</strong></p>
-      </div>
-
-      <p>Thank you for submitting your disaster recovery claim. Our AI-powered matching system is now identifying the best certified contractors for your ${data.damageType.toLowerCase()} damage restoration.</p>
-
-      <div class="info-box">
-        <strong>Claim Summary:</strong><br><br>
-        <strong>Reference Number:</strong> ${data.claimId}<br>
-        <strong>Damage Type:</strong> ${data.damageType}<br>
-        <strong>Property:</strong> ${data.propertyAddress}<br>
-        <strong>Priority Level:</strong> <span class="urgency-badge">${urgencyData.label}</span><br>
-        ${data.estimatedValue ? `<strong>Estimated Value:</strong> ${data.estimatedValue}<br>` : ''}
-        <strong>Expected Response:</strong> ${urgencyData.responseTime}
-      </div>
-
-      <div class="timeline">
-        <strong>What Happens Next:</strong>
-
-        <div class="timeline-item">
-          <strong>1. AI Matching (Now)</strong><br>
-          Our system analyzes your claim and identifies qualified contractors in your area
-        </div>
-
-        <div class="timeline-item">
-          <strong>2. Contractor Notification (Within ${urgencyData.responseTime})</strong><br>
-          Certified contractors receive your claim and prepare quotes
-        </div>
-
-        <div class="timeline-item">
-          <strong>3. Quotes Received</strong><br>
-          You'll receive email notifications as contractors submit competitive quotes
-        </div>
-
-        <div class="timeline-item">
-          <strong>4. Compare & Select</strong><br>
-          Review contractor profiles, ratings, and quotes to choose the best fit
-        </div>
-
-        <div class="timeline-item">
-          <strong>5. Work Begins</strong><br>
-          Schedule the work and track progress through your dashboard
-        </div>
-      </div>
-
-      <p style="text-align: center;">
-        <a href="${trackingUrl}" class="button">Track Your Claim</a>
-      </p>
-
-      <p><strong>Need Immediate Assistance?</strong></p>
-      <p>If you need urgent help or have questions about your claim:</p>
-      <ul>
-        <li>Email: <a href="mailto:${EMAIL_CONFIG.supportEmail}">${EMAIL_CONFIG.supportEmail}</a></li>
-        <li>Phone: 1300 DR NRPG (1300 37 677 447)</li>
-      </ul>
-
-      <p>We're committed to helping you recover quickly and efficiently.</p>
-    </div>
-    <div class="footer">
-      <p>Disaster Recovery Australia<br>
-      Australia's #1 Disaster Recovery Platform</p>
-      <p>This email was sent to ${data.email}</p>
-    </div>
-  </div>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <h1 style="font-size: 22px; color: #047857;">We have your claim</h1>
+  <p>Hi ${escapeHtml(data.clientName)},</p>
+  <p>Your claim is saved. Please keep this reference.</p>
+  <p>${facts.map(([name, value]) => `<strong>${name}:</strong> ${escapeHtml(value)}`).join('<br>')}</p>
+  <h2 style="font-size: 17px;">What happens next</h2>
+  <ol>${next.map((line) => `<li>${line}</li>`).join('')}</ol>
+  <p><strong>${danger}</strong></p>
+  <p>To correct your claim or ask a question, <a href="${contactUrl}">contact us</a> and include your reference.</p>
+  <p>Disaster Recovery</p>
 </body>
-</html>
-  `;
+</html>`;
 
-  const text = `
-Claim Submitted Successfully
+  const text = `We have your claim
 
 Hi ${data.clientName},
 
-✓ We've Received Your Claim
-Reference: ${data.claimId}
+Your claim is saved. Please keep this reference.
 
-Thank you for submitting your disaster recovery claim. Our AI-powered matching system is now identifying the best certified contractors for your ${data.damageType.toLowerCase()} damage restoration.
+${facts.map(([name, value]) => `${name}: ${value}`).join('\n')}
 
-Claim Summary:
-- Reference Number: ${data.claimId}
-- Damage Type: ${data.damageType}
-- Property: ${data.propertyAddress}
-- Priority Level: ${urgencyData.label}
-${data.estimatedValue ? `- Estimated Value: ${data.estimatedValue}` : ''}
-- Expected Response: ${urgencyData.responseTime}
+What happens next
+${next.map((line, i) => `${i + 1}. ${line}`).join('\n')}
 
-What Happens Next:
+${danger}
 
-1. AI Matching (Now)
-   Our system analyzes your claim and identifies qualified contractors in your area
+To correct your claim or ask a question, contact us and include your reference: ${contactUrl}
 
-2. Contractor Notification (Within ${urgencyData.responseTime})
-   Certified contractors receive your claim and prepare quotes
-
-3. Quotes Received
-   You'll receive email notifications as contractors submit competitive quotes
-
-4. Compare & Select
-   Review contractor profiles, ratings, and quotes to choose the best fit
-
-5. Work Begins
-   Schedule the work and track progress through your dashboard
-
-Track Your Claim: ${trackingUrl}
-
-Need Immediate Assistance?
-- Email: ${EMAIL_CONFIG.supportEmail}
-- Phone: 1300 DR NRPG (1300 37 677 447)
-
-We're committed to helping you recover quickly and efficiently.
-
----
-Disaster Recovery Australia
-Australia's #1 Disaster Recovery Platform
-  `;
+Disaster Recovery`;
 
   return sendEmail({
     to: data.email,
-    subject: `✅ Claim Received - Reference #${data.claimId}`,
+    subject: `We have your claim: ${data.claimId}`,
     html,
     text,
   });

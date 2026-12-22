@@ -67,6 +67,27 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
   const [analyticsDraft, setAnalyticsDraft] = useState(false);
   const [status, setStatus] = useState('');
   const openerRef = useRef<HTMLElement | null>(null);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  // While the notice is up, the page gets the same height of empty space below it. Without this, a button at the bottom
+  // of a page, such as Next on the claim form, sits under the notice and cannot be scrolled clear of it (UNI-4253).
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const { body, documentElement: root } = document;
+    const makeRoom = () => {
+      body.style.paddingBottom = `${banner.offsetHeight}px`;
+      root.style.scrollPaddingBottom = `${banner.offsetHeight}px`;
+    };
+    makeRoom();
+    const watcher = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(makeRoom);
+    watcher?.observe(banner);
+    return () => {
+      watcher?.disconnect();
+      body.style.paddingBottom = '';
+      root.style.scrollPaddingBottom = '';
+    };
+  }, [showBanner]);
 
   useEffect(() => {
     // Check if consent has already been given
@@ -135,6 +156,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
       {/* Cookie Banner */}
       {showBanner ? (
         <div
+          ref={bannerRef}
           role="region"
           aria-label="Cookie notice"
           className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 pointer-events-none"
@@ -164,7 +186,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
                   <div className="flex flex-wrap gap-3">
                     <Button
                       onClick={handleAcceptAll}
-                      className="min-h-[44px] bg-[#00BFA6] hover:bg-[#00A693] text-white"
+                      className="min-h-[44px] bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115]"
                     >
                       Accept All
                     </Button>
@@ -271,7 +293,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
             </Button>
             <Button
               onClick={handleSavePreferences}
-              className="min-h-[44px] bg-[#00BFA6] hover:bg-[#00A693] text-white"
+              className="min-h-[44px] bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115]"
             >
               Save choices
             </Button>

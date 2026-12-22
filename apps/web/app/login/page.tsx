@@ -3,12 +3,14 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { signIn } from 'next-auth/react';
+import { SIGN_IN_FAILED, signInWithPassword, WRONG_PASSWORD } from '@/lib/forms/sign-in';
+import { usePageReady } from '@/lib/forms/use-page-ready';
 import { hallLoginReturn } from '@/lib/hall/member-flow';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSeen } from '@/lib/forms/use-seen';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Eye, EyeOff, CheckCircle, AlertCircle, X } from 'lucide-react';
 
@@ -18,6 +20,7 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const problem = useSeen<HTMLDivElement>(error);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showExpiredBanner, setShowExpiredBanner] = useState(
@@ -25,6 +28,7 @@ function LoginForm() {
   );
 
   const router = useRouter();
+  const ready = usePageReady();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,20 +36,17 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      // Sign in with credentials
-      const result = await signIn('credentials', {
-        redirect: false,
-        email,
-        password,
-      });
-
-      if (!result || result.error) {
-        throw new Error('Invalid email or password');
+      const outcome = await signInWithPassword(email, password);
+      if (outcome !== 'in') {
+        setError(outcome === 'refused' ? WRONG_PASSWORD : SIGN_IN_FAILED);
+        return;
       }
 
-      // Fetch user data to determine redirect
-      const userResponse = await fetch('/api/auth/me');
-      const userData = await userResponse.json();
+      // Which dashboard to open. The person is signed in by now, so a fault here is not a failed sign-in: /dashboard
+      // works out the right one itself.
+      const userData = await fetch('/api/auth/me')
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null);
 
       setSuccess(true);
 
@@ -59,11 +60,9 @@ function LoginForm() {
         } else if (userType === 'CONTRACTOR') {
           router.push('/dashboard/contractor');
         } else {
-          router.push('/dashboard/client');
+          router.push(userType ? '/dashboard/client' : '/dashboard');
         }
       }, 1500);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -77,8 +76,8 @@ function LoginForm() {
           <CardContent className="pt-6">
             <div className="text-center">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back!</h2>
-              <p className="text-gray-400">Redirecting you to your dashboard...</p>
+              <h2 className="text-2xl font-bold text-white mb-2">Welcome back!</h2>
+              <p className="text-gray-100">Redirecting you to your dashboard...</p>
               <div className="mt-4">
                 <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#00BFA6]" />
               </div>
@@ -129,7 +128,8 @@ function LoginForm() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit}>
+            <fieldset disabled={!ready || loading} className="space-y-4 min-w-0">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-white font-medium">
                   Email address
@@ -164,6 +164,7 @@ function LoginForm() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -171,17 +172,7 @@ function LoginForm() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <input
-                    id="remember"
-                    type="checkbox"
-                    className="h-4 w-4 text-[#00BFA6] focus:ring-[#00BFA6] border-gray-300 rounded"
-                  />
-                  <Label htmlFor="remember" className="text-sm text-gray-400">
-                    Remember me
-                  </Label>
-                </div>
+              <div className="flex items-center justify-end">
                 <Link
                   href="/auth/reset-password"
                   className="text-sm text-[#00BFA6] hover:text-[#00A693] transition-colors"
@@ -191,14 +182,14 @@ function LoginForm() {
               </div>
 
               {error && (
-                <Alert variant="destructive" className="bg-red-500/10 border-red-500/20">
+                <Alert ref={problem} variant="destructive" className="bg-red-500/10 border-red-500/20">
                   <AlertDescription className="text-red-200">{error}</AlertDescription>
                 </Alert>
               )}
 
               <Button 
                 type="submit" 
-                className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-white font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-[1.02]"
+                className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-[#0F1115] font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-[1.02]"
                 disabled={loading}
               >
                 {loading ? (
@@ -210,6 +201,7 @@ function LoginForm() {
                   'Sign in'
                 )}
               </Button>
+            </fieldset>
             </form>
 
             <div className="text-center">

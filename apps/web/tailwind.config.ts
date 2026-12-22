@@ -139,6 +139,12 @@ const config: Config = {
         'portal-muted': '#6B7280',
         'portal-hover': '#F3F4F6',
         'earth-primary': '#92400E',
+        // These four were used all over the contractor portal but never defined, so the text or its background was missing
+        // and the open menu item was white on white (UNI-4253).
+        'earth-secondary': '#78350F',
+        'portal-text': '#111827',
+        'portal-success': '#047857',
+        'nrpg-teal-dark': '#00766A',
         'nrpg-teal': '#00BFA6',
 
         // NRPG Brand Colors (Legacy - keeping for compatibility)

@@ -56,7 +56,9 @@ export function useServiceRequests(): UseServiceRequestsReturn {
         throw new Error('Failed to fetch service requests');
       }
 
-      const data = await response.json();
+      // The route answers { success, data: [...] }. Taking the whole answer for the list crashed the dashboard (UNI-4253).
+      const { data } = await response.json();
+      if (!Array.isArray(data)) throw new Error('Failed to fetch service requests');
       setRequests(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');

@@ -82,6 +82,10 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
-    return handleUnexpectedError(error);
+    console.error('[preferences] not saved', error);
+    return NextResponse.json(
+      { success: false, saved: false, error: 'Your answers were not saved.' },
+      { status: 500 }
+    );
   }
 }

@@ -60,8 +60,8 @@ export class PreferenceService {
       },
       {
         id: 'mold-remediation',
-        name: 'Mold Remediation',
-        description: 'Professional mold removal and prevention services',
+        name: 'Mould Remediation',
+        description: 'Professional mould removal and prevention services',
         icon: 'shield',
         tags: ['health', 'mold', 'prevention', 'cleaning'],
         urgencyLevels: ['urgent', 'standard'],

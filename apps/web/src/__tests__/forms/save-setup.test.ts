@@ -1,0 +1,22 @@
+/** UNI-4253: set-up answers count as saved only when the reply holds the saved record. */
+import { saveSetup, setupProblemText } from '@/lib/forms/save-setup';
+
+const reply = (status: number, body: string) =>
+  ({ ok: status < 400, status, headers: new Headers(), text: async () => body }) as unknown as Response;
+
+const said = async (response: Response | Error) => {
+  global.fetch = jest.fn(async () => {
+    if (response instanceof Error) throw response;
+    return response;
+  }) as unknown as typeof fetch;
+  return saveSetup('/api/user/preferences', {}).then(() => 'saved', setupProblemText);
+};
+
+it.each<[string, Response | Error, RegExp]>([
+  ['the saved record', reply(200, '{"success":true,"preferences":{"userId":"u1"}}'), /^saved$/],
+  ['valid JSON that holds no record', reply(200, '{"success":true}'), /could not confirm/],
+  ['a gateway page', reply(200, '<html></html>'), /could not confirm/],
+  ['a lost reply', new Error('connection reset'), /could not confirm/],
+  ['a server fault with no word on saving', reply(500, '{"error":"x"}'), /could not confirm/],
+  ['our own word that nothing was saved', reply(500, '{"success":false,"saved":false}'), /were not saved/],
+])('%s', async (_name, response, words) => expect(await said(response)).toMatch(words));

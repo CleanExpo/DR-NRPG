@@ -15,12 +15,11 @@ import {
   User,
   X,
   Search,
-  LogOut,
   Calendar,
   Star
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface SidebarProps {
@@ -31,8 +30,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }: SidebarProps) {
-  const { user, logout } = useAuth();
-  const router = useRouter();
+  const { user } = useAuth();
 
   const menuItems = [
     { id: 'overview', label: 'Overview', icon: Home },
@@ -80,7 +78,7 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
               onClick={() => handleTabClick(item.id)}
               className={`w-full flex items-center px-4 py-3 rounded-lg transition-colors ${
                 isActive
-                  ? 'bg-[#00BFA6] text-white shadow-lg'
+                  ? 'bg-[#00BFA6] text-[#0F1115] shadow-lg'
                   : 'hover:bg-gray-800 hover:text-white text-gray-300'
               }`}
             >
@@ -96,7 +94,7 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
         <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
           <Avatar className="h-10 w-10 border-2 border-gray-700">
             <AvatarImage src={user?.avatar || ''} alt={user?.name || 'User'} />
-            <AvatarFallback className="bg-[#00BFA6] text-white font-bold">
+            <AvatarFallback className="bg-[#00BFA6] text-[#0F1115] font-bold">
               {user?.name?.charAt(0)?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
@@ -106,18 +104,7 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
           </div>
         </div>
         
-        {/* Logout Button */}
-        <Button
-          variant="ghost"
-          className="w-full justify-center text-gray-300 hover:text-white hover:bg-gray-800"
-          onClick={() => {
-            logout();
-            router.push('/login');
-          }}
-        >
-          <LogOut className="h-4 w-4 mr-2" />
-          Logout
-        </Button>
+        <SignOutButton className="w-full text-gray-300 hover:text-white hover:bg-gray-800" />
       </div>
     </div>
   );

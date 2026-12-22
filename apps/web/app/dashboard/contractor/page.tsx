@@ -13,6 +13,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { saveSetup } from '@/lib/forms/save-setup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import {
@@ -310,28 +311,9 @@ export default function ContractorDashboardPage() {
   }, [user]);
 
   const handleOnboardingComplete = async (preferences: any) => {
-    try {
-      setLoadingPreferences(true);
-      const response = await fetch('/api/contractor/preferences', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(preferences),
-      });
-
-      if (response.ok) {
-        const savedPreferences = await response.json();
-        setContractorPreferences(savedPreferences.preferences);
-        setShowOnboarding(false);
-      } else {
-        console.error('Failed to save contractor preferences');
-      }
-    } catch (error) {
-      console.error('Error saving contractor preferences:', error);
-    } finally {
-      setLoadingPreferences(false);
-    }
+    // If it is not proven saved, this throws and the set-up screen says so and stays open.
+    setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences) as any);
+    setShowOnboarding(false);
   };
 
   const handleOnboardingSkip = () => {
@@ -357,9 +339,9 @@ export default function ContractorDashboardPage() {
       <EligibilityBanner />
 
       {/* Welcome Section */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-portal-text font-heading">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-portal-text font-heading break-words">
             Welcome back, {user?.name?.split(' ')[0] || 'Partner'}
           </h1>
           <p className="text-portal-muted font-body mt-1">
@@ -368,7 +350,7 @@ export default function ContractorDashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <RealtimeNotifications userId={user.id} />
-          <span className="hidden md:inline-block px-4 py-2 bg-nrpg-teal/10 text-nrpg-teal text-sm font-bold font-heading rounded-full uppercase tracking-wider">
+          <span className="hidden md:inline-block px-4 py-2 bg-nrpg-teal/10 text-nrpg-teal-dark text-sm font-bold font-heading rounded-full uppercase tracking-wider">
             Growth Partner
           </span>
         </div>
@@ -411,7 +393,7 @@ export default function ContractorDashboardPage() {
                 </div>
                 <p className="text-portal-muted text-sm mt-1">
                   {availability.status === 'available'
-                    ? 'You are currently receiving new job offers'
+                    ? 'Your availability is on. Job offers can reach you once every set-up step is complete.'
                     : availability.status === 'suspended'
                     ? 'Your account is suspended. Contact support for assistance.'
                     : availability.status === 'inactive'
@@ -500,12 +482,10 @@ export default function ContractorDashboardPage() {
         <StatsCard
           title="Active Opportunities"
           value={stats.activeOpportunities.toString()}
-          trend={{ value: '+12%', direction: 'up' }}
         />
         <StatsCard
           title="Pending Bids"
           value={stats.pendingBids.toString()}
-          trend={{ value: '+3', direction: 'up' }}
         />
         <StatsCard
           title="Projects Completed"

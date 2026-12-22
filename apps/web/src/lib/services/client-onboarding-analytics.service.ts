@@ -318,17 +318,17 @@ export async function getCompletionTimeDistribution(): Promise<{
 export async function getServiceTypePopularity(): Promise<Record<string, number>> {
   const preferences = await prisma.userPreferences.findMany({
     where: {
-      primaryServiceTypes: { isEmpty: false },
+      serviceTypes: { isEmpty: false },
     },
     select: {
-      primaryServiceTypes: true,
+      serviceTypes: true,
     },
   });
 
   const popularity: Record<string, number> = {};
 
   preferences.forEach((pref) => {
-    const services = pref.primaryServiceTypes as string[];
+    const services = pref.serviceTypes as string[];
     services.forEach((service) => {
       popularity[service] = (popularity[service] || 0) + 1;
     });

@@ -76,16 +76,16 @@ export function CertificationCheckoutPanel() {
   };
 
   return (
-    <Card>
+    <Card className="bg-white text-gray-900">
       <CardHeader>
         <CardTitle>NRPG Certification</CardTitle>
-        <CardDescription>
+        <CardDescription className="text-gray-700">
           The NRPG certification programme covers the 24 training modules required before you can receive jobs.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {returnStatus === 'cancel' && (
-          <p className="text-muted-foreground">Checkout cancelled. No payment was taken.</p>
+          <p className="text-gray-700">Checkout cancelled. No payment was taken.</p>
         )}
 
         {loadError ? (
@@ -96,7 +96,7 @@ export function CertificationCheckoutPanel() {
             </Button>
           </div>
         ) : !status ? (
-          <p className="text-muted-foreground" aria-live="polite">Loading certification status...</p>
+          <p className="text-gray-700" aria-live="polite">Loading certification status...</p>
         ) : status.paid ? (
           <p>Certification purchased. Your training modules are unlocked.</p>
         ) : returnStatus === 'success' ? (
@@ -107,7 +107,7 @@ export function CertificationCheckoutPanel() {
             </Button>
           </div>
         ) : !status.configured ? (
-          <p className="text-muted-foreground">Certification checkout is not available yet. Please check back soon.</p>
+          <p className="text-gray-700">Certification checkout is not available yet. Please check back soon.</p>
         ) : (
           <div className="space-y-2">
             <Button onClick={startCheckout} disabled={starting}>

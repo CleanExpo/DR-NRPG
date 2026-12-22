@@ -18,6 +18,14 @@ import {
   maxPhotosPerClaim,
 } from '@/lib/cloudinary/config';
 
+const LONGEST_UPLOAD_MS = 120_000;
+
+const PHOTO_FAILED =
+  'We could not add this photo. You can try again, or send your claim without it.';
+
+/** A reason written for the person. Anything else that goes wrong is shown as PHOTO_FAILED, never as raw error text. */
+class PhotoProblem extends Error {}
+
 export interface UploadedPhoto {
   url: string;
   publicId?: string;
@@ -29,6 +37,8 @@ export interface UploadedPhoto {
 export interface PhotoUploadProps {
   photos: UploadedPhoto[];
   onPhotosChange: (photos: UploadedPhoto[]) => void;
+  /** True while any photo is still on its way, so the page does not send without it. */
+  onUploadingChange?: (uploading: boolean) => void;
   maxPhotos?: number;
   folder?: string;
   className?: string;
@@ -44,6 +54,7 @@ interface UploadingFile {
 export function PhotoUpload({
   photos,
   onPhotosChange,
+  onUploadingChange,
   maxPhotos = maxPhotosPerClaim,
   folder = 'claims',
   className = '',
@@ -53,12 +64,25 @@ export function PhotoUpload({
   const [isDragging, setIsDragging] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
+  // The list as it is now. Two batches can finish in any order, so neither may add to the list it started with.
+  const latest = React.useRef(photos);
+  latest.current = photos;
+  const change = (next: UploadedPhoto[]) => {
+    latest.current = next;
+    onPhotosChange(next);
+  };
+
+  const uploading = uploadingFiles.length > 0;
+  const tellPage = React.useRef(onUploadingChange);
+  tellPage.current = onUploadingChange;
+  React.useEffect(() => tellPage.current?.(uploading), [uploading]);
+
   const canUploadMore = photos.length + uploadingFiles.length < maxPhotos;
 
   /**
    * Upload a single file to Cloudinary
    */
-  const uploadFile = async (file: File): Promise<UploadedPhoto | null> => {
+  const uploadFile = async (file: File): Promise<void> => {
     const uploadId = `upload_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
     // Add to uploading list
@@ -70,16 +94,18 @@ export function PhotoUpload({
     try {
       // Validate file
       if (!allowedImageTypes.includes(file.type)) {
-        throw new Error('Invalid file type. Please upload JPG, PNG, or WebP images.');
+        throw new PhotoProblem('Invalid file type. Please upload JPG, PNG, or WebP images.');
       }
 
       if (file.size > maxFileSize) {
-        throw new Error(`File too large. Maximum size is ${maxFileSize / (1024 * 1024)}MB.`);
+        throw new PhotoProblem(`File too large. Maximum size is ${maxFileSize / (1024 * 1024)}MB.`);
       }
 
       // Get signed upload parameters
-      const signedUrlResponse = await fetch(`/api/upload/signed-url?folder=${folder}`);
-      const signedUrlData = await signedUrlResponse.json();
+      const signedUrlResponse = await fetch(`/api/upload/signed-url?folder=${folder}`, {
+        signal: AbortSignal.timeout?.(LONGEST_UPLOAD_MS),
+      });
+      const signedUrlData = await signedUrlResponse.json().catch(() => ({}));
 
       if (!signedUrlData.success) {
         // Check if mock mode (development)
@@ -95,14 +121,11 @@ export function PhotoUpload({
           // Short delay to show completion
           await new Promise((resolve) => setTimeout(resolve, 500));
 
-          return {
-            url: localUrl,
-            name: file.name,
-            size: file.size,
-            thumbnailUrl: localUrl,
-          };
+          change([...latest.current, { url: localUrl, name: file.name, size: file.size, thumbnailUrl: localUrl }]);
+          setUploadingFiles((prev) => prev.filter((f) => f.id !== uploadId));
+          return;
         }
-        throw new Error(signedUrlData.error || 'Failed to get upload credentials');
+        throw new Error(PHOTO_FAILED);
       }
 
       // Upload to Cloudinary
@@ -131,8 +154,13 @@ export function PhotoUpload({
         });
 
         xhr.addEventListener('load', () => {
-          if (xhr.status === 200) {
-            const response = JSON.parse(xhr.responseText);
+          let response: { secure_url?: string; public_id?: string } = {};
+          try {
+            response = JSON.parse(xhr.responseText);
+          } catch {
+            // Not a reply from the photo store: refused below.
+          }
+          if (xhr.status === 200 && response.secure_url) {
             resolve({
               url: response.secure_url,
               publicId: response.public_id,
@@ -144,39 +172,32 @@ export function PhotoUpload({
               size: file.size,
             });
           } else {
-            reject(new Error('Upload failed'));
+            reject(new Error(PHOTO_FAILED));
           }
         });
 
         xhr.addEventListener('error', () => {
-          reject(new Error('Network error during upload'));
+          reject(new Error(PHOTO_FAILED));
+        });
+
+        // A stalled photo must not hold the claim back for ever.
+        xhr.timeout = LONGEST_UPLOAD_MS;
+        xhr.addEventListener('timeout', () => {
+          reject(new Error(PHOTO_FAILED));
         });
 
         xhr.open('POST', signedUrlData.uploadUrl);
         xhr.send(formData);
       });
 
-      const result = await uploadPromise;
-
-      // Remove from uploading list
+      const added = await uploadPromise;
+      change([...latest.current, added]);
       setUploadingFiles((prev) => prev.filter((f) => f.id !== uploadId));
-
-      return result;
     } catch (err) {
-      // Mark as error
-      const errorMessage = err instanceof Error ? err.message : 'Upload failed';
-      setUploadingFiles((prev) =>
-        prev.map((f) =>
-          f.id === uploadId ? { ...f, error: errorMessage } : f
-        )
-      );
-
-      // Remove after delay
-      setTimeout(() => {
-        setUploadingFiles((prev) => prev.filter((f) => f.id !== uploadId));
-      }, 3000);
-
-      return null;
+      // Said once under the photos, and kept there until the next try.
+      const reason = err instanceof PhotoProblem ? err.message : PHOTO_FAILED;
+      setUploadingFiles((prev) => prev.filter((f) => f.id !== uploadId));
+      setError((shown) => [shown, `${file.name}: ${reason}`].filter(Boolean).join(' '));
     }
   };
 
@@ -195,17 +216,7 @@ export function PhotoUpload({
     }
 
     // Upload files in parallel
-    const uploadPromises = fileArray.map((file) => uploadFile(file));
-    const results = await Promise.all(uploadPromises);
-
-    // Filter out failed uploads and add successful ones
-    const successfulUploads = results.filter(
-      (result): result is UploadedPhoto => result !== null
-    );
-
-    if (successfulUploads.length > 0) {
-      onPhotosChange([...photos, ...successfulUploads]);
-    }
+    await Promise.all(fileArray.map((file) => uploadFile(file)));
   };
 
   /**
@@ -253,8 +264,7 @@ export function PhotoUpload({
    * Remove a photo
    */
   const removePhoto = (index: number) => {
-    const newPhotos = photos.filter((_, i) => i !== index);
-    onPhotosChange(newPhotos);
+    change(photos.filter((_, i) => i !== index));
   };
 
   /**
@@ -280,7 +290,7 @@ export function PhotoUpload({
               <button
                 type="button"
                 onClick={() => removePhoto(index)}
-                className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1"
                 aria-label="Remove photo"
               >
                 <X className="h-4 w-4" />
@@ -323,7 +333,7 @@ export function PhotoUpload({
               ) : (
                 <>
                   <Loader2 className="h-8 w-8 text-blue-500 animate-spin mb-1" />
-                  <p className="text-xs text-gray-400">{file.progress}%</p>
+                  <p className="text-xs text-gray-700">{file.progress}%</p>
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 rounded-b-lg overflow-hidden">
                     <div
                       className="h-full bg-blue-500 transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]"
@@ -332,7 +342,7 @@ export function PhotoUpload({
                   </div>
                 </>
               )}
-              <p className="absolute top-1 left-1 text-xs text-gray-400 truncate max-w-[80%]">
+              <p className="absolute top-1 left-1 text-xs text-gray-700 truncate max-w-[80%]">
                 {file.name}
               </p>
             </div>
@@ -358,12 +368,12 @@ export function PhotoUpload({
               isDragging ? 'text-blue-500' : 'text-gray-400'
             }`}
           />
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-700">
             {isDragging
               ? 'Drop photos here'
               : `Click or drag to upload (${photos.length}/${maxPhotos})`}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-700 mt-1">
             JPG, PNG, WebP up to {maxFileSize / (1024 * 1024)}MB
           </p>
           <input
@@ -379,9 +389,9 @@ export function PhotoUpload({
 
       {/* Error message */}
       {error && (
-        <div className="flex items-center gap-2 text-red-600">
-          <AlertCircle className="h-4 w-4" />
-          <span className="text-sm">{error}</span>
+        <div role="alert" className="flex items-start gap-2 text-red-700">
+          <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+          <span className="text-sm break-words min-w-0">{error}</span>
         </div>
       )}
     </div>

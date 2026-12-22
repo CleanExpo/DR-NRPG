@@ -57,7 +57,13 @@ export async function checkContractorEligibility(userId: string): Promise<Eligib
     where: { userId },
   });
 
-  const preferencesComplete = Boolean(preferences?.isOnboardingComplete);
+  // The answers themselves, because the last set-up screen can be reached without any (UNI-4253).
+  const preferencesComplete = Boolean(
+    preferences?.isOnboardingComplete &&
+      preferences.serviceCategories?.length &&
+      preferences.locations?.length &&
+      preferences.availability
+  );
   checks.push({
     requirement: 'preferences',
     status: preferencesComplete ? 'complete' : 'incomplete',

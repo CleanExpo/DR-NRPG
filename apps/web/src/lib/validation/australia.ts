@@ -318,14 +318,15 @@ export type AustralianInsuranceClaim = z.infer<typeof australianInsuranceClaimSc
 export function getStateFromPostcode(postcode: string): string | null {
   const num = parseInt(postcode, 10);
 
+  // The Territories come first: their ranges sit beside or inside the wider ones (UNI-4253).
+  if (num >= 800 && num <= 999) return 'NT';
+  if ((num >= 200 && num <= 299) || (num >= 2600 && num <= 2618) || (num >= 2900 && num <= 2920)) return 'ACT';
   if (num >= 1000 && num <= 2999) return 'NSW';
   if (num >= 3000 && num <= 3999) return 'VIC';
   if (num >= 4000 && num <= 4999) return 'QLD';
   if (num >= 6000 && num <= 6999) return 'WA';
   if (num >= 5000 && num <= 5999) return 'SA';
   if (num >= 7000 && num <= 7999) return 'TAS';
-  if (num >= 200 && num <= 999) return 'ACT';
-  if (num >= 800 && num <= 899) return 'NT';
 
   return null;
 }

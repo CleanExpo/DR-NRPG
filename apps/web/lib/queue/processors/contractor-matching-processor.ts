@@ -265,7 +265,6 @@ export async function processContractorMatchingJob(
       where: { id: claimId },
       data: {
         status: 'NO_CONTRACTORS_AVAILABLE',
-        notes: `No contractors available in ${criteria.location.suburb} (${criteria.location.postcode})${requiredCerts.length > 0 ? ` with required certifications: ${requiredCerts.join(', ')}` : ''}`,
       },
     });
 
@@ -346,12 +345,12 @@ export async function processContractorMatchingJob(
     );
   }
 
-  // 8. Update claim status
+  // 8. Update claim status. Never the notes: they hold the owner's photo links and zone answers (UNI-4253). Who was
+  // matched is in the ContractorMatch rows, and how is in this job's own output.
   await basePrisma.publicClaim.update({
     where: { id: claimId },
     data: {
       status: 'CONTRACTORS_MATCHED',
-      notes: `Matched via rotation: ${eligibleContractors[0].businessName} (primary) + ${matchRecords.length - 1} backup(s)${fallbackUsed ? ' [FALLBACK - no contractors had required certs]' : ''}`,
     },
   });
 

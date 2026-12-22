@@ -184,12 +184,11 @@ export async function POST(request: NextRequest, props: { params: Promise<{ clai
 
     // 8. Handle ACCEPTED response
     if (response === 'ACCEPTED') {
-      // Update claim status to assigned
+      // Update claim status to assigned. The accepted ContractorMatch says to whom; the notes are the owner's (UNI-4253).
       await basePrisma.publicClaim.update({
         where: { id: claimId },
         data: {
           status: 'CONTRACTOR_ASSIGNED',
-          notes: `Assigned to ${contractor.businessName}`,
         },
       });
 

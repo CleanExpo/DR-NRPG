@@ -16,6 +16,9 @@ function mapAvailabilityStatus(availability: string): 'AVAILABLE' | 'BUSY' | 'UN
   return mapping[availability] || 'AVAILABLE';
 }
 
+/** The least number of years each experience choice stands for. */
+const YEARS: Record<string, number> = { entry: 0, intermediate: 2, experienced: 5, expert: 10 };
+
 const contractorPreferencesSchema = z.object({
   serviceCategories: z.array(z.string()).optional(),
   locations: z.array(z.string()).optional(),
@@ -81,27 +84,24 @@ export async function POST(request: NextRequest) {
     // Extract isOnboardingComplete from the body
     const { isOnboardingComplete, ...preferencesData } = preferences;
 
-    const contractorPreferences = await db.contractorPreferences.upsert({
-      where: { userId: user.id },
-      update: {
-        ...preferencesData,
-        isOnboardingComplete: isOnboardingComplete ?? true,
-      },
-      create: {
-        userId: user.id,
-        ...preferencesData,
-        isOnboardingComplete: isOnboardingComplete ?? true,
-      },
-    });
-
-    // If onboarding is completed, also create a basic contractor profile
-    if (isOnboardingComplete) {
-      const existingProfile = await db.contractorProfile.findUnique({
-        where: { userId: user.id }
+    // The answers and the profile made from them are saved together or not at all, so "not saved" is always true (UNI-4253).
+    const contractorPreferences = await db.$transaction(async (tx) => {
+      const saved = await tx.contractorPreferences.upsert({
+        where: { userId: user.id },
+        update: {
+          ...preferencesData,
+          isOnboardingComplete: isOnboardingComplete ?? true,
+        },
+        create: {
+          userId: user.id,
+          ...preferencesData,
+          isOnboardingComplete: isOnboardingComplete ?? true,
+        },
       });
 
-      if (!existingProfile) {
-        await db.contractorProfile.create({
+      // If onboarding is completed, also create a basic contractor profile
+      if (isOnboardingComplete && !(await tx.contractorProfile.findUnique({ where: { userId: user.id } }))) {
+        await tx.contractorProfile.create({
           data: {
             userId: user.id,
             businessName: user.name || 'Contractor Business',
@@ -113,14 +113,15 @@ export async function POST(request: NextRequest) {
             services: preferencesData.serviceCategories || [],
             serviceAreas: preferencesData.locations || [],
             hourlyRate: preferencesData.hourlyRate ? parseFloat(preferencesData.hourlyRate) : 0,
-            experience: parseInt(preferencesData.experience || '0') || 0,
+            experience: YEARS[preferencesData.experience ?? ''] ?? 0,
             bio: preferencesData.background || '',
             availability: mapAvailabilityStatus(preferencesData.availability || 'available'),
             isVerified: false,
-          }
+          },
         });
       }
-    }
+      return saved;
+    });
 
     return NextResponse.json({
       success: true,
@@ -131,6 +132,10 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
-    return handleUnexpectedError(error);
+    console.error('[preferences] not saved', error);
+    return NextResponse.json(
+      { success: false, saved: false, error: 'Your answers were not saved.' },
+      { status: 500 }
+    );
   }
 }

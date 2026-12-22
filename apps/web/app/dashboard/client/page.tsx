@@ -3,6 +3,7 @@
 'use client';
 
 import ClientOnboarding from '@/components/client-onboarding';
+import { saveSetup } from '@/lib/forms/save-setup';
 import FloatingChatWidget from '@/components/floating-chat-widget';
 import ActiveProjectDetailsModal from '@/components/configurable/active-project-details-modal';
 import { RealtimeNotifications } from '@/components/realtime/RealtimeNotifications';
@@ -190,24 +191,10 @@ export default function ClientDashboard() {
 
   // Handle onboarding completion
   const handleOnboardingComplete = async (preferences: any) => {
-    try {
-      const response = await fetch('/api/user/preferences', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(preferences)
-      });
-
-      if (response.ok) {
-        const savedPreferences = await response.json();
-        setUserPreferences(savedPreferences);
-        setShowOnboarding(false);
-        setLoadingPreferences(false);
-      }
-    } catch (error) {
-      console.error('Error saving preferences:', error);
-    }
+    // If it is not proven saved, this throws and the set-up screen says so and stays open.
+    setUserPreferences(await saveSetup('/api/user/preferences', preferences) as any);
+    setShowOnboarding(false);
+    setLoadingPreferences(false);
   };
 
   // Handle onboarding skip
@@ -797,12 +784,12 @@ export default function ClientDashboard() {
                       <Zap className="h-6 w-6 text-white" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-red-600">🚨 EMERGENCY SERVICE</h3>
-                      <p className="text-sm text-muted-foreground">Get Help Now</p>
+                      <h3 className="text-lg font-bold text-red-400">🚨 EMERGENCY SERVICE</h3>
+                      <p className="text-sm text-gray-300">Get Help Now</p>
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Fast-track: Name, Phone, Address only (3 min)
+                  <p className="text-sm text-gray-300 mb-3">
+                    Tell us what happened. Your request is marked as an emergency.
                   </p>
                   <Button className="w-full bg-red-600 hover:bg-red-700">
                     Create Emergency Request →
@@ -818,14 +805,14 @@ export default function ClientDashboard() {
                       <CheckCircle className="h-6 w-6 text-white" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-green-600">Complete Your Profile</h3>
-                      <p className="text-sm text-muted-foreground">Recommended</p>
+                      <h3 className="text-lg font-bold text-green-400">Complete Your Profile</h3>
+                      <p className="text-sm text-gray-300">Recommended</p>
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Full setup: Better matching, priority support (15 min)
+                  <p className="text-sm text-gray-300 mb-3">
+                    Full setup (15 min)
                   </p>
-                  <Button variant="outline" className="w-full border-green-600 text-green-700 hover:bg-green-50">
+                  <Button variant="outline" className="w-full border-green-500 text-green-300 hover:bg-green-950">
                     Start Full Setup →
                   </Button>
                 </CardContent>
@@ -834,19 +821,19 @@ export default function ClientDashboard() {
 
             {/* Welcome Section */}
             <div className="bg-gradient-to-r from-semantic-contractor to-semantic-contractor/90 rounded-lg p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-white mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-bold text-[#0F1115] mb-2 break-words">
                     Welcome back, {user?.name || 'Client'}! 👋
                   </h2>
-                  <p className="text-white/90">
+                  <p className="text-[#0F1115]">
                     Ready to start your next project? Let's get you connected with the best contractors.
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <RealtimeNotifications userId={user.id} />
                   <Button
-                    className="bg-white text-semantic-contractor hover:bg-gray-100"
+                    className="bg-white text-[#0F1115] hover:bg-gray-100"
                     onClick={() => setShowServiceModal(true)}
                   >
                     <Plus className="h-4 w-4 mr-2" />

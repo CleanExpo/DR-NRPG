@@ -26,21 +26,20 @@ import { PageTransition, AnimatedItem } from '@/src/design-system/components/Lay
 
 import {
   type TriageData,
-  type ClaimFormState,
   triageSchema,
   disasterTypes,
   getDisasterTypeDetails,
 } from '@/lib/claim-wizard/types';
 import {
-  saveClaimProgress,
+  updateClaimProgress,
   loadClaimProgress,
 } from '@/lib/claim-wizard/storage';
 import { AUSTRALIAN_DISASTER_TYPES } from '@/lib/disaster-types/australian-disasters';
+import { useSeen } from '@/lib/forms/use-seen';
 
 export default function ClaimStep1Page() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
-  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   // Load existing progress
   const existingState = React.useMemo(() => loadClaimProgress(), []);
@@ -50,7 +49,7 @@ export default function ClaimStep1Page() {
     handleSubmit,
     formState: { errors, isValid },
     watch,
-    trigger,
+    getValues,
   } = useForm<TriageData>({
     resolver: zodResolver(triageSchema),
     mode: 'onChange', // Changed from 'onBlur' to validate as user types
@@ -62,8 +61,15 @@ export default function ClaimStep1Page() {
     },
   });
 
+  // Keep every answer as it is typed, so a refresh loses nothing.
+  React.useEffect(() => {
+    const { unsubscribe } = watch(() => updateClaimProgress({ step1: getValues() }));
+    return unsubscribe;
+  }, [watch, getValues]);
+
   // Watch emergency status and disaster type for conditional UI
   const isEmergency = watch('isEmergency');
+  const callForHelp = useSeen<HTMLDivElement>(isEmergency === 'yes');
   const selectedDisasterType = watch('disasterType');
 
   // Get disaster type details for contextual help
@@ -71,55 +77,10 @@ export default function ClaimStep1Page() {
     return selectedDisasterType ? getDisasterTypeDetails(selectedDisasterType) : null;
   }, [selectedDisasterType]);
 
-  // Debug: Log validation errors whenever they change
-  React.useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      console.log('Form validation errors:', errors);
-    }
-  }, [errors]);
-
-  const onSubmit = async (data: TriageData) => {
+  const onSubmit = (data: TriageData) => {
     setIsLoading(true);
-    setSubmitError(null);
-    console.log('Form submitted with data:', data);
-
-    try {
-      // Validate data one more time before submit
-      const validationResult = triageSchema.safeParse(data);
-      if (!validationResult.success) {
-        const errors = validationResult.error.flatten();
-        setSubmitError('Please check all required fields are filled correctly');
-        console.error('Validation failed:', errors);
-        setIsLoading(false);
-        return;
-      }
-
-      // Save progress to localStorage
-      const formState: ClaimFormState = {
-        ...existingState,
-        step1: data,
-        currentStep: 2,
-        completedSteps: [...(existingState?.completedSteps || []), 1],
-        startedAt: existingState?.startedAt || new Date().toISOString(),
-        lastUpdatedAt: new Date().toISOString(),
-      };
-
-      console.log('Saving form state:', formState);
-      saveClaimProgress(formState);
-      console.log('Form state saved successfully');
-
-      // Navigate to step 2
-      console.log('Navigating to /claim/step-2');
-      await router.push('/claim/step-2');
-      console.log('Navigation completed');
-    } catch (error) {
-      console.error('Failed to save progress:', error);
-      setSubmitError('Failed to save progress. Please try again.');
-      // Continue anyway - don't block user
-      await router.push('/claim/step-2');
-    } finally {
-      setIsLoading(false);
-    }
+    updateClaimProgress({ step1: data, currentStep: 2, completedSteps: [1] });
+    router.push('/claim/step-2');
   };
 
   return (
@@ -130,31 +91,12 @@ export default function ClaimStep1Page() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-gray-900">Report a Claim</h1>
-            <div className="text-sm text-gray-400">Step 1 of 3</div>
+            <div className="text-sm text-gray-700">Step 1 of 3</div>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div className="bg-dr-emergency h-2 rounded-full" style={{ width: '33%' }} />
           </div>
         </div>
-
-        {/* Emergency Alert */}
-        {isEmergency === 'yes' && (
-          <Alert className="mb-6 border-red-600 bg-red-50">
-            <AlertCircle className="h-5 w-5 text-red-600" />
-            <AlertDescription className="text-red-900">
-              <strong>Emergency Detected:</strong> Your claim will be marked as critical priority.
-              Contractors will be notified immediately.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {/* Submit Error */}
-        {submitError && (
-          <Alert className="mb-6 border-red-600 bg-red-50">
-            <AlertCircle className="h-5 w-5 text-red-600" />
-            <AlertDescription className="text-red-900">{submitError}</AlertDescription>
-          </Alert>
-        )}
 
         {/* Form */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
@@ -234,6 +176,17 @@ export default function ClaimStep1Page() {
                     YES - Someone is in danger
                   </span>
                 </label>
+                {/* Beside the answer, not at the top of the page, where a phone has already scrolled past it. */}
+                {isEmergency === 'yes' && (
+                  <Alert ref={callForHelp} className="border-red-600 bg-red-50">
+                    <AlertCircle className="h-5 w-5 text-red-600" />
+                    <AlertDescription className="text-red-900">
+                      <strong>If anyone is in danger, call for help first.</strong> In Australia, call Triple Zero
+                      (000). In New Zealand, call 111. This form does not reach emergency services. Your claim
+                      will go to the front of our queue.
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <label className="flex items-center space-x-3 p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
                   <input
                     type="radio"
@@ -277,7 +230,7 @@ export default function ClaimStep1Page() {
                 <label className="block text-base font-medium text-foreground">
                   Is your property in a designated bushfire zone?
                 </label>
-                <p className="text-sm text-gray-400 mb-3">
+                <p className="text-sm text-gray-700 mb-3">
                   Check your local council's bushfire overlay map. This affects insurance and contractor requirements.
                 </p>
                 <div className="space-y-2">
@@ -318,7 +271,7 @@ export default function ClaimStep1Page() {
                 <label className="block text-base font-medium text-foreground">
                   What is your property's cyclone rating?
                 </label>
-                <p className="text-sm text-gray-400 mb-3">
+                <p className="text-sm text-gray-700 mb-3">
                   This is based on your building approval documents (AS 1170.2 Wind Actions).
                 </p>
                 <FormSelect
@@ -343,7 +296,7 @@ export default function ClaimStep1Page() {
                 <label className="block text-base font-medium text-foreground">
                   Is your property in a flood zone?
                 </label>
-                <p className="text-sm text-gray-400 mb-3">
+                <p className="text-sm text-gray-700 mb-3">
                   Check your property's flood overlay on your council website. This affects insurance coverage.
                 </p>
                 <div className="space-y-2">
@@ -409,8 +362,8 @@ export default function ClaimStep1Page() {
 
         {/* Help Text */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-400">
-            Your information is encrypted and secure. We never share your data.
+          <p className="text-sm text-gray-700">
+            We share your details only with contractors who may take your job.
           </p>
           {/* The claim pages have no site footer, so the cookie control sits here. */}
           <CookieSettingsButton className="text-sm text-gray-600 underline hover:text-gray-900 transition-colors focus-visible:ring-blue-700 focus-visible:ring-offset-white" />

@@ -249,10 +249,41 @@ export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
 }
 
-export function generateResetToken(userId: string): string {
-  return jwt.sign({ userId, type: 'password-reset' } satisfies Partial<JWTPayload>, requireJwtSecret(), {
-    expiresIn: '1h',
-  });
+/**
+ * Reset links are signed with the password they replace, so a link stops working the moment that password changes:
+ * it can be used once, and older links die with it. No table is needed to remember them (UNI-4253).
+ */
+const resetSecret = (currentPasswordHash: string | null) =>
+  `${requireJwtSecret()}:${currentPasswordHash ?? ''}`;
+
+export function generateResetToken(user: { id: string; password: string | null }): string {
+  return jwt.sign(
+    { userId: user.id, type: 'password-reset' } satisfies Partial<JWTPayload>,
+    resetSecret(user.password),
+    { expiresIn: '1h' }
+  );
+}
+
+/** The account a reset link names. It proves nothing until isResetTokenValid says so. */
+export function userIdInResetToken(token: string): string | null {
+  const payload = jwt.decode(token) as Partial<JWTPayload> | string | null;
+  return payload && typeof payload === 'object' && typeof payload.userId === 'string'
+    ? payload.userId
+    : null;
+}
+
+export function isResetTokenValid(
+  token: string,
+  user: { id: string; password: string | null }
+): boolean {
+  try {
+    const payload = jwt.verify(token, resetSecret(user.password), {
+      algorithms: ['HS256'],
+    }) as JWTPayload;
+    return payload.type === 'password-reset' && payload.userId === user.id;
+  } catch {
+    return false;
+  }
 }
 
 export function generateVerificationToken(userId: string): string {

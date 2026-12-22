@@ -1,8 +1,10 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { signIn, signOut, useSession } from 'next-auth/react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { getSession, signOut, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form'
+import { SIGN_IN_FAILED, signInWithPassword, WRONG_PASSWORD } from '@/lib/forms/sign-in'
 
 interface User {
   id: string
@@ -101,20 +103,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [session])
 
   const login = useCallback(async (email: string, password: string): Promise<void> => {
-    const result = await signIn('credentials', {
-      redirect: false,
-      email,
-      password,
-    })
-
-    if (!result || result.error) {
-      throw new Error('Invalid email or password')
-    }
+    const outcome = await signInWithPassword(email, password)
+    if (outcome !== 'in') throw new Error(outcome === 'refused' ? WRONG_PASSWORD : SIGN_IN_FAILED)
   }, [])
 
   const logout = useCallback((): void => {
     void signOut({ redirect: false })
   }, [])
+
+  /** The address whose sign-up got no usable answer, so the account may already exist. */
+  const unsureOf = useRef<string | null>(null)
 
   const register = useCallback(
     async (
@@ -125,47 +123,43 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       consentAccepted: boolean
     ): Promise<User> => {
       const userData: RegisterData = { email, password, name, userType, consentAccepted }
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-      })
+      const outcome = await sendForm(
+        '/api/auth/register',
+        userData,
+        (data) => typeof (data.data as { user?: { id?: unknown } } | undefined)?.user?.id === 'string'
+      )
 
-      const data = await response.json().catch(() => null)
-
-      if (!response.ok) {
-        // Show the server's field messages, not only "Validation failed" (DR-1004).
-        const fields: unknown[] = Array.isArray(data?.details?.fields) ? data.details.fields : []
-        const fieldMessages = fields
-          .map((f) => (f && typeof f === 'object' ? (f as { message?: unknown }).message : undefined))
-          .filter((m): m is string => typeof m === 'string' && m.trim().length > 0)
-        if (fieldMessages.length > 0) {
-          throw new Error(fieldMessages.join('. '))
-        }
+      if (outcome.kind === 'unknown') {
+        unsureOf.current = email
         throw new Error(
-          (typeof data?.message === 'string' && data.message) ||
-            (typeof data?.error === 'string' && data.error) ||
-            'Registration failed'
+          'We could not confirm whether your account was created. Your answers are still here. Press Create account again: if it was created, this signs you in.'
+        )
+      }
+      if (outcome.kind === 'wait') throw new Error(waitMessage(outcome.minutes))
+      if (outcome.kind === 'not-saved') {
+        const { error, message } = outcome.data
+        throw new Error(
+          error === 'SERVICE_UNAVAILABLE' && typeof message === 'string'
+            ? message
+            : 'Your account was not created because of a fault on our side. Your answers are still here. Please try again in a few minutes.'
         )
       }
 
-      if (!data?.success || !data?.data?.user) {
-        throw new Error('Invalid response from server')
+      if (outcome.kind === 'refused') {
+        const exists = (outcome.data.details as { accountExists?: unknown } | undefined)?.accountExists === true
+        // The answer to an earlier press was lost and the account is there: the same password opens it.
+        if (exists && unsureOf.current === email && (await signInWithPassword(email, password)) === 'in') {
+          const signedIn = (await getSession())?.user as unknown as User | undefined
+          if (signedIn?.id) return signedIn
+        }
+        throw new Error(refusalMessage(outcome.data, 'Your account was not created. Please check your answers.'))
       }
 
-      const signInResult = await signIn('credentials', {
-        redirect: false,
-        email,
-        password,
-      })
-
-      if (!signInResult || signInResult.error) {
-        throw new Error('Account created but sign-in failed')
+      if ((await signInWithPassword(email, password)) !== 'in') {
+        throw new Error('Your account was created, but we could not sign you in. Please sign in with your new password.')
       }
 
-      const apiUser = data.data.user as User
+      const apiUser = (outcome.data.data as { user: User }).user
       return {
         id: apiUser.id,
         email: apiUser.email,

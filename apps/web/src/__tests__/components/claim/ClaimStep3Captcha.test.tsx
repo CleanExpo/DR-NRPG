@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('@/lib/claim-wizard/storage', () => ({
-  loadClaimProgress: () => ({ step1: { any: 'x' }, step2: { any: 'y' } }),
+  loadClaimProgress: () => ({ completedSteps: [1, 2], step1: { any: 'x' }, step2: { any: 'y' } }),
   saveClaimProgress: jest.fn(),
   clearClaimProgress: jest.fn(),
 }));
