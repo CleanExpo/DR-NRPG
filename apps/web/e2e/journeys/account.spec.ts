@@ -176,7 +176,7 @@ test('J3 client outage: nothing was created, and every answer is kept', async ({
   const reply = page.waitForResponse((r) => r.url().endsWith(REGISTER));
   await create(page).click();
   expect((await reply).status()).toBeGreaterThanOrEqual(500);
-  await expect(alert(page)).toContainText(/was not created/i);
+  await expect(alert(page)).toContainText(/could not confirm/i);
   await expect(alert(page)).not.toHaveText(SERVER_WORDS);
   await expect(page.locator('#name')).toHaveValue("Sam O'Brien");
   await expect(page.locator('#email')).toHaveValue(`j3-${unique}@example.test`);
@@ -335,7 +335,7 @@ test('J4 contractor happy: open an account, answer the set-up questions and reac
   await expect(page.getByText('1 of 5 requirements complete')).toBeVisible();
 });
 
-test('J4 contractor set-up outage: the page says the answers were not saved and still lets them on', async ({
+test('J4 contractor set-up outage: the page says it could not confirm the save and still lets them on', async ({
   page,
   db,
   unique,
@@ -354,7 +354,7 @@ test('J4 contractor set-up outage: the page says the answers were not saved and 
   });
   expect(finish!.x + finish!.width, 'the last button stays inside the card').toBeLessThanOrEqual(inner.right + 1);
   await page.getByRole('button', { name: 'Complete Setup' }).click();
-  const said = page.getByRole('alert').filter({ hasText: /not saved/i });
+  const said = page.getByRole('alert').filter({ hasText: /could not confirm/i });
   await seenWithoutScrolling(said);
   await evidence(page, `J4-contractor-${info.project.name}-setup-outage`);
   for (const table of ['contractor_preferences', 'contractor_profiles'])

@@ -133,12 +133,10 @@ export async function PUT(request: NextRequest) {
       changed = await changePassword(user.id, newHash, user.password);
     } catch (error) {
       console.error('[reset-password] fault while changing the password:', error);
-      const { saved: now } = await afterFailedWrite<{ password: string | null }>(() =>
+      const now = await afterFailedWrite<{ password: string | null }>(() =>
         prisma.user.findUnique({ where: { id: user.id }, select: { password: true } })
       );
-      if (!now || now.password === user.password) {
-        return faultWhileSaving(now && false, 'Your password was not changed.');
-      }
+      if (!now || now.password === user.password) return faultWhileSaving();
       // Another tab may have saved this same password. Its hash is different, so the password itself is compared.
       changed = await isCurrentPassword(password, now.password);
     }

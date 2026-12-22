@@ -8,6 +8,8 @@ import { authenticateRequest } from '@/lib/auth-middleware';
 import { handleUnexpectedError, handleValidationError } from '@/lib/api-errors';
 import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
 import { otherAccount } from '@/lib/forms/for-account';
+import { changedSince, ChangedSince, saveAnswers } from '@/lib/forms/save-answers';
+import { OPENED_VERSION } from '@/lib/forms/send-form';
 import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
@@ -71,18 +73,15 @@ export async function POST(request: NextRequest) {
     const answers = { ...preferencesData, isOnboardingComplete: isOnboardingComplete ?? true };
     let userPreferences;
     try {
-      userPreferences = await prisma.userPreferences.upsert({
-        where: { userId: user.id },
-        update: answers,
-        create: { userId: user.id, ...answers },
-      });
+      userPreferences = await saveAnswers(prisma.userPreferences, user.id, answers, request.headers.get(OPENED_VERSION));
     } catch (error) {
+      if (error instanceof ChangedSince) return changedSince();
       console.error('[preferences] fault while saving', error);
-      const { saved } = await afterFailedWrite(async () => {
+      const saved = await afterFailedWrite(async () => {
         const kept = await prisma.userPreferences.findUnique({ where: { userId: user.id } });
         return kept && sameLists(answers, kept) ? kept : null;
       });
-      if (!saved) return faultWhileSaving(saved, 'Your answers were not saved.');
+      if (!saved) return faultWhileSaving();
       userPreferences = saved;
     }
 
@@ -96,6 +95,6 @@ export async function POST(request: NextRequest) {
     }
     // Nobody has looked at what is stored, and an earlier send may have saved these answers.
     console.error('[preferences] fault before saving', error);
-    return faultWhileSaving(undefined, '');
+    return faultWhileSaving();
   }
 }

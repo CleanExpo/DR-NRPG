@@ -1,32 +1,35 @@
 import { sameLists } from './same-answers';
-import { FOR_ACCOUNT, refusalMessage, sendForm, waitMessage } from './send-form';
+import { FOR_ACCOUNT, OPENED_VERSION, refusalMessage, sendForm, waitMessage } from './send-form';
 
 /** Why the set-up answers are not known to be saved, in words for the person. */
 export class SetupProblem extends Error {}
 
 /**
  * Saves the set-up answers of a client or a contractor (UNI-4253). It returns only when the reply holds the saved record with these answers,
- * and says "not saved" only when this app says so. Sending the same answers again is safe: there is one record a person.
+ * and never says "not saved" after a fault. Sending the same answers again is safe: there is one record a person.
  */
 export async function saveSetup(
   url: '/api/user/preferences' | '/api/contractor/preferences',
   answers: object,
   /** The id of the account these answers were given for. */
   account: string,
+  /** The stored record that this page opened, or null when there was none. A newer record is never saved over. */
+  opened?: Record<string, unknown> | null,
 ): Promise<Record<string, unknown>> {
   const outcome = await sendForm(url, answers, (data) => {
     const record = data.preferences as Record<string, unknown> | null | undefined;
     return record?.userId === account && sameLists(answers, record);
-  }, 'POST', { [FOR_ACCOUNT]: account });
+  }, 'POST', {
+    [FOR_ACCOUNT]: account,
+    ...(opened === undefined ? {} : { [OPENED_VERSION]: opened ? String(opened.updatedAt) : 'none' }),
+  });
   if (outcome.kind === 'saved') return outcome.data.preferences as Record<string, unknown>;
   throw new SetupProblem(
-    outcome.kind === 'not-saved'
-      ? 'Your answers were not saved because of a fault on our side. Please try again.'
-      : outcome.kind === 'wait'
-        ? waitMessage(outcome.minutes)
-        : outcome.kind === 'refused'
-          ? refusalMessage(outcome.data, 'Please check your answers and try again.')
-          : 'We could not confirm that your answers were saved. Please try again.',
+    outcome.kind === 'wait'
+      ? waitMessage(outcome.minutes)
+      : outcome.kind === 'refused'
+        ? refusalMessage(outcome.data, 'Please check your answers and try again.')
+        : 'We could not confirm that your answers were saved. Please try again.',
   );
 }
 
@@ -60,6 +63,7 @@ export async function readSetup(url: '/api/user/preferences' | '/api/contractor/
   const whole =
     record?.userId === account &&
     typeof record.isOnboardingComplete === 'boolean' &&
+    isWord(record.updatedAt) &&
     lists.every((name) => Array.isArray(record[name]) && (record[name] as unknown[]).every(isWord)) &&
     words.every((name) => record[name] === null || isWord(record[name]));
   if (!whole) throw new Error(`${url} did not answer with this account's whole record`);

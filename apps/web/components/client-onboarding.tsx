@@ -46,7 +46,8 @@ interface ClientOnboardingProps {
     urgencyLevel?: string | null;
     selectedTheme?: string | null;
   } | null;
-  onComplete: (preferences: ClientPreferences) => void;
+  /** The second argument is the stored record that this form opened. */
+  onComplete: (preferences: ClientPreferences, opened: any) => void;
   onSkip: () => void;
 }
 
@@ -90,6 +91,8 @@ const THEME_OPTIONS = THEMES;
 
 export default function ClientOnboarding({ onComplete, onSkip, saved }: ClientOnboardingProps) {
   const { setTheme } = useTheme();
+  // The page may read the answers again while this form is open. What is saved over is what this form opened.
+  const [opened] = useState(saved);
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [notSaved, setNotSaved] = useState('');
@@ -135,7 +138,7 @@ export default function ClientOnboarding({ onComplete, onSkip, saved }: ClientOn
         themePreferences: preferences.selectedTheme, // Map to themePreferences for API
         isOnboardingComplete: true
       };
-      await onComplete(completedPreferences);
+      await onComplete(completedPreferences, opened);
     } catch (error) {
       console.error('Error completing onboarding:', error);
       setNotSaved(setupProblemText(error));
@@ -348,6 +351,7 @@ export default function ClientOnboarding({ onComplete, onSkip, saved }: ClientOn
             <Button
               variant="ghost"
               onClick={onSkip}
+              disabled={isLoading}
               className="text-gray-400 hover:text-white"
             >
               Skip for now

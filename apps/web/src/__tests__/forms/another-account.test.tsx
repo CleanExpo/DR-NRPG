@@ -24,7 +24,7 @@ jest.mock('@/components/onboarding/contractor-onboarding', () => ({
     const { useState } = jest.requireActual('react');
     const [area] = useState(saved?.locations?.[0] ?? 'blank');
     return (
-      <button onClick={() => onComplete({ locations: [area] }).catch(() => undefined)}>finish with {area}</button>
+      <button onClick={() => onComplete({ locations: [area] }, saved).catch(() => undefined)}>finish with {area}</button>
     );
   },
 }));
@@ -34,6 +34,7 @@ import ContractorPreferencesPage from '@/app/dashboard/contractor/preferences/pa
 const contractorRecord = (userId: string, locations: string[]) => ({
   userId, locations, serviceCategories: [], expertise: [], experience: null, background: null, hourlyRate: null,
   availability: null, maxDistance: null, isOnboardingComplete: false, selectedTheme: null, brandingColor: null,
+  updatedAt: `2026-12-01T00:00:00.000Z`,
 });
 const sent: { body: any; headers: any }[] = [];
 let answers: Record<string, unknown>;
@@ -71,7 +72,7 @@ it('a page still open for the first person names that person, so the server can 
   render(<ContractorPreferencesPage />);
   fireEvent.click(await screen.findByText('finish with Area for A'));
   await waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0].headers).toMatchObject({ 'x-for-account': 'a' });
+  expect(sent[0].headers).toMatchObject({ 'x-for-account': 'a', 'x-opened-version': '2026-12-01T00:00:00.000Z' });
   expect(mockPush).not.toHaveBeenCalled();
 });
 
@@ -145,6 +146,24 @@ describe('a claim being written', () => {
     expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
     expect(keepClaimFor('b')).toBe(true);
     expect(loadClaimProgress()).toBeNull();
+  });
+
+  it('is never read by the next account, although the browser could not clear it at the time', () => {
+    keepClaimFor('a');
+    type();
+    const refuse = () => {
+      throw new DOMException('refused', 'SecurityError');
+    };
+    const spies = (['getItem', 'setItem', 'removeItem'] as const).map((name) =>
+      jest.spyOn(Storage.prototype, name).mockImplementation(refuse),
+    );
+    keepClaimFor('b');
+    spies.forEach((spy) => spy.mockRestore());
+    expect(JSON.stringify({ ...sessionStorage })).toContain('42 Test Property'); // It is still there.
+    expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+    expect(keepClaimFor(null)).toBe(false); // b signs out elsewhere, and is still not a.
+    expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+    expect(updateClaimProgress({ currentStep: 1 }).step2).toBeUndefined();
   });
 
   describe('typed on a page that has not yet heard who is signed in', () => {

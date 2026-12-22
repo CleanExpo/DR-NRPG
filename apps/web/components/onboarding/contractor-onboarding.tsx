@@ -40,7 +40,8 @@ import { CertificationCheckoutPanel } from '@/components/payments/certification-
 interface ContractorOnboardingProps {
   /** What is saved now. Without it, finishing would write empty answers over the person's own. */
   saved?: Partial<Record<keyof ContractorPreferences, any>> | null;
-  onComplete: (preferences: ContractorPreferences) => void;
+  /** The second argument is the stored record that this form opened. */
+  onComplete: (preferences: ContractorPreferences, opened: any) => void;
   onSkip: () => void;
 }
 
@@ -111,6 +112,8 @@ const SAVED_IN_MILES: Record<string, string> = {
 
 export default function ContractorOnboarding({ saved, onComplete, onSkip }: ContractorOnboardingProps) {
   const { setTheme } = useTheme();
+  // The page may read the answers again while this form is open. What is saved over is what this form opened.
+  const [opened] = useState(saved);
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [notSaved, setNotSaved] = useState('');
@@ -164,7 +167,7 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
         ...preferences,
         isOnboardingComplete: true
       };
-      await onComplete(completedPreferences);
+      await onComplete(completedPreferences, opened);
     } catch (error) {
       console.error('Error completing onboarding:', error);
       setNotSaved(setupProblemText(error));
@@ -218,8 +221,8 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
                   <Card
                     key={category.id}
                     className={`cursor-pointer transition-[transform,background-color,border-color,color] duration-200 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] hover:scale-105 ${
-                      isSelected 
-                        ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]' 
+                      isSelected
+                        ? 'bg-[#00BFA6] border-[#00BFA6] text-[#0F1115]'
                         : 'bg-gray-800 border-gray-700 hover:border-[#00BFA6] text-gray-300'
                     }`}
                     onClick={() => toggleCategory(category.id)}
@@ -490,6 +493,7 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
             <Button
               variant="ghost"
               onClick={onSkip}
+              disabled={isLoading}
               className="text-gray-400 hover:text-white"
             >
               Skip for now

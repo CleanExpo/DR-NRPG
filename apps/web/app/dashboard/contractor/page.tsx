@@ -305,9 +305,9 @@ function Dashboard() {
     }
   }, [user]);
 
-  const handleOnboardingComplete = async (preferences: any) => {
+  const handleOnboardingComplete = async (preferences: any, opened: any) => {
     // If it is not proven saved, this throws and the set-up screen says so and stays open.
-    setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences, user!.id) as any);
+    setContractorPreferences(await saveSetup('/api/contractor/preferences', preferences, user!.id, opened) as any);
     setTimesSaved((times) => times + 1);
     setShowOnboarding(false);
   };

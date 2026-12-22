@@ -15,13 +15,16 @@ export type FormOutcome =
   | { kind: 'refused'; status: number; data: FormReply }
   /** Too many tries. Nothing was saved. */
   | { kind: 'wait'; minutes: number }
-  /** This app says it could not save. */
+  /** This app says it did not try, because something it needs is switched off. No fault while saving is ever read this way. */
   | { kind: 'not-saved'; data: FormReply }
   /** No proof either way. */
   | { kind: 'unknown' };
 
 /** Names the account that the answers on the page belong to. */
 export const FOR_ACCOUNT = 'x-for-account';
+
+/** Names the version of the stored answers that the page opened: when they were last saved. */
+export const OPENED_VERSION = 'x-opened-version';
 
 const LONGEST_WAIT_MS = 45_000;
 

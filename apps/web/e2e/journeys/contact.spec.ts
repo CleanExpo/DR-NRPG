@@ -114,7 +114,7 @@ test('J1 contact outage: the page says nothing was saved and keeps every answer'
   await send(page).click();
   expect((await reply).status()).toBeGreaterThanOrEqual(500);
   const alert = page.locator('form [role="alert"]');
-  await expect(alert).toContainText(/was not saved/i);
+  await expect(alert).toContainText(/could not confirm/i);
   await seenWithoutScrolling(alert);
   await keepsWhatWasTyped(page, unique);
   await evidence(page, `J1-contact-${info.project.name}-outage`);

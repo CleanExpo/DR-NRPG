@@ -4,6 +4,8 @@ import { authenticateRequest, requireRole, unauthorizedRoleResponse } from '@/li
 import { handleValidationError, handleUnexpectedError } from '@/lib/api-errors';
 import { afterFailedWrite, faultWhileSaving } from '@/lib/forms/after-failed-write';
 import { otherAccount } from '@/lib/forms/for-account';
+import { changedSince, ChangedSince, saveAnswers } from '@/lib/forms/save-answers';
+import { OPENED_VERSION } from '@/lib/forms/send-form';
 import { sameLists } from '@/lib/forms/same-answers';
 import { z, ZodError } from 'zod';
 
@@ -91,14 +93,10 @@ export async function POST(request: NextRequest) {
     // Extract isOnboardingComplete from the body
     const { isOnboardingComplete, ...preferencesData } = preferences;
 
-    // The answers and the profile made from them are saved together or not at all, so "not saved" is always true (UNI-4253).
+    // The answers and the profile made from them are saved together or not at all (UNI-4253).
     const answers = { ...preferencesData, isOnboardingComplete: isOnboardingComplete ?? true };
     const save = () => db.$transaction(async (tx) => {
-      const saved = await tx.contractorPreferences.upsert({
-        where: { userId: user.id },
-        update: answers,
-        create: { userId: user.id, ...answers },
-      });
+      const saved = await saveAnswers(tx.contractorPreferences, user.id, answers, request.headers.get(OPENED_VERSION));
 
       // If onboarding is completed, also create a basic contractor profile
       if (isOnboardingComplete && !(await tx.contractorProfile.findUnique({ where: { userId: user.id } }))) {
@@ -127,13 +125,14 @@ export async function POST(request: NextRequest) {
     try {
       contractorPreferences = await save();
     } catch (error) {
+      if (error instanceof ChangedSince) return changedSince();
       console.error('[preferences] fault while saving', error);
-      const { saved } = await afterFailedWrite(async () => {
+      const saved = await afterFailedWrite(async () => {
         const kept = await db.contractorPreferences.findUnique({ where: { userId: user.id } });
         const profile = !isOnboardingComplete || (await db.contractorProfile.findUnique({ where: { userId: user.id } }));
         return kept && profile && sameLists(answers, kept) ? kept : null;
       });
-      if (!saved) return faultWhileSaving(saved, 'Your answers were not saved.');
+      if (!saved) return faultWhileSaving();
       contractorPreferences = saved;
     }
 
@@ -148,6 +147,6 @@ export async function POST(request: NextRequest) {
     }
     // Nobody has looked at what is stored, and an earlier send may have saved these answers.
     console.error('[preferences] fault before saving', error);
-    return faultWhileSaving(undefined, '');
+    return faultWhileSaving();
   }
 }

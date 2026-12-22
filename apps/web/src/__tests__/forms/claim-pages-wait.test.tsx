@@ -1,4 +1,5 @@
 /** UNI-4253: a claim page shows and sends only the work of the person in front of it, as it is now. */
+import * as React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ClaimLayout from '@/app/claim/layout';
 import ClaimStep3Page from '@/app/claim/step-3/page';
@@ -14,6 +15,9 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/claim/step-3',
   useSearchParams: () => new URLSearchParams(`claimId=${mockClaimId}`),
 }));
+const mockAuth: { user: { id: string } | null; loading: boolean } = { user: null, loading: true };
+jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => mockAuth }));
+jest.mock('next-auth/react', () => ({ signOut: jest.fn() }));
 jest.mock('@/lib/analytics', () => ({ GA4_EVENTS: {}, trackEventAndWait: async () => undefined }));
 jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -53,6 +57,86 @@ it('the claim pages wait until it is known who is here', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Opening your claim');
   act(() => void storage.keepClaimFor(null));
   expect(screen.getByText('the form')).toBeInTheDocument();
+});
+
+describe('a page load that finds no account in the session', () => {
+  type Fresh = { Layout: typeof ClaimLayout; kept: typeof storage };
+  /** The next page load in the same tab: the same storage, and code that has not been told anything. */
+  const load = (answer: () => Promise<unknown>) => {
+    storage.keepClaimFor('a');
+    draft();
+    global.fetch = jest.fn(answer) as never;
+    mockAuth.loading = false;
+    let fresh!: Fresh;
+    jest.isolateModules(() => {
+      // One copy of React, so that the page and the test share it.
+      jest.doMock('react', () => React);
+      fresh = {
+        Layout: jest.requireActual('@/app/claim/layout').default,
+        kept: jest.requireActual('@/lib/claim-wizard/storage'),
+      };
+    });
+    render(<fresh.Layout><p>the form</p></fresh.Layout>);
+    return fresh.kept;
+  };
+  afterEach(() => {
+    mockAuth.loading = true;
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['a fault', async () => ({ ok: false, status: 503, json: async () => ({ message: 'x' }) })],
+    ['an account', async () => ({ ok: true, json: async () => ({ user: { id: 'b' } }) })],
+    ['an odd reply', async () => ({ ok: true, json: async () => ({ error: 'unavailable' }) })],
+    ['a cut connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('and then gets %s opens no form, says so, and opens it after another try', async (_name, answer) => {
+    const kept = load(answer);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not check who is using this page/i);
+    expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute('href', '/contact');
+    expect(screen.queryByText('the form')).toBeNull();
+    expect(kept.toldWhoIsHere()).toBe(false);
+    expect(JSON.stringify({ ...sessionStorage })).toContain('42 Test Property');
+    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({}) })) as never;
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    expect(await screen.findByText('the form')).toBeInTheDocument();
+  });
+
+  it('and is told that nobody is signed in opens as a visitor', async () => {
+    const kept = load(async () => ({ ok: true, json: async () => ({}) }));
+    expect(await screen.findByText('the form')).toBeInTheDocument();
+    expect(kept.toldWhoIsHere()).toBe(true);
+  });
+});
+
+it('a form left open by an account takes no answers until the server says that its session has ended', async () => {
+  let reply: (session: object) => void = () => {};
+  global.fetch = jest.fn(() => new Promise((resolve) => (reply = (session) => resolve({ ok: true, json: async () => session })))) as never;
+  storage.keepClaimFor('a');
+  Object.assign(mockAuth, { user: { id: 'a' }, loading: false });
+  const page = render(<ClaimLayout><p>the form</p></ClaimLayout>);
+  expect(screen.getByText('the form')).toBeInTheDocument();
+  Object.assign(mockAuth, { user: null }); // Signed out in another tab.
+  page.rerender(<ClaimLayout><p>the form</p></ClaimLayout>);
+  expect(screen.queryByText('the form')).toBeNull();
+  await act(async () => reply({}));
+  expect(screen.getByText('the form')).toBeInTheDocument();
+  draft();
+  expect(storage.claimOwner()).toBeNull(); // A visitor's, so whoever signs in keeps it.
+  expect(storage.keepClaimFor('b')).toBe(false);
+  expect(storage.loadClaimProgress()?.reference).toBe(REFERENCE);
+  Object.assign(mockAuth, { user: null, loading: true });
+});
+
+it('a receipt keeps its owner when it is shown after the session ended, and goes when another account signs in', async () => {
+  storage.keepClaimFor('a');
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
+  storage.keepClaimFor(null);
+  mockClaimId = REFERENCE;
+  render(<ClaimSuccessPage />);
+  expect(await screen.findByText(REFERENCE)).toBeInTheDocument();
+  expect(storage.loadClaimReceipt()).toMatchObject({ owner: 'a', seen: true });
+  act(() => void storage.keepClaimFor('b'));
+  expect(screen.queryByText(REFERENCE)).toBeNull();
+  expect(JSON.stringify({ ...sessionStorage })).not.toContain(REFERENCE);
 });
 
 it('shows nothing kept from before until the page knows who is here, then only what is theirs', () => {

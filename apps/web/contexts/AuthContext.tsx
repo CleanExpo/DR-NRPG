@@ -109,10 +109,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const account = user?.id ?? null
   useEffect(() => {
-    if (status === 'loading' || !keepClaimFor(account)) return
+    // No account in the session proves nothing: a failed lookup looks the same. The claim pages ask the server themselves.
+    if (!account || !keepClaimFor(account)) return
     // The last person's answers may still be on the screen, so a claim page starts again from its first step.
     if (window.location.pathname.startsWith('/claim')) window.location.assign('/claim/step-1')
-  }, [account, status])
+  }, [account])
 
   const login = useCallback(async (email: string, password: string): Promise<void> => {
     const outcome = await signInWithPassword(email, password)
@@ -142,25 +143,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       )
 
       if (outcome.kind === 'unknown') {
-        unsureOf.current = email
+        unsureOf.current = email.trim().toLowerCase()
         throw new Error(
           'We could not confirm whether your account was created. Your answers are still here. Press Create account again: if it was created, this signs you in.'
         )
       }
       if (outcome.kind === 'wait') throw new Error(waitMessage(outcome.minutes))
       if (outcome.kind === 'not-saved') {
-        const { error, message } = outcome.data
-        throw new Error(
-          error === 'SERVICE_UNAVAILABLE' && typeof message === 'string'
-            ? message
-            : 'Your account was not created because of a fault on our side. Your answers are still here. Please try again in a few minutes.'
-        )
+        // New contractor accounts are paused. The reply says so in its own words.
+        throw new Error(refusalMessage(outcome.data, 'New accounts are paused at the moment. Please try again later.'))
       }
 
       if (outcome.kind === 'refused') {
         const exists = (outcome.data.details as { accountExists?: unknown } | undefined)?.accountExists === true
         // The answer to an earlier press was lost and the account is there: the same password opens it.
-        if (exists && unsureOf.current === email && (await signInWithPassword(email, password)) === 'in') {
+        if (exists && unsureOf.current === email.trim().toLowerCase() && (await signInWithPassword(email, password)) === 'in') {
           const signedIn = (await getSession())?.user as unknown as User | undefined
           if (signedIn?.id && signedIn.email?.trim().toLowerCase() !== email.trim().toLowerCase()) {
             throw new Error(
@@ -176,7 +173,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           }
           if (signedIn?.id) return { ...signedIn, mayBeOlder: true }
         }
-        throw new Error(refusalMessage(outcome.data, 'Your account was not created. Please check your answers.'))
+        throw new Error(refusalMessage(outcome.data, 'Please check your answers and try again.'))
       }
 
       if ((await signInWithPassword(email, password)) !== 'in') {

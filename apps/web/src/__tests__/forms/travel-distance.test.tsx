@@ -31,7 +31,7 @@ it.each([
   expect(screen.getByRole('combobox').textContent).toMatch(new RegExp(`^${words.replace(/[()]/g, '\\$&')}(?! or)`));
   for (let step = 2; step < 5; step += 1) fireEvent.click(screen.getByRole('button', { name: /next/i }));
   fireEvent.click(screen.getByRole('button', { name: /complete|finish/i }));
-  await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ maxDistance: value })));
+  await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ maxDistance: value }), saved(value)));
 });
 
 it('every new choice says that it is in kilometres in the saved answer too', async () => {
@@ -45,5 +45,5 @@ it('every new choice says that it is in kilometres in the saved answer too', asy
   fireEvent.keyDown(screen.getByRole('option', { name: /^25 km/ }), { key: 'Enter' });
   for (let step = 2; step < 5; step += 1) fireEvent.click(screen.getByRole('button', { name: /next/i }));
   fireEvent.click(screen.getByRole('button', { name: /complete|finish/i }));
-  await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ maxDistance: '25 km' })));
+  await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ maxDistance: '25 km' }), saved('25')));
 });

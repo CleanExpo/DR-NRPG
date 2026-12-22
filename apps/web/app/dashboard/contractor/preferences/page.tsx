@@ -66,9 +66,9 @@ function Preferences({ account }: { account: string }) {
   return (
     <ContractorOnboarding
       saved={saved}
-      onComplete={async (answers) => {
+      onComplete={async (answers, opened) => {
         // If it is not proven saved, this throws and the set-up screen says so and stays open.
-        await saveSetup('/api/contractor/preferences', answers, account);
+        await saveSetup('/api/contractor/preferences', answers, account, opened as Record<string, unknown> | null);
         router.push('/dashboard/contractor/onboarding/checklist');
       }}
       onSkip={() => router.push('/dashboard/contractor')}

@@ -247,7 +247,7 @@ test('J2 claim outage: the page says nothing was saved, keeps every answer, and 
   const reply = replyFrom(page, API);
   await submit(page).click();
   expect((await reply).status()).toBeGreaterThanOrEqual(500);
-  await expect(alert(page)).toContainText(/was not saved/i);
+  await expect(alert(page)).toContainText(/could not confirm/i);
   await seenWithoutScrolling(alert(page));
   await evidence(page, `J2-claim-${info.project.name}-outage`);
   await db.heal(unique);

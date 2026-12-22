@@ -21,6 +21,8 @@ interface StorageWrapper {
   owner: string | null;
 }
 
+const RECEIPT_KEY = 'nrpg-claim-receipt';
+
 const EXPIRY_DAYS = 7; // Claims older than 7 days are auto-deleted
 
 // ============================================================================
@@ -33,9 +35,18 @@ const inThisPage = new Map<string, string>();
 /** The account this page was told is signed in, null for a visitor, and undefined until it has been told. */
 let signedIn: string | null | undefined;
 
+/** The last account this page was told of. After its session ends, its own work may still be read here, and nobody else's. */
+let lastAccount: string | null = null;
+
 const waiting = new Set<() => void>();
 
 export const toldWhoIsHere = (): boolean => signedIn !== undefined;
+
+/** The account has gone from the session, and nobody has said yet who is here now. The claim pages wait until this page is told. */
+export function askAgainWhoIsHere(): void {
+  signedIn = undefined;
+  waiting.forEach((heard) => heard());
+}
 
 export const whoIsHere = (): string | null => signedIn ?? null;
 
@@ -59,7 +70,8 @@ function keep(key: string, value: string): void {
   }
 }
 
-function kept(key: string): string | null {
+/** What is held under this key, whoever owns it. */
+function held(key: string): string | null {
   const here = inThisPage.get(key);
   if (here !== undefined) return here;
   if (signedIn === undefined) return null; // It may be somebody else's.
@@ -71,14 +83,25 @@ function kept(key: string): string | null {
 }
 
 /** Every piece of work says whose it is, so nobody's work is judged by who used this tab before (UNI-4253). */
-function ownerOf(key: string): string | null {
+function ownerIn(work: string | null): string | null {
   try {
-    const owner: unknown = JSON.parse(kept(key) ?? 'null')?.owner;
+    const owner: unknown = JSON.parse(work ?? 'null')?.owner;
     return typeof owner === 'string' ? owner : null;
   } catch {
     return null;
   }
 }
+
+/** What the person here may see. The owner is checked on every read, because clearing the last person's work can fail. */
+function kept(key: string): string | null {
+  const work = held(key);
+  const owner = ownerIn(work);
+  if (owner) return lastAccount && owner !== lastAccount ? null : work;
+  // A receipt with no owner was given to a visitor, who may not be the person now signed in.
+  return signedIn && key === RECEIPT_KEY ? null : work;
+}
+
+const ownerOf = (key: string): string | null => ownerIn(kept(key));
 
 /**
  * Save claim form state
@@ -124,8 +147,6 @@ export function updateClaimProgress(change: Partial<ClaimFormState>): ClaimFormS
   return next;
 }
 
-const RECEIPT_KEY = 'nrpg-claim-receipt';
-
 /** What this browser tab was told when its claim was saved. The next page shows this and nothing it was not told. */
 export interface ClaimReceipt {
   reference: string;
@@ -133,6 +154,8 @@ export interface ClaimReceipt {
   searchStarted: boolean;
   /** Set once the confirmation page has shown it. Until then the claim pages open there. */
   seen?: boolean;
+  /** The account it was given to, or null for a visitor. */
+  owner?: string | null;
 }
 
 /** The account that the kept claim belongs to, or null for a visitor's. */
@@ -140,6 +163,12 @@ export const claimOwner = (): string | null => ownerOf(STORAGE_KEY);
 
 export function saveClaimReceipt(receipt: ClaimReceipt): void {
   keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerOf(STORAGE_KEY) ?? signedIn ?? null }));
+}
+
+/** The confirmation page has shown it. Whose receipt it is never changes here. */
+export function markReceiptSeen(reference: string): void {
+  const receipt = loadClaimReceipt();
+  if (receipt?.reference === reference && !receipt.seen) keep(RECEIPT_KEY, JSON.stringify({ ...receipt, seen: true }));
 }
 
 export function loadClaimReceipt(): ClaimReceipt | null {
@@ -213,10 +242,11 @@ export function forgetClaim(): void {
  */
 export function keepClaimFor(account: string | null): boolean {
   signedIn = account;
+  lastAccount = account ?? lastAccount;
   let removed = false;
   for (const key of WORK) {
-    const owner = ownerOf(key);
-    const work = kept(key);
+    const work = held(key);
+    const owner = ownerIn(work);
     if (account && owner && owner !== account) {
       forget(key);
       removed = true;

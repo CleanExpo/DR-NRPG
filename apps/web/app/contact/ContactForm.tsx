@@ -98,9 +98,7 @@ export function ContactForm() {
         ? refusalMessage(outcome.data, 'Please check your answers and try again.')
         : outcome.kind === 'wait'
           ? waitMessage(outcome.minutes)
-          : outcome.kind === 'not-saved'
-            ? 'Your message was not saved because of a fault on our side. Your answers are still here. Please press Send Message again.'
-            : 'We could not confirm that your message arrived. Your answers are still here. Press Send Message again: the same message is only ever kept once.',
+          : 'We could not confirm that your message arrived. Your answers are still here. Press Send Message again: the same message is only ever kept once.',
     );
     setStatus('error');
   }

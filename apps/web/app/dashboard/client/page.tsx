@@ -9,7 +9,7 @@ import ActiveProjectDetailsModal from '@/components/configurable/active-project-
 import { RealtimeNotifications } from '@/components/realtime/RealtimeNotifications';
 import ClientLayout from '@/components/dashboard/client-layout';
 import PersonalizedDashboard from '@/components/personalized/personalized-dashboard';
-import UserPreferencesDisplay from '@/components/profile/user-preferences-display';
+import ProfilePreferences from '@/components/profile/profile-preferences';
 import { ClientEligibilityBanner } from '@/components/client/eligibility-banner';
 import { ReviewForm } from '@/components/reviews/review-form';
 import { ReviewList } from '@/components/reviews/review-list';
@@ -137,6 +137,7 @@ function Dashboard() {
   const [loadingContractors, setLoadingContractors] = useState(false);
   const [userPreferences, setUserPreferences] = useState(null);
   const [loadingPreferences, setLoadingPreferences] = useState(true);
+  const [preferencesNotLoaded, setPreferencesNotLoaded] = useState(false);
   const [showRequestDetailsModal, setShowRequestDetailsModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [cancellingRequest, setCancellingRequest] = useState<string | null>(null);
@@ -154,10 +155,13 @@ function Dashboard() {
 
   // Fetch user preferences
   const fetchUserPreferences = async () => {
+    setLoadingPreferences(true);
+    setPreferencesNotLoaded(false);
     try {
       setUserPreferences((await readSetup('/api/user/preferences', user!.id)) as any);
     } catch (error) {
       console.error('Failed to fetch user preferences:', error);
+      setPreferencesNotLoaded(true);
     } finally {
       setLoadingPreferences(false);
     }
@@ -188,9 +192,9 @@ function Dashboard() {
   };
 
   // Handle onboarding completion
-  const handleOnboardingComplete = async (preferences: any) => {
+  const handleOnboardingComplete = async (preferences: any, opened: any) => {
     // If it is not proven saved, this throws and the set-up screen says so and stays open.
-    setUserPreferences(await saveSetup('/api/user/preferences', preferences, user!.id) as any);
+    setUserPreferences(await saveSetup('/api/user/preferences', preferences, user!.id, opened) as any);
     setShowOnboarding(false);
     setLoadingPreferences(false);
   };
@@ -2080,12 +2084,10 @@ function Dashboard() {
               </div>
             </div>
 
-            <UserPreferencesDisplay 
+            <ProfilePreferences
+              state={loadingPreferences ? 'loading' : preferencesNotLoaded ? 'failed' : 'ready'}
               preferences={userPreferences}
-              onEditPreferences={() => {
-                // This could open a modal or redirect to preferences page
-                console.log('Edit preferences clicked');
-              }}
+              onRetry={fetchUserPreferences}
             />
           </div>
         );

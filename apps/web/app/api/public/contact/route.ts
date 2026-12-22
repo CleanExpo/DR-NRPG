@@ -105,8 +105,8 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       console.error('[contact] fault while saving:', error);
       // With no reference there is nothing to look for, so nothing is proven.
-      const { saved } = reference ? await afterFailedWrite<ContactEnquiry>(findMessage) : { saved: undefined };
-      if (!saved) return faultWhileSaving(saved, 'Your message was not saved.');
+      const saved = reference ? await afterFailedWrite<ContactEnquiry>(findMessage) : undefined;
+      if (!saved) return faultWhileSaving();
       // The row may hold the earlier message, sent before this one was changed. Only the same answers are this message.
       if (!sameAnswers({ firstName, lastName, email, phone, subject, message }, saved)) {
         return NextResponse.json(
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error('Contact enquiry error:', error);
-    return faultWhileSaving(undefined, '');
+    return faultWhileSaving();
   }
 }
 

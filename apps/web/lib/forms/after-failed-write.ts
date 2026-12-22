@@ -1,25 +1,20 @@
 import { NextResponse } from 'next/server';
 
 /**
- * What a failed write proves (UNI-4253). A fault may come before the record is stored or after it, when only the
- * database's answer was lost. So the record is looked for: found is saved, missing is not saved, and a look that fails
- * proves nothing.
+ * What a failed write proves (UNI-4253). The record may be stored although the database's answer was lost, so it is looked for:
+ * found is saved. Not found proves nothing, because an earlier send of the same answers may still be on its way to the database.
  */
-export async function afterFailedWrite<T>(
-  look: () => Promise<T | null>,
-): Promise<{ saved: T | false | undefined }> {
+export async function afterFailedWrite<T>(look: () => Promise<T | null>): Promise<T | undefined> {
   try {
-    return { saved: (await look()) ?? false };
+    return (await look()) ?? undefined;
   } catch {
-    return { saved: undefined };
+    return undefined;
   }
 }
 
-/** The one reply for a fault while saving. It says "not saved" only when that is proven; otherwise the page says it cannot tell. */
-export const faultWhileSaving = (saved: false | undefined, notSaved: string) =>
-  NextResponse.json(
-    saved === false
-      ? { success: false, saved: false, error: notSaved }
-      : { success: false, error: 'We could not confirm what was saved.' },
-    { status: 500 },
-  );
+/**
+ * The one reply for a fault while saving. It never says "not saved": no route can know that. Every form here is safe to send
+ * again, and its page says so.
+ */
+export const faultWhileSaving = () =>
+  NextResponse.json({ success: false, error: 'We could not confirm what was saved.' }, { status: 500 });

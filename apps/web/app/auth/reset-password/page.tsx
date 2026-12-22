@@ -214,8 +214,6 @@ function SetNewPassword({ token }: { token: string }) {
     } else if (outcome.kind === 'wait') setError(waitMessage(outcome.minutes));
     else if (outcome.kind === 'refused')
       setError(refusalMessage(outcome.data, 'Please choose a different password.'));
-    else if (outcome.kind === 'not-saved')
-      setError('Your password was not changed because of a fault on our side. Please try again in a few minutes.');
     else
       setError(
         'We could not confirm whether your password was changed. Try signing in with the new one. If that does not work, press Update password again.'

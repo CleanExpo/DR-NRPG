@@ -248,8 +248,8 @@ export async function POST(request: NextRequest) {
     } catch (dbError) {
       console.error('Database error saving claim:', dbError);
       // Also when the same claim was sent twice at once and the other send was first.
-      const { saved } = await afterFailedWrite<PublicClaim>(findClaim);
-      if (!saved) return faultWhileSaving(saved, 'Your claim was not saved.');
+      const saved = await afterFailedWrite<PublicClaim>(findClaim);
+      if (!saved) return faultWhileSaving();
       stored = saved;
     }
     if (stored && !sameAnswers(answers, stored)) {

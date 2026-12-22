@@ -1,15 +1,17 @@
 /**
  * @jest-environment node
  *
- * UNI-4253: "not saved" may only be said when the record is known to be missing. Each route here is given the same three
- * faults: the write failed, the write was stored but the database's answer was lost, and nothing can be read.
+ * UNI-4253: no route may say "not saved" after a fault, because an earlier send may still be on its way. Each route here is given
+ * the same faults: the write failed, the write was stored but the database's answer was lost, nothing can be read, and a retry
+ * that fails while the first send is still being saved.
  */
 import { NextRequest } from 'next/server';
 
 type Row = Record<string, any>;
 const store: { rows: Record<string, Row[]>; fault: '' | 'refused' | 'answer lost' | 'gone' } = { rows: {}, fault: '' };
+const plain = (value: any) => (value instanceof Date ? value.getTime() : value);
 const matches = (row: Row, where: Row) =>
-  Object.entries(where).every(([key, value]) => (value && value.in ? value.in.includes(row[key]) : row[key] === value));
+  Object.entries(where).every(([key, value]) => (value && value.in ? value.in.includes(row[key]) : plain(row[key]) === plain(value)));
 
 let meeting: (() => Promise<void>) | null = null;
 /** The first two readers wait for each other. Later ones pass. */
@@ -159,9 +161,38 @@ describe.each(routes)('a fault while saving %s', (name, post) => {
     if (name === 'a password') store.rows.users = [{ id: 'u1', email: 'x@example.test', password: 'old-hash' }];
   });
 
-  it('says "not saved" when the record is not there', async () => {
+  it('does not call it saved, or not saved, when the record is not there', async () => {
     store.fault = 'refused';
-    expect(await post()).toMatchObject({ status: 500, body: { saved: false } });
+    const { status, body } = await post();
+    expect({ status, success: body.success === true, saved: body.saved }).toEqual({ status: 500, success: false, saved: undefined });
+  });
+
+  it('a retry that fails while the first send is still being saved is not called "not saved"', async () => {
+    const real = { ...mockDb };
+    let finishFirst = () => {};
+    const firstMayFinish = new Promise<void>((resolve) => (finishFirst = resolve));
+    let writes = 0;
+    // The first write waits. The second fails at once, and its look finds nothing yet.
+    const slow = (change: (...args: any[]) => Promise<unknown>) => async (...args: any[]) => {
+      writes += 1;
+      if (writes > 1) throw new Error('fault');
+      await firstMayFinish;
+      return change(...args);
+    };
+    if (name === 'contractor answers') mockDb.$transaction = slow(real.$transaction);
+    else
+      for (const key of ['publicClaim', 'contactEnquiry', 'user', 'userPreferences'])
+        mockDb[key] = {
+          ...real[key], create: slow(real[key].create), updateMany: slow(real[key].updateMany), upsert: slow(real[key].upsert),
+        };
+    const first = post();
+    while (writes === 0) await new Promise((next) => setTimeout(next, 1));
+    const retry = await post();
+    finishFirst();
+    expect((await first).status).toBeLessThan(300);
+    Object.assign(mockDb, real);
+    expect(retry.status).toBe(500);
+    expect(retry.body.saved).toBeUndefined();
   });
 
   it('never says "not saved" when only the answer was lost', async () => {
@@ -204,7 +235,7 @@ it.each(routes)('a retry never says "not saved" of %s that an earlier send may h
 it.each([
   ['the same password, saved by another tab', 'new-hash-from-the-other-tab', 200, undefined],
   ['another password, saved by another tab', 'something-else', 400, undefined],
-  ['the old password', 'old-hash', 500, false],
+  ['the old password', 'old-hash', 500, undefined],
 ])('a password fault that then finds %s answers for what is stored', async (_what, found, status, saved) => {
   store.rows.users = [{ id: 'u1', email: 'x@example.test', password: 'old-hash' }];
   const users = mockDb.user;
@@ -312,6 +343,59 @@ it('an enquiry that was changed is never thanked for the earlier one, whatever t
     status: 409,
     body: { success: false },
   });
+});
+
+describe.each([
+  ['client', clientSetup, 'clientAnswers'],
+  ['contractor', contractorSetup, 'contractorAnswers'],
+])('%s answers opened in two tabs', (_kind, route, rows) => {
+  const opened = '2026-12-01T00:00:00.000Z';
+  const stored = () => store.rows[rows][0];
+  const save = (answers: object, version = opened) =>
+    send(route, answers, { 'x-for-account': 'u1', 'x-opened-version': version });
+  beforeEach(() => {
+    store.rows[rows] = [{ id: 'p1', userId: 'u1', locations: ['Ipswich'], hourlyRate: '80', updatedAt: new Date(opened) }];
+    store.rows.profiles = [{ id: 'f1', userId: 'u1' }];
+  });
+
+  it('the older tab never puts old answers back', async () => {
+    expect((await save({ locations: ['Darwin'], hourlyRate: '80' })).status).toBe(200);
+    stored().updatedAt = new Date('2026-12-02T00:00:00.000Z'); // As the real table does on every save.
+    const late = await save({ locations: ['Ipswich'], hourlyRate: '90' });
+    expect(late).toMatchObject({ status: 409, body: { success: false } });
+    expect(late.body.error).toMatch(/changed since you opened this page/);
+    expect(stored()).toMatchObject({ locations: ['Darwin'], hourlyRate: '80' });
+  });
+
+  it('the same answers sent again after a lost reply are still saved', async () => {
+    const answers = { locations: ['Darwin'], hourlyRate: '80' };
+    await save(answers);
+    stored().updatedAt = new Date('2026-12-02T00:00:00.000Z');
+    expect((await save(answers)).status).toBe(200);
+  });
+
+  it('a page that opened no answers never saves over some that were saved since', async () => {
+    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(409);
+    expect(stored().locations).toEqual(['Ipswich']);
+    store.rows[rows] = [];
+    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(200);
+    expect(stored().locations).toEqual(['Darwin']);
+    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(200); // The same answers after a lost reply.
+  });
+
+  it('a version that is not a date saves nothing over what is there', async () => {
+    expect((await save({ locations: ['Darwin'] }, 'undefined')).status).toBe(409);
+    expect(stored().locations).toEqual(['Ipswich']);
+  });
+});
+
+it('no route says "not saved" after a fault: only what is switched off is ever "not tried"', () => {
+  const { execFileSync } = jest.requireActual('child_process');
+  const lines: string = execFileSync('grep', ['-rnE', 'saved: ?false', 'app/api/auth', 'app/api/public', 'app/api/user', 'app/api/contractor', 'lib/forms'], { encoding: 'utf8' });
+  expect(lines.trim().split('\n').map((line) => line.split(':')[0]).sort()).toEqual([
+    'app/api/auth/register/route.ts', // New contractor accounts are paused.
+    'app/api/auth/reset-password/route.ts', // No mail service, so no link is asked for.
+  ]);
 });
 
 it.each([

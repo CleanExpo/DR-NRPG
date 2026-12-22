@@ -235,9 +235,7 @@ export default function ClaimStep3Page() {
         ? refusalMessage(outcome.data, 'Please check your answers and try again.')
         : outcome.kind === 'wait'
           ? waitMessage(outcome.minutes)
-          : outcome.kind === 'not-saved'
-            ? `Your claim was not saved because of a fault on our side. ${again}`
-            : `We could not confirm that your claim arrived. ${again} The same claim is only ever saved once.`
+          : `We could not confirm that your claim arrived. ${again} The same claim is only ever saved once.`
     );
   };
 
