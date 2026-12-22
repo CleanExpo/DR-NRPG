@@ -36,6 +36,7 @@ import {
   calculatePriority,
 } from '@/lib/claim-wizard/types';
 import {
+  untilTold,
   updateClaimProgress,
   loadClaimProgress,
   claimOwner,
@@ -193,6 +194,8 @@ export default function ClaimStep3Page() {
     );
 
     if (outcome.kind === 'saved') {
+      // The session may have ended while this was on its way, and the claim pages are asking who is here now.
+      await untilTold();
       // They may have gone back and changed the claim. Then it stays. Sending it says that this one was already saved, with
       // its reference.
       if (answersOf(loadClaimProgress()) !== answersOf(state)) return;

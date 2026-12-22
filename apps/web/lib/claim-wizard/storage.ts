@@ -42,11 +42,29 @@ const waiting = new Set<() => void>();
 
 export const toldWhoIsHere = (): boolean => signedIn !== undefined;
 
-/** The account has gone from the session, and nobody has said yet who is here now. The claim pages wait until this page is told. */
-export function askAgainWhoIsHere(): void {
+let questions = 0;
+
+/**
+ * The account has gone from the session, and nobody has said yet who is here now. The claim pages wait until this page is told.
+ * Returns whether the answer still counts: only the newest question does, and only until the page has been told.
+ */
+export function askWhoIsHere(): () => boolean {
+  const question = (questions += 1);
   signedIn = undefined;
   waiting.forEach((heard) => heard());
+  return () => question === questions && signedIn === undefined;
 }
+
+/** Waits until the page is told who is here. Work that is kept can only be compared, or cleared, after that. */
+export const untilTold = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (toldWhoIsHere()) return resolve();
+    const stop = whenTold(() => {
+      if (!toldWhoIsHere()) return;
+      stop();
+      resolve();
+    });
+  });
 
 export const whoIsHere = (): string | null => signedIn ?? null;
 

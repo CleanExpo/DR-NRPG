@@ -18,6 +18,8 @@ jest.mock('next/navigation', () => ({
 const mockAuth: { user: { id: string } | null; loading: boolean } = { user: null, loading: true };
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => mockAuth }));
 jest.mock('next-auth/react', () => ({ signOut: jest.fn() }));
+const mockRefresh = jest.fn();
+jest.mock('@/lib/refresh-session', () => ({ refreshSession: () => mockRefresh() }));
 jest.mock('@/lib/analytics', () => ({ GA4_EVENTS: {}, trackEventAndWait: async () => undefined }));
 jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -79,6 +81,7 @@ describe('a page load that finds no account in the session', () => {
     render(<fresh.Layout><p>the form</p></fresh.Layout>);
     return fresh.kept;
   };
+  beforeEach(() => mockRefresh.mockClear());
   afterEach(() => {
     mockAuth.loading = true;
   });
@@ -88,7 +91,7 @@ describe('a page load that finds no account in the session', () => {
     ['an account', async () => ({ ok: true, json: async () => ({ user: { id: 'b' } }) })],
     ['an odd reply', async () => ({ ok: true, json: async () => ({ error: 'unavailable' }) })],
     ['a cut connection', () => Promise.reject(new TypeError('Failed to fetch'))],
-  ])('and then gets %s opens no form, says so, and opens it after another try', async (_name, answer) => {
+  ])('and then gets %s opens no form, says so, and another try reads the session again and opens it', async (_name, answer) => {
     const kept = load(answer);
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not check who is using this page/i);
     expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute('href', '/contact');
@@ -97,6 +100,7 @@ describe('a page load that finds no account in the session', () => {
     expect(JSON.stringify({ ...sessionStorage })).toContain('42 Test Property');
     global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({}) })) as never;
     fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('the form')).toBeInTheDocument();
   });
 
@@ -317,6 +321,81 @@ describe('step 3', () => {
     await act(async () => answer(saved));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`));
     expect(storage.loadClaimReceipt()?.reference).toBe(REFERENCE);
+  });
+
+  /** The account goes from the session: the claim pages close the form and ask the server. Gives the way to answer. */
+  const askTheServer = () => {
+    let session: (value: object) => void = () => {};
+    global.fetch = jest.fn(() => new Promise((resolve) => (session = resolve as never))) as never;
+    Object.assign(mockAuth, { user: null, loading: false });
+    const layout = render(<ClaimLayout><p>the form</p></ClaimLayout>);
+    expect(storage.toldWhoIsHere()).toBe(false);
+    const say = (value: object) =>
+      act(async () => {
+        session({ ok: true, json: async () => value });
+        await new Promise((done) => setTimeout(done, 20));
+      });
+    return { layout, say };
+  };
+  afterEach(() => void Object.assign(mockAuth, { user: null, loading: true }));
+
+  it.each([
+    ['on the claim pages', '/claim/step-3'],
+    ['on another page', '/contact'],
+  ])('an answer that comes while the page asks who is here waits, then clears the claim that was sent (%s)', async (_where, path) => {
+    storage.keepClaimFor('a');
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    const reply = answer;
+    page.unmount();
+    const { layout, say } = askTheServer();
+    if (path === '/contact') layout.unmount();
+    window.history.replaceState({}, '', path);
+    await act(async () => {
+      reply(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(JSON.stringify({ ...sessionStorage })).toContain('42 Test Property');
+    await say({});
+    expect(storage.toldWhoIsHere()).toBe(true);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain('42 Test Property');
+    expect(storage.loadClaimReceipt()?.reference).toBe(REFERENCE);
+  });
+
+  it('another try keeps a claim that is still being sent, and its answer clears it', async () => {
+    storage.keepClaimFor('a');
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    const reply = answer;
+    page.unmount();
+    const { say } = askTheServer();
+    await say({ error: 'unavailable' });
+    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({}) })) as never;
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    await waitFor(() => expect(storage.toldWhoIsHere()).toBe(true));
+    await act(async () => {
+      reply(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain('42 Test Property');
+  });
+
+  it('only the newest answer about who is here counts', async () => {
+    storage.keepClaimFor('a');
+    draft();
+    const first = askTheServer();
+    first.layout.unmount();
+    const second = askTheServer();
+    await first.say({}); // True when it was asked. Somebody else has signed in since.
+    expect(storage.toldWhoIsHere()).toBe(false);
+    expect(screen.queryByText('the form')).toBeNull();
+    await second.say({ user: { id: 'b' } });
+    expect(storage.toldWhoIsHere()).toBe(false);
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not check who is using this page/i);
+    act(() => void storage.keepClaimFor('b')); // The app's own session says so.
+    expect(storage.loadClaimProgress()).toBeNull();
   });
 
   it('a late answer shows no receipt to the next account', async () => {

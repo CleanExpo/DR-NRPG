@@ -4,8 +4,9 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { askAgainWhoIsHere, keepClaimFor, loadClaimReceipt, toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
+import { askWhoIsHere, keepClaimFor, loadClaimReceipt, toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
 import { whoHasTheSession } from '@/lib/forms/leave-account';
+import { refreshSession } from '@/lib/refresh-session';
 
 /**
  * No claim page opens until it is known who is signed in, or that nobody is. A page that opened sooner would show the last
@@ -22,21 +23,19 @@ export default function ClaimLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const path = usePathname();
 
-  // The account in the session is passed on by AuthProvider. No account there may only mean that the lookup failed.
+  // AuthProvider alone says which account is here. No account there may only mean that the lookup failed, so the server is asked, and
+  // its answer is only ever used as proof that nobody is.
   const noAccount = !loading && !user;
   React.useEffect(() => {
     if (!noAccount) return;
-    let current = true;
     setNotKnown(false);
-    askAgainWhoIsHere();
+    const counts = askWhoIsHere();
+    // The answer stands after the person has left the claim pages too: a claim that was sent may be waiting for it.
     void whoHasTheSession().then((session) => {
-      if (!current) return;
+      if (!counts()) return;
       if (session === 'nobody') keepClaimFor(null);
       else setNotKnown(true);
     });
-    return () => {
-      current = false;
-    };
   }, [noAccount, tries]);
 
   // A claim that was saved after they left the claim pages: its receipt comes before a new claim.
@@ -60,7 +59,10 @@ export default function ClaimLayout({ children }: { children: React.ReactNode })
             <div className="flex flex-wrap items-center gap-6">
               <button
                 type="button"
-                onClick={() => setTries((n) => n + 1)}
+                onClick={() => {
+                  refreshSession();
+                  setTries((n) => n + 1);
+                }}
                 className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800"
               >
                 Try again
