@@ -1,6 +1,6 @@
 # Coverage: NRPG, 22/12/2026
 
-Commit walked: `5cb4e0485c1d8186656ef493b88fe9d898273063`, a production build on a MacBook. **Nothing here has been proven on the live site.**
+Commit walked: `d0a7f39cf5324f8f61f937d399f058cb81c59ac1`, a production build on a MacBook. **Nothing here has been proven on the live site.**
 
 Each number is checks passed out of checks run.
 
@@ -10,7 +10,7 @@ Each number is checks passed out of checks run.
 | J2 | property owner: report damage | 19 of 19 | 19 of 19 | 19 of 19 | 4 of 4 | 4 of 4 | 4 of 4 | both passed | UNPROVEN |
 | J3 | client: open a client account | 16 of 16 | 16 of 16 | 16 of 16 | 2 of 4 | 2 of 4 | 2 of 4 | NOT PROVEN | UNPROVEN |
 | J4 | contractor: open a contractor account | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 4 | 2 of 4 | 2 of 4 | NOT PROVEN | UNPROVEN |
-| J5 | client: sign in, sign out, reset the password | 11 of 11 | 11 of 11 | 11 of 11 | 4 of 4 | 2 of 4 | 2 of 4 | NOT PROVEN | UNPROVEN |
+| J5 | client: sign in, sign out, reset the password | 11 of 11 | 11 of 11 | 11 of 11 | 3 of 4 | 2 of 4 | 2 of 4 | NOT PROVEN | UNPROVEN |
 | J6 | contractor: sign in, sign out, confirm the address | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 4 | 2 of 4 | 2 of 4 | NOT PROVEN | UNPROVEN |
 
 ## Found but not walked: UNVERIFIED

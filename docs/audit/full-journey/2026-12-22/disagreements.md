@@ -20,6 +20,9 @@ its own logs and pictures and read the code.
 | J4 | The contractor dashboard shows the person's own figures. | A new account shows growth percentages that nobody measured. | Codex was right. They are gone. |
 | J2, J4 | Work kept in a tab is safe for the person using it. | The next person to sign in could see an unfinished claim, or save the last person's answers as their own. | Codex was right. Answers and claims now belong to one account. |
 | J2 | The claim's owner is whoever used the tab last. | Every such guess loses one person's claim or shows it to another. | Codex was right. Nothing is stored until the page knows who is signed in. |
+| J2 | A reply that comes after the person left the page can be ignored. | Then a saved claim stays in the tab for the next person. | Codex was right. The kept claim is compared with the one that was sent: the same claim is cleared, a changed one stays. |
+| J2 | A late reply can take the person to the confirmation. | Not when they are writing something on another page, or somebody else has signed in. | Codex was right. They stay where they are, and only the person who sent the claim sees its receipt. |
+| J3, J4 | A set-up record with one good answer in it can be shown. | Half a record would be saved over the real answers. | Codex was right. Only a whole record is read. |
 | J3 | A repeated sign-up may say "Account created!". | Not when it only opened an older account. | Codex was right. It says "You are signed in". |
 
 Codex was right, or partly right, in every row. Its strongest finds came from reading what happens after the page says yes.
