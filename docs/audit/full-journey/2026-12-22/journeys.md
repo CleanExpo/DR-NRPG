@@ -12,7 +12,9 @@ Screens: desktop, tablet and phone.
 
 Lane B counts the contractor half of J5 as J6.
 
-## Each journey was also tried with
+## What the journeys were also tried with
+
+Not every journey has every one of these. The tests in `apps/web/e2e/journeys` and `apps/web/src/__tests__/forms` show which.
 
 - blank answers, spaces only, wrong formats and passwords that do not match;
 - two presses in the same instant;

@@ -13,6 +13,7 @@ email yet. A local pass is never a live pass.
 | Opens a client account | The dashboard crashed, and the checklist could never be finished | Both work, on desktop, tablet and phone |
 | Opens a contractor account | Answers were lost or changed, with no way to sign out | Answers are saved whole or not at all, and sign out is checked |
 | Sends a form while the database falters | The page could say "not saved" about something that was saved | It says "not saved" only when that is proven |
+| Shares a computer | An unfinished claim stayed in the browser for the next person | Signing out removes it from that tab |
 | Is in danger | The advice to call 000 was off the screen on a phone | It appears beside the answer that was just given |
 | Uses a browser that refuses storage | Every page of the site broke | The site works, and a claim can be sent |
 
