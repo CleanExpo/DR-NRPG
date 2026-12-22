@@ -13,7 +13,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Loader2 } from 'lucide-react';
-import { loadClaimReceipt, saveClaimReceipt, type ClaimReceipt } from '@/lib/claim-wizard/storage';
+import { loadClaimReceipt, saveClaimReceipt, whenTold, whoIsHere, type ClaimReceipt } from '@/lib/claim-wizard/storage';
 
 export default function ClaimSuccessPage() {
   return (
@@ -39,6 +39,16 @@ function ClaimSuccessContent() {
     if (kept?.reference === claimId && !kept?.seen) saveClaimReceipt({ ...kept!, seen: true });
     setReceipt(kept);
   }, [claimId]);
+
+  // Left open, this page shows the claim to its sender, who may sign in. It never shows it to a second account.
+  React.useEffect(() => {
+    let reader = whoIsHere();
+    return whenTold(() => {
+      const now = whoIsHere();
+      if (reader && now && now !== reader) setReceipt(null);
+      reader = now ?? reader;
+    });
+  }, []);
 
   if (receipt === undefined) return <ClaimSuccessLoading />;
 

@@ -95,14 +95,28 @@ it('a visitor\'s receipt never goes to the person who signs in next, and their u
   expect(storage.loadClaimProgress()?.reference).toBe(REFERENCE);
 });
 
-it('a visitor\'s confirmation left open is reset when a second account signs in', () => {
+it('a visitor\'s confirmation left open goes when a second account signs in', async () => {
   storage.keepClaimFor(null);
   storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
-  expect(storage.keepClaimFor('a')).toBe(false); // This may be the visitor, still reading it.
+  render(<ClaimSuccessPage />);
+  expect(await screen.findByText(REFERENCE)).toBeInTheDocument();
+  act(() => void storage.keepClaimFor('a')); // This may be the visitor, still reading it.
+  expect(screen.getByText(REFERENCE)).toBeInTheDocument();
   expect(JSON.stringify({ ...sessionStorage })).not.toContain(REFERENCE);
+  act(() => void storage.keepClaimFor(null));
+  act(() => void storage.keepClaimFor('b'));
+  expect(screen.queryByText(REFERENCE)).toBeNull();
+  expect(screen.getByText('We cannot show a claim here')).toBeInTheDocument();
+});
+
+it('a claim begun after a visitor\'s receipt has gone never sends its writer back to the start at sign-in', () => {
   storage.keepClaimFor(null);
-  expect(storage.keepClaimFor('b')).toBe(true);
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
+  storage.keepClaimFor('a');
+  storage.keepClaimFor(null);
+  draft();
   expect(storage.keepClaimFor('b')).toBe(false);
+  expect(storage.loadClaimProgress()?.reference).toBe(REFERENCE);
 });
 
 it('the receipt comes before the form, and an older confirmation does not use it up', async () => {

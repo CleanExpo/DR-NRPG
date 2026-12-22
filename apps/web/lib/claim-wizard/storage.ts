@@ -37,6 +37,8 @@ const waiting = new Set<() => void>();
 
 export const toldWhoIsHere = (): boolean => signedIn !== undefined;
 
+export const whoIsHere = (): string | null => signedIn ?? null;
+
 /** Calls back when the page is told. Returns the way to stop. */
 export function whenTold(heard: () => void): () => void {
   waiting.add(heard);
@@ -142,8 +144,7 @@ export function saveClaimReceipt(receipt: ClaimReceipt): void {
 
 export function loadClaimReceipt(): ClaimReceipt | null {
   try {
-    const receipt = JSON.parse(kept(RECEIPT_KEY) ?? 'null');
-    return receipt?.reference ? receipt : null;
+    return JSON.parse(kept(RECEIPT_KEY) ?? 'null');
   } catch {
     return null;
   }
@@ -219,9 +220,8 @@ export function keepClaimFor(account: string | null): boolean {
     if (account && owner && owner !== account) {
       forget(key);
       removed = true;
-    } else if (account && !owner && key === RECEIPT_KEY && work) {
-      // Only who came next is kept, so a confirmation still on the screen is reset when yet another account signs in.
-      keep(key, JSON.stringify({ owner: account }));
+    } else if (account && !owner && key === RECEIPT_KEY) {
+      forget(key);
     } else if (work) {
       try {
         keep(key, JSON.stringify({ ...JSON.parse(work), owner: owner ?? account }));
