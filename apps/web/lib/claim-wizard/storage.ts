@@ -27,15 +27,21 @@ const EXPIRY_DAYS = 7; // Claims older than 7 days are auto-deleted
 // Storage Operations
 // ============================================================================
 
-/** Used only when the browser refuses storage. It lasts while the page is open, so the three steps still work. */
+/** Work held by the open page only: until it knows who is signed in, or because the browser refuses storage. */
 const inThisPage = new Map<string, string>();
 
+/** The account this page was told is signed in, null for a visitor, and undefined until it has been told. */
+let signedIn: string | null | undefined;
+
+/** Nothing is stored until the page knows whose it is, so no one's answers are ever left for the next person (UNI-4253). */
 function keep(key: string, value: string): void {
+  inThisPage.set(key, value);
+  if (signedIn === undefined) return;
   try {
     sessionStorage.setItem(key, value);
     inThisPage.delete(key);
   } catch {
-    inThisPage.set(key, value);
+    // This browser refuses storage. The open page still has it.
   }
 }
 
@@ -47,24 +53,6 @@ function kept(key: string): string | null {
   } catch {
     return null;
   }
-}
-
-const LAST_ACCOUNT_KEY = 'nrpg-last-account';
-
-/** The account this page was told is signed in, null for a visitor, and undefined until it has been told. */
-let signedIn: string | null | undefined;
-
-/** Work whose owner was guessed, because this page had not been told yet. */
-const guessed = new Set<string>();
-
-/** Until the page is told, the likeliest person is the last one known in this tab. */
-function ownerFor(key: string, from = key): string | null {
-  const owner = ownerOf(from);
-  if (guessed.has(from)) guessed.add(key);
-  if (owner) return owner;
-  if (signedIn !== undefined) return signedIn;
-  guessed.add(key);
-  return kept(LAST_ACCOUNT_KEY);
 }
 
 /** Every piece of work says whose it is, so nobody's work is judged by who used this tab before (UNI-4253). */
@@ -91,7 +79,7 @@ export function saveClaimProgress(state: ClaimFormState): void {
         lastUpdatedAt: new Date().toISOString(),
       },
       expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
-      owner: ownerFor(STORAGE_KEY),
+      owner: ownerOf(STORAGE_KEY) ?? signedIn ?? null,
     };
 
     keep(STORAGE_KEY, JSON.stringify(wrapper));
@@ -131,7 +119,7 @@ export interface ClaimReceipt {
 }
 
 export function saveClaimReceipt(receipt: ClaimReceipt): void {
-  keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerFor(RECEIPT_KEY, STORAGE_KEY) }));
+  keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerOf(STORAGE_KEY) ?? signedIn ?? null }));
 }
 
 export function loadClaimReceipt(): ClaimReceipt | null {
@@ -176,7 +164,6 @@ export function loadClaimProgress(): ClaimFormState | null {
 
 function forget(key: string): void {
   if (typeof window === 'undefined') return;
-  guessed.delete(key);
   inThisPage.delete(key);
   try {
     sessionStorage.removeItem(key);
@@ -196,7 +183,7 @@ const WORK = [STORAGE_KEY, RECEIPT_KEY];
 
 /** Signing out leaves nothing of a claim in this tab for the next person: not the answers, and not the receipt (UNI-4253). */
 export function forgetClaim(): void {
-  [...WORK, LAST_ACCOUNT_KEY].forEach(forget);
+  WORK.forEach(forget);
 }
 
 /**
@@ -205,24 +192,21 @@ export function forgetClaim(): void {
  */
 export function keepClaimFor(account: string | null): boolean {
   signedIn = account;
-  if (account) keep(LAST_ACCOUNT_KEY, account);
-  else forget(LAST_ACCOUNT_KEY);
   let removed = false;
   for (const key of WORK) {
-    const owner = guessed.has(key) ? null : ownerOf(key);
+    const owner = ownerOf(key);
     const work = kept(key);
     if (account && owner && owner !== account) {
       forget(key);
       removed = true;
-    } else if (!owner && work) {
+    } else if (work) {
       try {
-        keep(key, JSON.stringify({ ...JSON.parse(work), owner: account }));
+        keep(key, JSON.stringify({ ...JSON.parse(work), owner: owner ?? account }));
       } catch {
         // Not something this app wrote. Reading it already gives nothing.
       }
     }
   }
-  guessed.clear();
   return removed;
 }
 

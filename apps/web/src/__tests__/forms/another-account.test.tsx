@@ -154,31 +154,34 @@ describe('a claim being written', () => {
     };
     const typeOn = (page: Storage) => page.updateClaimProgress({ step2: { propertyAddress: '42 Test Property' } as never });
 
-    it('it is the last known person\'s when they leave before the answer, so the next account never gets it', () => {
+    it('nothing is stored, so whoever comes next gets nothing', () => {
       newPage().keepClaimFor('a');
-      typeOn(newPage()); // Left before the answer came.
-      const later = newPage();
-      expect(later.keepClaimFor('b')).toBe(true);
-      expect(later.loadClaimProgress()).toBeNull();
+      const page = newPage();
+      typeOn(page);
+      expect(page.loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+      expect(newPage().loadClaimProgress()).toBeNull(); // They left before the answer came.
     });
 
-    it.each([[null], ['b']])('it belongs to whoever the answer names (%s)', (account) => {
+    it.each([[null], ['a'], ['b']])('it is stored for whoever the answer names (%s), and a refresh keeps it', (account) => {
       newPage().keepClaimFor('a');
       const page = newPage();
       typeOn(page);
       expect(page.keepClaimFor(account)).toBe(false);
-      expect(newPage().keepClaimFor('b')).toBe(false);
-      expect(newPage().loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+      const refreshed = newPage();
+      expect(refreshed.keepClaimFor(account)).toBe(false);
+      expect(refreshed.loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+      expect(newPage().keepClaimFor('c')).toBe(account !== null);
     });
 
-    it('an older claim of another account is not mistaken for it', () => {
+    it.each([['b', true], [null, false]])('a change to an older claim leaves it with the account that began it (%s)', (account, goes) => {
       const first = newPage();
       first.keepClaimFor('a');
       typeOn(first);
       const page = newPage();
       page.updateClaimProgress({ currentStep: 3 });
-      expect(page.keepClaimFor('b')).toBe(true);
-      expect(page.loadClaimProgress()).toBeNull();
+      expect(page.keepClaimFor(account)).toBe(goes);
+      expect(page.loadClaimProgress()?.currentStep).toBe(goes ? undefined : 3);
+      if (!goes) expect(newPage().keepClaimFor('b')).toBe(true);
     });
   });
 });
