@@ -12,7 +12,7 @@ email yet. A local pass is never a live pass.
 | Forgets a password | The reset failed for every account | The emailed link works once, and the old password stops |
 | Opens a client account | The dashboard crashed, and the checklist could never be finished | Both work, on desktop, tablet and phone |
 | Opens a contractor account | Answers were lost or changed, with no way to sign out | Answers are saved whole or not at all, and sign out is checked |
-| Sends a form while the database falters | The page could say "not saved" about something that was saved | It says "not saved" only when that is proven |
+| Sends a form while the database falters | The page could say "not saved" about something that was saved | It says that it could not confirm, and that sending again is safe |
 | Changes a set-up answer during a slow save | The change was lost without a word | The answers hold still until the save has answered |
 | Is a contractor with a travel limit saved earlier | It was asked for in miles | It is still shown in miles, and new answers are in kilometres |
 | Shares a computer | An unfinished claim stayed in the browser for the next person | Signing out removes it from that tab, and only the person who sent a claim sees its receipt |
@@ -24,8 +24,8 @@ On main, all 43 desktop checks in the first version of these journeys failed.
 
 ## What the two auditors found on this branch
 
-Every check of both auditors passes. A pass from Codex also needs a good picture, and it passed **50 of 72 screens**. The other
-22 show two faults that are still open on UNI-4259: the client dashboard stays dark after a person chooses Light, and the
+Every check of both auditors passes. A pass from Codex also needs a good picture, and it passed **49 of 72 screens**. The other
+23 show two faults that are still open on UNI-4259: the client dashboard stays dark after a person chooses Light, and the
 round chat buttons cover part of the dashboards. Journeys with such a screen are marked NOT PROVEN in `coverage-matrix.md`.
 
 ## What still stops NRPG working, worst first
