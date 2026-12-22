@@ -1,0 +1,22 @@
+# Where the two auditors disagreed
+
+Claude wrote the repairs and walked the app with its own tests. Codex wrote separate tests without seeing them, then judged
+its own logs and pictures and read the code.
+
+| Journey | Claude said | Codex said | Outcome |
+| --- | --- | --- | --- |
+| J5, J6 | The reset and confirm pages may say a link is on its way. | That is false when the mail provider refuses it. | Codex was right. The pages say a link was asked for, and what to do if it does not arrive. |
+| J3, J5 | The phone dashboard fits the screen. | It slides sideways with a longer name. | Codex was right. The heading wraps, and the test uses a long name. |
+| J2 | The claim result page is readable. | The Help Centre link is too faint when no email was sent. | Codex was right. The link is darker. |
+| J2 | Flood specialties cannot be kept without a database change. | A flood claim must keep them. | Both are right. It stays open on UNI-4259. |
+| J2 | The claim is safe once it is saved. | The search for contractors later writes over the photo links and the flood answers. | Codex was right. Only the claim form writes that column now. |
+| J2 | Photos are kept. | Two batches chosen quickly can lose one, and Submit does not wait. | Codex was right. The first repair still lost one: the new test caught it. |
+| J3, J4 | Set-up answers are saved or the page says they were not. | Half can be saved, a lost reply is called "not saved", and a reply with no saved record is accepted. | Codex was right. One shared rule now decides, on all four screens that save them. |
+| J2 | A refused browser store does no harm. | It sends the owner back to step one. | Codex was right. The answers are kept in the open page. |
+| All | A fault while saving means nothing was saved. | The record may be stored and only the database's answer lost. | Codex was right. Every form now looks for the record before it says anything. |
+| J2 | A claim sent twice is saved once. | Two sends at the same moment queue two searches, or call a saved claim lost. | Codex was right. The database now settles both. |
+| J3, J4 | A lost sign-up answer is safe to repeat. | It can open blank questions over an older account. | Codex was right. An older account goes to its own dashboard. |
+| J4 | The contractor settings link works. | It opens the client's questions, and a failed read shows a blank set-up. | Codex was right. The page is now the contractor form, filled from the saved answers. |
+| J4 | The contractor dashboard shows the person's own figures. | A new account shows growth percentages that nobody measured. | Codex was right. They are gone. |
+
+Codex was right, or partly right, in every row. Its strongest finds came from reading what happens after the page says yes.

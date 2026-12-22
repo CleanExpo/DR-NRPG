@@ -1,0 +1,639 @@
+{
+  "app": "DR-NRPG",
+  "production": {
+    "url": "https://nrpg.business",
+    "sha": "24414e30c4756d3af03317ce4830c33e331f73c7",
+    "sha_source": "GitHub deployments list for the production environment, read 22/12/2026 19:47 AEST"
+  },
+  "walked_commit": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+  "environment": "local",
+  "lane_b": "Codex, in place of Cursor",
+  "journeys": [
+    {
+      "id": "J1",
+      "name": "ask a question",
+      "roles": [
+        "visitor"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "contact form",
+          "to": "contact_enquiries",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "saved enquiry",
+          "to": "email to the visitor",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J1-contact-desktop-happy.jpg",
+            "evidence/claude/J1-contact-tablet-happy.jpg",
+            "evidence/claude/J1-contact-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J1-contact-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J1-contact-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J1-contact-phone-happy.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J1-visitor-desktop-happy.jpg",
+            "evidence/codex/J1-visitor-tablet-happy.jpg",
+            "evidence/codex/J1-visitor-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J1-visitor-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J1-visitor-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J1-visitor-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    },
+    {
+      "id": "J2",
+      "name": "report damage",
+      "roles": [
+        "property owner"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "claim form",
+          "to": "public_claims",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "saved claim",
+          "to": "background_jobs",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "saved claim",
+          "to": "email to the owner",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J2-claim-desktop-happy.jpg",
+            "evidence/claude/J2-claim-tablet-happy.jpg",
+            "evidence/claude/J2-claim-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J2-claim-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J2-claim-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J2-claim-phone-happy.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J2-owner-desktop-happy.jpg",
+            "evidence/codex/J2-owner-tablet-happy.jpg",
+            "evidence/codex/J2-owner-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J2-owner-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J2-owner-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J2-owner-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    },
+    {
+      "id": "J3",
+      "name": "open a client account",
+      "roles": [
+        "client"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "sign-up",
+          "to": "users",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "set-up answers",
+          "to": "user_preferences",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J3-client-desktop-happy.jpg",
+            "evidence/claude/J3-client-tablet-happy.jpg",
+            "evidence/claude/J3-client-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J3-client-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J3-client-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J3-client-phone-happy.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J3-client-desktop-happy.jpg",
+            "evidence/codex/J3-client-tablet-happy.jpg",
+            "evidence/codex/J3-client-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J3-client-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J3-client-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J3-client-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    },
+    {
+      "id": "J4",
+      "name": "open a contractor account",
+      "roles": [
+        "contractor"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "sign-up",
+          "to": "users",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "set-up answers",
+          "to": "contractor_preferences and contractor_profiles",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        },
+        {
+          "from": "emailed link",
+          "to": "contractor dashboard",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J4-contractor-desktop-happy.jpg",
+            "evidence/claude/J4-contractor-tablet-happy.jpg",
+            "evidence/claude/J4-contractor-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J4-contractor-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J4-contractor-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J4-contractor-phone-happy.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J4-contractor-desktop-happy.jpg",
+            "evidence/codex/J4-contractor-tablet-happy.jpg",
+            "evidence/codex/J4-contractor-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J4-contractor-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J4-contractor-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J4-contractor-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    },
+    {
+      "id": "J5",
+      "name": "sign in, sign out, reset the password",
+      "roles": [
+        "client"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "emailed reset link",
+          "to": "new password in users",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J5-client-desktop-welcome.jpg",
+            "evidence/claude/J5-client-tablet-welcome.jpg",
+            "evidence/claude/J5-client-phone-welcome.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J5-client-desktop-welcome.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J5-client-tablet-welcome.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J5-client-phone-welcome.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J5-client-desktop-happy.jpg",
+            "evidence/codex/J5-client-tablet-happy.jpg",
+            "evidence/codex/J5-client-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J5-client-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J5-client-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J5-client-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    },
+    {
+      "id": "J6",
+      "name": "sign in, sign out, confirm the address",
+      "roles": [
+        "contractor"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "built_by": "claude",
+      "handoffs": [
+        {
+          "from": "emailed confirmation link",
+          "to": "confirmed address in users",
+          "status": "proven",
+          "where": "local test database and mailbox"
+        }
+      ],
+      "verdicts": {
+        "claude": {
+          "result": "PASS",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/claude/J5-contractor-desktop-welcome.jpg",
+            "evidence/claude/J5-contractor-tablet-welcome.jpg",
+            "evidence/claude/J5-contractor-phone-welcome.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/claude/J5-contractor-desktop-welcome.jpg"
+            ],
+            "tablet": [
+              "evidence/claude/J5-contractor-tablet-welcome.jpg"
+            ],
+            "mobile": [
+              "evidence/claude/J5-contractor-phone-welcome.jpg"
+            ]
+          }
+        },
+        "cursor": {
+          "result": "FAIL",
+          "sha": "7507128e343e457f3b8ccf3ab2dff74d0cb74770",
+          "url": "http://127.0.0.1:3028",
+          "environment": "local",
+          "evidence": [
+            "evidence/codex/J6-contractor-desktop-happy.jpg",
+            "evidence/codex/J6-contractor-tablet-happy.jpg",
+            "evidence/codex/J6-contractor-phone-happy.jpg"
+          ],
+          "viewport_evidence": {
+            "desktop": [
+              "evidence/codex/J6-contractor-desktop-happy.jpg"
+            ],
+            "tablet": [
+              "evidence/codex/J6-contractor-tablet-happy.jpg"
+            ],
+            "mobile": [
+              "evidence/codex/J6-contractor-phone-happy.jpg"
+            ]
+          },
+          "model": "codex"
+        }
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "UNI-4260",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "a public claim never started its contractor search",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/claim.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4255",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "password reset failed for every account",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/account.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4254",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "the client dashboard crashed",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/account.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4261",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "the client set-up checklist could never be finished",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/account.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4256",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "claim form faults, and the call-for-help advice was off the screen on a phone",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/claim.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4257",
+      "severity": "P1",
+      "status": "fixed",
+      "summary": "forms said yes or no without proof from the server",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/src/__tests__/forms/send-form.test.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4258",
+      "severity": "P2",
+      "status": "fixed",
+      "summary": "sign-up blocked or misled people",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/account.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4262",
+      "severity": "P2",
+      "status": "fixed",
+      "summary": "unreadable colours and messages off the screen",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/helpers.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4263",
+      "severity": "P2",
+      "status": "fixed",
+      "summary": "contractor set-up stored wrong or missing answers",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/e2e/journeys/account.spec.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4264",
+      "severity": "P2",
+      "status": "fixed",
+      "summary": "a corrected claim or enquiry was thanked but not kept",
+      "fixed_by": "claude",
+      "verified_by": "codex",
+      "regression_test": "apps/web/src/__tests__/forms/same-answers.test.ts",
+      "live": "not merged"
+    },
+    {
+      "id": "UNI-4265",
+      "severity": "P1",
+      "status": "open",
+      "summary": "read from the code, not walked: the search and the booking step write values the database refuses, so no contractor would be offered a claim"
+    },
+    {
+      "id": "UNI-4259",
+      "severity": "P2",
+      "status": "open",
+      "summary": "open limits: flood specialists, New Zealand claims, notifications, photos, and others"
+    },
+    {
+      "id": "UNI-2959",
+      "severity": "P1",
+      "status": "open",
+      "summary": "live site: email is not set up, so no email can be sent"
+    },
+    {
+      "id": "RA-7233",
+      "severity": "P1",
+      "status": "open",
+      "summary": "live site: background jobs, including contractor searches, are not running"
+    },
+    {
+      "id": "DR-931",
+      "severity": "P1",
+      "status": "open",
+      "summary": "live site: payments are not set up"
+    }
+  ],
+  "disagreements": [
+    {
+      "journey": "J5 and J6",
+      "claude": "the reset and confirm pages may say a link is on its way",
+      "codex": "that is false when the mail provider refuses",
+      "outcome": "Codex was right. Both pages now say a link was asked for, and what to do if it does not arrive.",
+      "resolved_by": "apps/web/e2e/journeys/account.spec.ts"
+    },
+    {
+      "journey": "J3 and J5",
+      "claude": "the phone dashboard fits the screen",
+      "codex": "it slides sideways with a longer name",
+      "outcome": "Codex was right. The heading now wraps, and the test uses a long name.",
+      "resolved_by": "apps/web/e2e/journeys/account.spec.ts"
+    },
+    {
+      "journey": "J2",
+      "claude": "the claim result page is readable",
+      "codex": "the Help Centre link is too faint when no email was sent",
+      "outcome": "Codex was right. The link has a darker colour.",
+      "resolved_by": "apps/web/e2e/journeys/claim.spec.ts"
+    },
+    {
+      "journey": "J2",
+      "claude": "flood specialties cannot be stored without a database change",
+      "codex": "a flood claim must keep them",
+      "outcome": "Both are right. It stays open on UNI-4259, and Codex's test now checks the damage type and the search instead.",
+      "resolved_by": "apps/web/e2e/journeys/claim.spec.ts"
+    },
+    {
+      "journey": "J2",
+      "claude": "a fault while saving means nothing was saved",
+      "codex": "the record may be stored and only the answer lost",
+      "outcome": "Codex was right. Every form now looks for the record before it says anything.",
+      "resolved_by": "apps/web/src/__tests__/forms/after-failed-write.test.ts"
+    },
+    {
+      "journey": "J4",
+      "claude": "the contractor settings link works",
+      "codex": "it opens the client questions, and a failed read shows blank set-up",
+      "outcome": "Codex was right. The page is the contractor form, filled from the saved answers.",
+      "resolved_by": "apps/web/e2e/journeys/account.spec.ts"
+    }
+  ],
+  "blocked_external": [
+    {
+      "item": "live run of every journey",
+      "needs": "the change merged, email set up on the live site, and test accounts named by Phill"
+    }
+  ]
+}
