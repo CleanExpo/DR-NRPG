@@ -74,7 +74,9 @@ export default function ContractorOnboardingChecklistPage() {
           fetchWithTimeout('/api/onboarding/nrpg/phases'),
         ]);
 
-        const preferences = await preferencesRes.json().catch(() => null);
+        // Answers that could not be read are not missing answers.
+        if (!preferencesRes.ok) throw new Error(`preferences answered ${preferencesRes.status}`);
+        const preferences = await preferencesRes.json();
         const profilePayload = await profileRes.json().catch(() => null);
         const nrpgPayload = await nrpgRes.json().catch(() => null);
         const onboardingPayload = await onboardingRes.json().catch(() => null);

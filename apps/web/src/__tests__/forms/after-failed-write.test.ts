@@ -228,3 +228,13 @@ it('does not keep insurance details typed before the answer was changed to no', 
   await send(claim, claimBody('Ipswich', { insuranceProvider: 'Example Mutual', policyNumber: 'P-1' }));
   expect(store.rows.claims[0]).toMatchObject({ insuranceProvider: null, policyNumber: null });
 });
+
+it('an enquiry that was changed is never thanked for the earlier one, whatever the fault', async () => {
+  const message = { reference: REFERENCE, firstName: 'Pat', lastName: 'Example', email: 'pat@example.test', subject: 'General Inquiry', message: 'Please call me back about training' };
+  await send(contact, message);
+  store.fault = 'refused';
+  expect(await send(contact, { ...message, message: 'Please do not call me back at all' })).toMatchObject({
+    status: 409,
+    body: { success: false },
+  });
+});

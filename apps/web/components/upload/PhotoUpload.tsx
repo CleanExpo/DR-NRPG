@@ -10,6 +10,7 @@
 
 'use client';
 
+import { PHOTO_LINK } from '@/lib/claim-wizard/types';
 import * as React from 'react';
 import { Upload, X, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import {
@@ -161,7 +162,7 @@ export function PhotoUpload({
           } catch {
             // Not a reply from the photo store: refused below.
           }
-          if (xhr.status === 200 && typeof response.secure_url === 'string' && response.secure_url) {
+          if (xhr.status === 200 && typeof response.secure_url === 'string' && PHOTO_LINK.test(response.secure_url)) {
             resolve({
               url: response.secure_url,
               publicId: response.public_id,

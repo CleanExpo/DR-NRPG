@@ -107,17 +107,19 @@ export async function POST(request: NextRequest) {
       // With no reference there is nothing to look for, so nothing is proven.
       const { saved } = reference ? await afterFailedWrite<ContactEnquiry>(findMessage) : { saved: undefined };
       if (!saved) return faultWhileSaving(saved, 'Your message was not saved.');
+      // The row may hold the earlier message, sent before this one was changed. Only the same answers are this message.
+      if (!sameAnswers({ firstName, lastName, email, phone, subject, message }, saved)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'We already have your earlier message. To send this one as well, press Send Message again.',
+          },
+          { status: 409 },
+        );
+      }
       if ((error as { code?: string })?.code === 'P2002') {
-        return sameAnswers({ firstName, lastName, email, phone, subject, message }, saved)
-          ? NextResponse.json({ success: true, enquiryId: saved.id }, { status: 200 })
-          : NextResponse.json(
-              {
-                success: false,
-                error:
-                  'We already have your earlier message. To send this one as well, press Send Message again.',
-              },
-              { status: 409 },
-            );
+        return NextResponse.json({ success: true, enquiryId: saved.id }, { status: 200 });
       }
       // This very message was stored and only the database's answer was lost: carry on, so we are told about it.
       enquiry = saved;

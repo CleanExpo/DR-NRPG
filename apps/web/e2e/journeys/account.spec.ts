@@ -224,6 +224,25 @@ for (const contractor of [false, true]) {
   });
 }
 
+test('J3 client unfinished set-up: the questions start from what is saved', async ({ page, db, unique }) => {
+  const email = `j3-${unique}@example.test`;
+  await createAccount(page, email, firstPassword(unique));
+  await signIn(page, email, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  const first = await page.request.post('/api/user/preferences', {
+    data: { serviceTypes: ['water-damage'], isOnboardingComplete: false },
+  });
+  expect(first.ok()).toBe(true);
+  await page.goto('/dashboard/client');
+  await expect(page.getByRole('heading', { name: 'Client Setup' })).toBeVisible();
+  for (let step = 0; step < 3; step += 1) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Complete Setup' }).click();
+  await expect(page.getByRole('heading', { name: 'Client Setup' })).toHaveCount(0);
+  const [user] = await db.rows('users', 'email', email);
+  const [kept] = await db.rows('user_preferences', 'userId', String(user.id));
+  expect(kept).toMatchObject({ serviceTypes: ['water-damage'], isOnboardingComplete: true });
+});
+
 test('J3 client address in use: the page says so and points to sign in', async ({
   page,
   unique,

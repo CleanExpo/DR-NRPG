@@ -2999,6 +2999,7 @@ export default function ClientDashboard() {
       {/* Client Onboarding Modal */}
       {showOnboarding && (
         <ClientOnboarding
+          saved={userPreferences}
           onComplete={handleOnboardingComplete}
           onSkip={handleOnboardingSkip}
         />

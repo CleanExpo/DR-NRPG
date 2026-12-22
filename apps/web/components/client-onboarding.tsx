@@ -39,6 +39,13 @@ import { setupProblemText } from '@/lib/forms/save-setup';
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
 
 interface ClientOnboardingProps {
+  /** What is stored already. Blank questions would be saved over it. */
+  saved?: {
+    serviceTypes?: string[] | null;
+    budgetRange?: string | null;
+    urgencyLevel?: string | null;
+    selectedTheme?: string | null;
+  } | null;
   onComplete: (preferences: ClientPreferences) => void;
   onSkip: () => void;
 }
@@ -81,17 +88,17 @@ const URGENCY_LEVELS = [
 
 const THEME_OPTIONS = THEMES;
 
-export default function ClientOnboarding({ onComplete, onSkip }: ClientOnboardingProps) {
+export default function ClientOnboarding({ onComplete, onSkip, saved }: ClientOnboardingProps) {
   const { setTheme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [notSaved, setNotSaved] = useState('');
   const problem = useSeen<HTMLParagraphElement>(notSaved);
   const [preferences, setPreferences] = useState<ClientPreferences>({
-    selectedCategories: [],
-    budgetRange: '',
-    urgencyLevel: '',
-    selectedTheme: '',
+    selectedCategories: saved?.serviceTypes ?? [],
+    budgetRange: saved?.budgetRange ?? '',
+    urgencyLevel: saved?.urgencyLevel ?? '',
+    selectedTheme: saved?.selectedTheme ?? '',
     isOnboardingComplete: false
   });
 

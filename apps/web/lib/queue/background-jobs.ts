@@ -263,6 +263,8 @@ export async function failJob(
       lastError: error.message,
       errorStack: error.stack || null,
       nextRetryAt,
+      // Jobs are picked up by scheduledFor. Without this all three tries were used up within one run (UNI-4253).
+      ...(nextRetryAt ? { scheduledFor: nextRetryAt } : {}),
     },
   });
 

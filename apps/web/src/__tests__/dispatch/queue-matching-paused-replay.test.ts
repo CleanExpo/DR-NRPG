@@ -64,7 +64,7 @@ jest.mock('@/lib/queue/processors/contractor-notification-processor', () => ({
   processContractorNotificationJob: jest.fn(),
 }));
 
-import { deferJob, getNextJob, markJobProcessing, processJob } from '@/lib/queue/background-jobs';
+import { deferJob, failJob, getNextJob, markJobProcessing, processJob } from '@/lib/queue/background-jobs';
 
 const ORIGINAL_FLAG = process.env.NRPG_CONTRACTOR_GO_LIVE;
 
@@ -195,4 +195,12 @@ describe('paused matching job is held, not consumed', () => {
     expect(next?.id).toBe('job_1');
     expect((await processJob(next as any)).status).toBe('COMPLETED');
   });
+});
+
+it('a job that failed waits before its next try', async () => {
+  await failJob('job_1', new Error('short outage'), 1, 3);
+  expect(rows[0].status).toBe('RETRY');
+  expect(await getNextJob()).toBeNull();
+  rows[0].scheduledFor = new Date(Date.now() - 1000);
+  expect((await getNextJob())?.id).toBe('job_1');
 });
