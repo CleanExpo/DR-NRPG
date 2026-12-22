@@ -190,6 +190,30 @@ describe.each(routes)('a fault while saving %s', (name, post) => {
   });
 });
 
+it.each(routes)('a retry never says "not saved" of %s that an earlier send may have stored, when nothing can be read', async (_name, post) => {
+  store.rows.users = _name === 'a password' ? [{ id: 'u1', email: 'x@example.test', password: 'old-hash' }] : [];
+  expect((await post()).status).toBeLessThan(300);
+  store.fault = 'gone';
+  const { status, body } = await post();
+  expect(status).toBe(500);
+  expect(body.saved).toBeUndefined();
+});
+
+it('a sign-up fault that finds an account made by another send says that it exists, not that none was made', async () => {
+  const users = mockDb.user;
+  mockDb.user = {
+    ...users,
+    create: async () => {
+      store.rows.users = [{ id: 'first', email: accountBody.email, emailVerificationToken: 'of the other send' }];
+      throw new Error('connection closed');
+    },
+  };
+  const reply = await send(register, accountBody);
+  mockDb.user = users;
+  expect(reply).toMatchObject({ status: 400, body: { details: { accountExists: true } } });
+  expect(reply.body.saved).toBeUndefined();
+});
+
 it('contractor answers stored with their profile, answer lost: saved', async () => {
   const run = mockDb.$transaction;
   mockDb.$transaction = async (work: (tx: unknown) => unknown) => {

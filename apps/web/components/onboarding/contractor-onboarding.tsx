@@ -94,11 +94,19 @@ const AVAILABILITY_OPTIONS = [
 ];
 
 const DISTANCE_OPTIONS = [
-  { value: '10', label: '10 km', description: 'Local area only' },
-  { value: '25', label: '25 km', description: 'Regional coverage' },
-  { value: '50', label: '50 km', description: 'Wide area coverage' },
-  { value: '100', label: '100 km or more', description: 'Will travel' }
+  { value: '10 km', label: '10 km', description: 'Local area only' },
+  { value: '25 km', label: '25 km', description: 'Regional coverage' },
+  { value: '50 km', label: '50 km', description: 'Wide area coverage' },
+  { value: '100 km', label: '100 km or more', description: 'Will travel' }
 ];
+
+/** A bare number was saved when this question was asked in miles. It keeps that meaning until the person chooses again. */
+const SAVED_IN_MILES: Record<string, string> = {
+  '10': '10 miles (about 16 km)',
+  '25': '25 miles (about 40 km)',
+  '50': '50 miles (about 80 km)',
+  '100': '100 miles (about 160 km) or more'
+};
 
 
 export default function ContractorOnboarding({ saved, onComplete, onSkip }: ContractorOnboardingProps) {
@@ -107,6 +115,12 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
   const [isLoading, setIsLoading] = useState(false);
   const [notSaved, setNotSaved] = useState('');
   const problem = useSeen<HTMLParagraphElement>(notSaved);
+  const [distances] = useState(() => {
+    const inMiles = SAVED_IN_MILES[saved?.maxDistance ?? ''];
+    return inMiles
+      ? [{ value: saved!.maxDistance as string, label: inMiles, description: 'Your saved answer' }, ...DISTANCE_OPTIONS]
+      : DISTANCE_OPTIONS;
+  });
   const [preferences, setPreferences] = useState<ContractorPreferences>({
     serviceCategories: saved?.serviceCategories ?? [],
     locations: saved?.locations ?? [],
@@ -268,7 +282,7 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
                     <SelectValue placeholder="Select maximum distance" className="text-white" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-800 border-gray-600 text-white">
-                    {DISTANCE_OPTIONS.map((option) => (
+                    {distances.map((option) => (
                       <SelectItem key={option.value} value={option.value} className="text-white hover:bg-gray-700 hover:text-white focus:bg-gray-700 focus:text-white">
                         <div>
                           <div className="font-medium">{option.label}</div>

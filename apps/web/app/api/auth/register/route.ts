@@ -13,7 +13,10 @@ import { getTenantReturnOrigin } from '@/lib/tenant-return-origin';
 import { CURRENT_CONSENT_VERSION } from '@/lib/consent';
 import { isGoLiveEnabled, GO_LIVE_KILLED_MESSAGE } from '@/lib/feature-flags/nrpg-go-live';
 
-/** Marks a fault as this app's own word that no account was made. The page may only say so when it reads this. */
+/**
+ * Marks a fault as this app's own word that no account was made. The page may only say so when it reads this, so it is used only
+ * after a look that found no account: an earlier send may have made one (UNI-4253).
+ */
 async function notCreated(response: NextResponse): Promise<NextResponse> {
   return NextResponse.json({ ...(await response.json()), saved: false }, { status: response.status });
 }
@@ -29,6 +32,7 @@ async function notCreated(response: NextResponse): Promise<NextResponse> {
  * - Structured error responses
  */
 export async function POST(request: NextRequest) {
+  let noAccountFound = false;
   try {
     // Rate limiting - prevent brute force registration attempts
     const rateLimitResult = await authRateLimiter(request);
@@ -60,6 +64,7 @@ export async function POST(request: NextRequest) {
         { accountExists: true }
       );
     }
+    noAccountFound = true;
 
     // Hash password with bcrypt (12 rounds for security)
     const hashedPassword = await bcrypt.hash(validatedData.password, 12);
@@ -140,9 +145,15 @@ export async function POST(request: NextRequest) {
         prisma.user.findUnique({ where: { email: validatedData.email } })
       );
       if (saved === undefined) return handleUnexpectedError(txError);
-      if (!saved || saved.emailVerificationToken !== verificationToken) throw txError;
+      if (!saved) throw txError;
+      if (saved.emailVerificationToken !== verificationToken) {
+        return createErrorResponse(ErrorCode.INVALID_INPUT, 'An account with this email already exists', 400, {
+          accountExists: true,
+        });
+      }
       user = saved;
     }
+    noAccountFound = false;
 
     // Send the verification email. A send failure must NOT fail registration —
     // the user can re-request via the resend flow.
@@ -182,6 +193,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof ZodError) {
       return handleValidationError(error);
     }
-    return notCreated(handleUnexpectedError(error));
+    const fault = handleUnexpectedError(error);
+    return noAccountFound ? notCreated(fault) : fault;
   }
 }
