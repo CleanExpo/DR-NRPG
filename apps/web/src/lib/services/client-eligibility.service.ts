@@ -102,7 +102,7 @@ export async function checkClientEligibility(userId: string): Promise<ClientElig
     status: servicesConfigured ? 'complete' : 'incomplete',
     label: 'Service Preferences',
     description: servicesConfigured
-      ? 'Service types and urgency configured'
+      ? 'Service types chosen'
       : 'Select service types you may need',
     actionUrl: '/dashboard/client/onboarding/services',
     actionText: 'Set preferences',

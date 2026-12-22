@@ -201,9 +201,10 @@ export function SignupForm({
   };
 
   const handleContractorOnboardingComplete = async (preferences: any) => {
+      // These questions were blank, so they are never saved over answers that were given somewhere else since.
       // This also opens the contractor's profile. Phone and address are asked for later, in profile set-up.
       // If it is not proven saved, this throws and the set-up screen says so and offers another try.
-      await saveSetup('/api/contractor/preferences', preferences, registeredUser.id);
+      await saveSetup('/api/contractor/preferences', preferences, registeredUser.id, null);
       setContractorPreferences(preferences);
       setShowContractorOnboarding(false);
       router.push('/dashboard/contractor');
@@ -215,7 +216,7 @@ export function SignupForm({
   };
 
   const handleClientOnboardingComplete = async (preferences: any) => {
-      setClientPreferences(await saveSetup('/api/user/preferences', preferences, registeredUser.id));
+      setClientPreferences(await saveSetup('/api/user/preferences', preferences, registeredUser.id, null));
       setShowClientOnboarding(false);
       router.push('/dashboard');
   };

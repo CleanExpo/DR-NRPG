@@ -14,14 +14,14 @@ export async function saveSetup(
   /** The id of the account these answers were given for. */
   account: string,
   /** The stored record that this page opened, or null when there was none. A newer record is never saved over. */
-  opened?: Record<string, unknown> | null,
+  opened: Record<string, unknown> | null,
 ): Promise<Record<string, unknown>> {
   const outcome = await sendForm(url, answers, (data) => {
     const record = data.preferences as Record<string, unknown> | null | undefined;
     return record?.userId === account && sameLists(answers, record);
   }, 'POST', {
     [FOR_ACCOUNT]: account,
-    ...(opened === undefined ? {} : { [OPENED_VERSION]: opened ? String(opened.updatedAt) : 'none' }),
+    [OPENED_VERSION]: opened ? String(opened.updatedAt) : 'none',
   });
   if (outcome.kind === 'saved') return outcome.data.preferences as Record<string, unknown>;
   throw new SetupProblem(

@@ -4,8 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { askWhoIsHere, keepClaimFor, loadClaimReceipt, toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
-import { whoHasTheSession } from '@/lib/forms/leave-account';
+import { claimPagesOpened, claimPagesState, isOpenFor, keepsWorkOfAnAccount, loadClaimReceipt, whenTold } from '@/lib/claim-wizard/storage';
+import { sessionSays } from '@/lib/claim-wizard/who-is-here';
 import { refreshSession } from '@/lib/refresh-session';
 
 /**
@@ -16,41 +16,55 @@ import { refreshSession } from '@/lib/refresh-session';
  * form needs no session, so there is still a way through.
  */
 export default function ClaimLayout({ children }: { children: React.ReactNode }) {
-  const told = React.useSyncExternalStore(whenTold, toldWhoIsHere, () => false);
+  const state = React.useSyncExternalStore(whenTold, claimPagesState, () => 'asking');
   const { user, loading } = useAuth();
-  const [notKnown, setNotKnown] = React.useState(false);
+  const account = user?.id ?? null;
+  // The drawer of an account that is no longer in the session stays shut from the first moment.
+  const open = state.startsWith('open:') && (isOpenFor(account) || isOpenFor(null));
   const [tries, setTries] = React.useState(0);
   const router = useRouter();
   const path = usePathname();
+  const onReceipt = path === '/claim/success';
 
-  // AuthProvider alone says which account is here. No account there may only mean that the lookup failed, so the server is asked, and
-  // its answer is only ever used as proof that nobody is.
-  const noAccount = !loading && !user;
+  React.useEffect(claimPagesOpened, []);
+
+  // No account in the session may only mean that the lookup failed, so the server is asked each time these pages are opened.
   React.useEffect(() => {
-    if (!noAccount) return;
-    setNotKnown(false);
-    const counts = askWhoIsHere();
-    // The answer stands after the person has left the claim pages too: a claim that was sent may be waiting for it.
-    void whoHasTheSession().then((session) => {
-      if (!counts()) return;
-      if (session === 'nobody') keepClaimFor(null);
-      else setNotKnown(true);
-    });
-  }, [noAccount, tries]);
+    if (loading || (account && isOpenFor(account))) return;
+    // The answer stands after the person has left the claim pages too.
+    void sessionSays(account);
+  }, [loading, account, tries]);
 
   // A claim that was saved after they left the claim pages: its receipt comes before a new claim.
-  const receipt = told && path !== '/claim/success' ? loadClaimReceipt() : null;
+  const receipt = open && !onReceipt ? loadClaimReceipt() : null;
   const first = receipt && !receipt.seen ? receipt.reference : null;
   React.useEffect(() => {
     if (first) router.replace(`/claim/success?claimId=${first}`);
   }, [first, router]);
 
-  if (told && !first) return <>{children}</>;
+  if (open && !first) {
+    const [, claim, person] = state.split(':');
+    return (
+      // Another person, or another claim, always starts with fresh fields.
+      <React.Fragment key={onReceipt ? `person ${person}` : `claim ${claim}`}>
+        {keepsWorkOfAnAccount() && (
+          <p role="note" className="bg-amber-50 px-4 py-3 text-center text-amber-900">
+            You are not signed in. This tab still keeps a claim for the account that was signed in here.{' '}
+            <Link href="/login" className="font-medium underline">
+              Sign in to that account
+            </Link>{' '}
+            to see it.
+          </p>
+        )}
+        {children}
+      </React.Fragment>
+    );
+  }
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-900">Report a Claim</h1>
-        {notKnown && !told ? (
+        {state === 'not known' ? (
           <div role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 p-6 text-red-900">
             <p className="mb-4">
               We could not check who is using this page, so no claim has been opened here. If this keeps happening, tell us about

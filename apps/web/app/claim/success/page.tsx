@@ -13,7 +13,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Loader2 } from 'lucide-react';
-import { loadClaimReceipt, markReceiptSeen, whenTold, whoIsHere, type ClaimReceipt } from '@/lib/claim-wizard/storage';
+import { loadClaimReceipt, markReceiptSeen, type ClaimReceipt } from '@/lib/claim-wizard/storage';
 
 export default function ClaimSuccessPage() {
   return (
@@ -34,25 +34,11 @@ function ClaimSuccessLoading() {
 function ClaimSuccessContent() {
   const claimId = useSearchParams().get('claimId');
   const [receipt, setReceipt] = React.useState<ClaimReceipt | null | undefined>(undefined);
-  /** The account this claim is shown to: the receipt's own, or the first that signs in while a visitor reads it. */
-  const reader = React.useRef<string | null>(null);
+  // app/claim/layout.tsx starts this page afresh for another person. A visitor who signs in while reading goes on reading.
   React.useEffect(() => {
-    const kept = loadClaimReceipt();
+    setReceipt(loadClaimReceipt());
     if (claimId) markReceiptSeen(claimId);
-    setReceipt(kept);
-    reader.current = kept?.owner ?? whoIsHere();
   }, [claimId]);
-
-  // Left open, this page shows the claim to its sender, who may sign in. It never shows it to a second account.
-  React.useEffect(
-    () =>
-      whenTold(() => {
-        const now = whoIsHere();
-        if (reader.current && now && now !== reader.current) setReceipt(null);
-        reader.current = now ?? reader.current;
-      }),
-    [],
-  );
 
   if (receipt === undefined) return <ClaimSuccessLoading />;
 

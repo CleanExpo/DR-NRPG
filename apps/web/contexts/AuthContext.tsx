@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getSession, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { keepClaimFor } from '@/lib/claim-wizard/storage'
+import { sessionSays } from '@/lib/claim-wizard/who-is-here'
 import { leaveAccount } from '@/lib/forms/leave-account'
 import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form'
 import { SIGN_IN_FAILED, signInWithPassword, WRONG_PASSWORD } from '@/lib/forms/sign-in'
@@ -110,9 +110,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const account = user?.id ?? null
   useEffect(() => {
     // No account in the session proves nothing: a failed lookup looks the same. The claim pages ask the server themselves.
-    if (!account || !keepClaimFor(account)) return
-    // The last person's answers may still be on the screen, so a claim page starts again from its first step.
-    if (window.location.pathname.startsWith('/claim')) window.location.assign('/claim/step-1')
+    if (account) void sessionSays(account)
   }, [account])
 
   const login = useCallback(async (email: string, password: string): Promise<void> => {

@@ -27,17 +27,14 @@ import {
   type LocationContactData,
   locationContactSchema,
 } from '@/lib/claim-wizard/types';
-import {
-  updateClaimProgress,
-  loadClaimProgress,
-} from '@/lib/claim-wizard/storage';
+import { useKeptClaim } from '@/lib/claim-wizard/use-kept-claim';
 
 export default function ClaimStep2Page() {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
 
   // Load existing progress
-  const existingState = React.useMemo(() => loadClaimProgress(), []);
+  const { opened: existingState, keep } = useKeptClaim();
 
   // Redirect if step 1 not completed
   React.useEffect(() => {
@@ -67,18 +64,18 @@ export default function ClaimStep2Page() {
 
   // Keep every answer as it is typed, so a refresh loses nothing.
   React.useEffect(() => {
-    const { unsubscribe } = watch(() => updateClaimProgress({ step2: getValues() }));
+    const { unsubscribe } = watch(() => keep({ step2: getValues() }));
     return unsubscribe;
-  }, [watch, getValues]);
+  }, [watch, getValues, keep]);
 
   const onSubmit = (data: LocationContactData) => {
     setIsLoading(true);
-    updateClaimProgress({ step2: data, currentStep: 3, completedSteps: [1, 2] });
+    keep({ step2: data, currentStep: 3, completedSteps: [1, 2] });
     router.push('/claim/step-3');
   };
 
   const handleBack = () => {
-    updateClaimProgress({ step2: getValues(), currentStep: 1 });
+    keep({ step2: getValues(), currentStep: 1 });
     router.push('/claim/step-1');
   };
 

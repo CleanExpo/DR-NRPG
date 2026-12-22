@@ -9,7 +9,7 @@ const said = async (response: Response | Error) => {
     if (response instanceof Error) throw response;
     return response;
   }) as unknown as typeof fetch;
-  return saveSetup('/api/user/preferences', { locations: ['Ipswich'] }, 'u1').then(() => 'saved', setupProblemText);
+  return saveSetup('/api/user/preferences', { locations: ['Ipswich'] }, 'u1', null).then(() => 'saved', setupProblemText);
 };
 
 it.each<[string, Response | Error, RegExp]>([
@@ -57,12 +57,10 @@ describe('reading stored set-up answers', () => {
   });
 });
 
-it('names the version of the answers that the page opened, "none" when there were none, and nothing when it never looked', async () => {
+it('names the version of the answers that the page opened, and "none" when there were none', async () => {
   await said(reply(500, '{}'));
-  expect((global.fetch as jest.Mock).mock.calls[0][1].headers).not.toHaveProperty('x-opened-version');
-  await saveSetup('/api/user/preferences', {}, 'u1', null).catch(() => undefined);
-  expect((global.fetch as jest.Mock).mock.calls[1][1].headers).toMatchObject({ 'x-opened-version': 'none' });
+  expect((global.fetch as jest.Mock).mock.calls[0][1].headers).toMatchObject({ 'x-opened-version': 'none' });
   const opened = { updatedAt: '2026-12-01T00:00:00.000Z' };
   await saveSetup('/api/user/preferences', {}, 'u1', opened).catch(() => undefined);
-  expect((global.fetch as jest.Mock).mock.calls[2][1].headers).toMatchObject({ 'x-opened-version': opened.updatedAt });
+  expect((global.fetch as jest.Mock).mock.calls[1][1].headers).toMatchObject({ 'x-opened-version': opened.updatedAt });
 });

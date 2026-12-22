@@ -64,10 +64,8 @@ jest.mock('@/lib/claim-wizard/storage', () => {
   return {
     loadClaimProgress: () => claim,
     updateClaimProgress: (change: object) => (claim = { ...claim, ...change }),
-    claimOwner: () => null,
-    untilTold: async () => undefined,
-    saveClaimReceipt: jest.fn(),
-    clearClaimProgress: jest.fn(),
+    drawerHere: () => 'visitor',
+    settleClaim: (wasSent: (kept: object) => boolean) => (wasSent(claim) ? 'theirs' : 'changed'),
   };
 });
 

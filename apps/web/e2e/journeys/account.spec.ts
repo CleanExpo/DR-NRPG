@@ -429,6 +429,11 @@ test('J5 client another account opens in a second tab: the open claim starts aga
   await expect(page).toHaveURL(/\/claim\/step-1/);
   await startClaim(page);
   await expect(page.locator('#property-address')).toHaveValue('');
+  // The first person comes back, and their claim is still theirs.
+  await signIn(page, first, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/claim/step-2');
+  await expect(page.locator('#property-address')).toHaveValue('42 Test Property');
 });
 
 test('J5 client signed out in another tab: a claim then begun as a visitor is kept by whoever signs in', async ({ page, context, unique }) => {

@@ -218,8 +218,11 @@ saveClaimProgress({
 const state = loadClaimProgress();
 // Returns null if expired (7 days) or version mismatch
 
-// Clear progress (on success or manual)
-clearClaimProgress();
+// Each person has a drawer of their own in the tab (sessionStorage), named after their account or "visitor".
+// lib/claim-wizard/who-is-here.ts decides whose drawer is open. It never decides what is deleted.
+
+// When the server has saved a claim: it leaves its drawer, and its receipt goes into the same one
+settleClaim(wasSent, receipt, sentFrom, pageIsOpen);
 ```
 
 ### 3. Priority Calculation

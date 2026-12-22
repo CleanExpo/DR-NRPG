@@ -11,8 +11,6 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@/lib/claim-wizard/storage', () => ({
   loadClaimProgress: () => ({ completedSteps: [1, 2], step1: { any: 'x' }, step2: { any: 'y' } }),
-  saveClaimProgress: jest.fn(),
-  clearClaimProgress: jest.fn(),
 }));
 
 jest.mock('@/src/design-system/components/Layout/PageTransition', () => ({

@@ -31,23 +31,18 @@ import { HCaptcha } from '@/components/captcha/HCaptcha';
 import { PhotoUpload, type UploadedPhoto } from '@/components/upload/PhotoUpload';
 
 import {
+  type ClaimFormState,
   type DetailsInsuranceData,
   detailsInsuranceSchema,
   calculatePriority,
 } from '@/lib/claim-wizard/types';
-import {
-  untilTold,
-  updateClaimProgress,
-  loadClaimProgress,
-  claimOwner,
-  clearClaimProgress,
-  saveClaimReceipt,
-} from '@/lib/claim-wizard/storage';
+import { drawerHere, settleClaim } from '@/lib/claim-wizard/storage';
+import { useKeptClaim } from '@/lib/claim-wizard/use-kept-claim';
 import { GA4_EVENTS, trackEventAndWait } from '@/lib/analytics';
 import { refusalMessage, sendForm, waitMessage } from '@/lib/forms/send-form';
 
 /** The answers of a claim as they are sent, to tell whether it is still the claim that was sent. */
-const answersOf = (claim: ReturnType<typeof loadClaimProgress>) => {
+const answersOf = (claim: ClaimFormState) => {
   const details = detailsInsuranceSchema.safeParse(claim?.step3);
   return JSON.stringify([claim?.reference, claim?.step1, claim?.step2, details.success ? details.data : claim?.step3]);
 };
@@ -80,7 +75,7 @@ export default function ClaimStep3Page() {
   }, []);
 
   // Load existing progress
-  const existingState = React.useMemo(() => loadClaimProgress(), []);
+  const { opened: existingState, keep } = useKeptClaim();
 
   // Redirect if previous steps not completed
   React.useEffect(() => {
@@ -110,9 +105,9 @@ export default function ClaimStep3Page() {
 
   // Keep every answer as it is typed, so a refresh loses nothing.
   React.useEffect(() => {
-    const { unsubscribe } = watch(() => updateClaimProgress({ step3: getValues() }));
+    const { unsubscribe } = watch(() => keep({ step3: getValues() }));
     return unsubscribe;
-  }, [watch, getValues]);
+  }, [watch, getValues, keep]);
 
   // Photos added before a refresh are shown again, so adding one more does not replace them.
   React.useEffect(() => {
@@ -172,13 +167,13 @@ export default function ClaimStep3Page() {
     setIsLoading(true);
     setSubmitError(null);
 
-    const state = updateClaimProgress({
+    const state = keep({
       ...(existingState?.reference ? { reference: existingState.reference } : {}),
       step1: existingState!.step1!,
       step2: existingState!.step2!,
       step3: data,
     });
-    const sender = claimOwner();
+    const sentFrom = drawerHere();
     const step1 = state.step1!;
     const outcome = await sendForm(
       '/api/public/claims/submit',
@@ -194,21 +189,18 @@ export default function ClaimStep3Page() {
     );
 
     if (outcome.kind === 'saved') {
-      // The session may have ended while this was on its way, and the claim pages are asking who is here now.
-      await untilTold();
-      // They may have gone back and changed the claim. Then it stays. Sending it says that this one was already saved, with
-      // its reference.
-      if (answersOf(loadClaimProgress()) !== answersOf(state)) return;
-      // Somebody may have signed in after this page was left. A visitor's claim goes, and they are shown nothing of it.
-      const stillTheirs = open.current || claimOwner() === sender;
-      if (stillTheirs) {
-        saveClaimReceipt({
+      const settled = settleClaim(
+        (claim) => answersOf(claim) === answersOf(state),
+        {
           reference: state.reference!,
           emailSent: outcome.data.emailSent === true,
           searchStarted: outcome.data.searchStarted === true,
-        });
-      }
-      clearClaimProgress();
+        },
+        sentFrom,
+        open.current,
+      );
+      // They have gone back and changed the claim. Sending it says that this one was already saved, with its reference.
+      if (settled === 'changed') return;
 
       // The claim is saved. Count it, then move on. The success page is not a
       // counted page, so the event is sent from here and given up to a second
@@ -221,11 +213,11 @@ export default function ClaimStep3Page() {
       }).catch(() => {
         // Counting the claim is optional; the claim itself is already saved.
       });
-      if (open.current) await counted;
-
-      // On any other page they may be writing something else. The claim pages show the receipt when they come back.
-      if (!stillTheirs || !(open.current || window.location.pathname.startsWith('/claim/'))) return;
-      router.push(`/claim/success?claimId=${state.reference}`);
+      // If they have left this page, they may be writing something else. The claim pages show the receipt (app/claim/layout.tsx).
+      const mayMove = () => open.current || window.location.pathname === '/claim/success';
+      if (settled !== 'theirs' || !mayMove()) return;
+      await counted;
+      if (mayMove()) router.push(`/claim/success?claimId=${state.reference}`);
       return;
     }
 
@@ -243,7 +235,7 @@ export default function ClaimStep3Page() {
   };
 
   const handleBack = () => {
-    updateClaimProgress({ step3: getValues(), currentStep: 2 });
+    keep({ step3: getValues(), currentStep: 2 });
     router.push('/claim/step-2');
   };
 

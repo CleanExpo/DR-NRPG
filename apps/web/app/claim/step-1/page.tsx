@@ -30,10 +30,7 @@ import {
   disasterTypes,
   getDisasterTypeDetails,
 } from '@/lib/claim-wizard/types';
-import {
-  updateClaimProgress,
-  loadClaimProgress,
-} from '@/lib/claim-wizard/storage';
+import { useKeptClaim } from '@/lib/claim-wizard/use-kept-claim';
 import { AUSTRALIAN_DISASTER_TYPES } from '@/lib/disaster-types/australian-disasters';
 import { useSeen } from '@/lib/forms/use-seen';
 
@@ -42,7 +39,7 @@ export default function ClaimStep1Page() {
   const [isLoading, setIsLoading] = React.useState(false);
 
   // Load existing progress
-  const existingState = React.useMemo(() => loadClaimProgress(), []);
+  const { opened: existingState, keep } = useKeptClaim();
 
   const {
     register,
@@ -63,9 +60,9 @@ export default function ClaimStep1Page() {
 
   // Keep every answer as it is typed, so a refresh loses nothing.
   React.useEffect(() => {
-    const { unsubscribe } = watch(() => updateClaimProgress({ step1: getValues() }));
+    const { unsubscribe } = watch(() => keep({ step1: getValues() }));
     return unsubscribe;
-  }, [watch, getValues]);
+  }, [watch, getValues, keep]);
 
   // Watch emergency status and disaster type for conditional UI
   const isEmergency = watch('isEmergency');
@@ -79,7 +76,7 @@ export default function ClaimStep1Page() {
 
   const onSubmit = (data: TriageData) => {
     setIsLoading(true);
-    updateClaimProgress({ step1: data, currentStep: 2, completedSteps: [1] });
+    keep({ step1: data, currentStep: 2, completedSteps: [1] });
     router.push('/claim/step-2');
   };
 
