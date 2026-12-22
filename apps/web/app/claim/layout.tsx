@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
+import { usePathname, useRouter } from 'next/navigation';
+import { loadClaimReceipt, toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
 
 /**
  * No claim page opens until it is known who is signed in, or that nobody is. A page that opened sooner would show the last
@@ -9,6 +10,15 @@ import { toldWhoIsHere, whenTold } from '@/lib/claim-wizard/storage';
  */
 export default function ClaimLayout({ children }: { children: React.ReactNode }) {
   const told = React.useSyncExternalStore(whenTold, toldWhoIsHere, () => false);
+  const router = useRouter();
+  const path = usePathname();
+
+  // A claim that was saved after they left the claim pages: its receipt comes before a new claim.
+  React.useEffect(() => {
+    const receipt = told ? loadClaimReceipt() : null;
+    if (receipt && !receipt.seen && path !== '/claim/success') router.replace(`/claim/success?claimId=${receipt.reference}`);
+  }, [told, path, router]);
+
   if (told) return <>{children}</>;
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">

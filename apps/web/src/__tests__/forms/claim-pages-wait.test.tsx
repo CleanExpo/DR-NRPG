@@ -6,7 +6,8 @@ import ClaimSuccessPage from '@/app/claim/success/page';
 import * as storage from '@/lib/claim-wizard/storage';
 
 const mockPush = jest.fn();
-const mockRouter = { push: mockPush };
+const mockReplace = jest.fn();
+const mockRouter = { push: mockPush, replace: mockReplace };
 jest.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   usePathname: () => '/claim/step-3',
@@ -38,6 +39,8 @@ beforeAll(() => {
 });
 beforeEach(() => {
   mockPush.mockClear();
+  mockReplace.mockClear();
+  window.history.replaceState({}, '', '/claim/step-3');
   sessionStorage.clear();
   storage.forgetClaim();
 });
@@ -133,6 +136,55 @@ describe('step 3', () => {
     await act(async () => answer(saved));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`));
     expect(storage.loadClaimProgress()).toBeNull();
+    expect(storage.loadClaimReceipt()?.reference).toBe(REFERENCE);
+  });
+
+  it('a late answer never moves a person who went to another page, and the claim pages show the receipt next time', async () => {
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    page.unmount();
+    window.history.replaceState({}, '', '/contact');
+    await act(async () => {
+      answer(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(storage.loadClaimProgress()).toBeNull();
+
+    // Back in the claim pages, the receipt comes first, once.
+    const claim = render(<ClaimLayout><p>the form</p></ClaimLayout>);
+    expect(mockReplace).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`);
+    claim.unmount();
+    mockReplace.mockClear();
+    render(<ClaimSuccessPage />);
+    expect(await screen.findByText('We have your claim')).toBeInTheDocument();
+    render(<ClaimLayout><p>the form</p></ClaimLayout>);
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('a late answer to a visitor shows nothing to the person who signed in since, and leaves nothing', async () => {
+    draft();
+    const page = await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    page.unmount();
+    storage.keepClaimFor('b');
+    await act(async () => {
+      answer(saved);
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(storage.loadClaimReceipt()).toBeNull();
+    expect(storage.loadClaimProgress()).toBeNull();
+  });
+
+  it('a visitor who signs in while the page is open still gets the receipt', async () => {
+    draft();
+    await send();
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    storage.keepClaimFor('a');
+    await act(async () => answer(saved));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(`/claim/success?claimId=${REFERENCE}`));
     expect(storage.loadClaimReceipt()?.reference).toBe(REFERENCE);
   });
 

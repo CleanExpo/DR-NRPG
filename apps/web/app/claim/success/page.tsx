@@ -13,7 +13,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Loader2 } from 'lucide-react';
-import { loadClaimReceipt, type ClaimReceipt } from '@/lib/claim-wizard/storage';
+import { loadClaimReceipt, saveClaimReceipt, type ClaimReceipt } from '@/lib/claim-wizard/storage';
 
 export default function ClaimSuccessPage() {
   return (
@@ -34,7 +34,11 @@ function ClaimSuccessLoading() {
 function ClaimSuccessContent() {
   const claimId = useSearchParams().get('claimId');
   const [receipt, setReceipt] = React.useState<ClaimReceipt | null | undefined>(undefined);
-  React.useEffect(() => setReceipt(loadClaimReceipt()), []);
+  React.useEffect(() => {
+    const kept = loadClaimReceipt();
+    if (kept) saveClaimReceipt({ ...kept, seen: true });
+    setReceipt(kept);
+  }, []);
 
   if (receipt === undefined) return <ClaimSuccessLoading />;
 

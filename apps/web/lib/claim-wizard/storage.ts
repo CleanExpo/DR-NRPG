@@ -129,7 +129,12 @@ export interface ClaimReceipt {
   reference: string;
   emailSent: boolean;
   searchStarted: boolean;
+  /** Set once the confirmation page has shown it. Until then the claim pages open there. */
+  seen?: boolean;
 }
+
+/** The account that the kept claim belongs to, or null for a visitor's. */
+export const claimOwner = (): string | null => ownerOf(STORAGE_KEY);
 
 export function saveClaimReceipt(receipt: ClaimReceipt): void {
   keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerOf(STORAGE_KEY) ?? signedIn ?? null }));

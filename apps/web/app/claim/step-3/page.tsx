@@ -38,6 +38,7 @@ import {
 import {
   updateClaimProgress,
   loadClaimProgress,
+  claimOwner,
   clearClaimProgress,
   saveClaimReceipt,
 } from '@/lib/claim-wizard/storage';
@@ -68,6 +69,14 @@ export default function ClaimStep3Page() {
   React.useEffect(() => {
     if (submitError) problem.current?.scrollIntoView({ block: 'center' });
   }, [submitError]);
+
+  const open = React.useRef(false);
+  React.useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
 
   // Load existing progress
   const existingState = React.useMemo(() => loadClaimProgress(), []);
@@ -168,6 +177,7 @@ export default function ClaimStep3Page() {
       step2: existingState!.step2!,
       step3: data,
     });
+    const sender = claimOwner();
     const step1 = state.step1!;
     const outcome = await sendForm(
       '/api/public/claims/submit',
@@ -183,30 +193,35 @@ export default function ClaimStep3Page() {
     );
 
     if (outcome.kind === 'saved') {
-      // They may have gone back and changed the claim, or somebody else may be here now. Then what is there stays. Sending a
-      // changed claim says that this one was already saved, with its reference.
+      // They may have gone back and changed the claim. Then it stays. Sending it says that this one was already saved, with
+      // its reference.
       if (answersOf(loadClaimProgress()) !== answersOf(state)) return;
-      saveClaimReceipt({
-        reference: state.reference!,
-        emailSent: outcome.data.emailSent === true,
-        searchStarted: outcome.data.searchStarted === true,
-      });
+      // Somebody may have signed in after this page was left. A visitor's claim goes, and they are shown nothing of it.
+      const stillTheirs = open.current || claimOwner() === sender;
+      if (stillTheirs) {
+        saveClaimReceipt({
+          reference: state.reference!,
+          emailSent: outcome.data.emailSent === true,
+          searchStarted: outcome.data.searchStarted === true,
+        });
+      }
       clearClaimProgress();
 
       // The claim is saved. Count it, then move on. The success page is not a
       // counted page, so the event is sent from here and given up to a second
       // to leave. Analytics can never fail the claim: the wait never rejects,
       // and it is caught here so it cannot reach the error handling below.
-      try {
-        await trackEventAndWait(GA4_EVENTS.CLAIM_SUBMITTED, {
-          event_category: 'Claim',
-          claim_type: step1.disasterType,
-          priority: calculatePriority(state),
-        });
-      } catch {
+      const counted = trackEventAndWait(GA4_EVENTS.CLAIM_SUBMITTED, {
+        event_category: 'Claim',
+        claim_type: step1.disasterType,
+        priority: calculatePriority(state),
+      }).catch(() => {
         // Counting the claim is optional; the claim itself is already saved.
-      }
+      });
+      if (open.current) await counted;
 
+      // On any other page they may be writing something else. The claim pages show the receipt when they come back.
+      if (!stillTheirs || !(open.current || window.location.pathname.startsWith('/claim/'))) return;
       router.push(`/claim/success?claimId=${state.reference}`);
       return;
     }
