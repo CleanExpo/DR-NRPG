@@ -95,6 +95,16 @@ it('a visitor\'s receipt never goes to the person who signs in next, and their u
   expect(storage.loadClaimProgress()?.reference).toBe(REFERENCE);
 });
 
+it('a visitor\'s confirmation left open is reset when a second account signs in', () => {
+  storage.keepClaimFor(null);
+  storage.saveClaimReceipt({ reference: REFERENCE, emailSent: true, searchStarted: true });
+  expect(storage.keepClaimFor('a')).toBe(false); // This may be the visitor, still reading it.
+  expect(JSON.stringify({ ...sessionStorage })).not.toContain(REFERENCE);
+  storage.keepClaimFor(null);
+  expect(storage.keepClaimFor('b')).toBe(true);
+  expect(storage.keepClaimFor('b')).toBe(false);
+});
+
 it('the receipt comes before the form, and an older confirmation does not use it up', async () => {
   storage.keepClaimFor(null);
   storage.saveClaimReceipt({ reference: REFERENCE, emailSent: false, searchStarted: true });
