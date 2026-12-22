@@ -141,6 +141,46 @@ describe('a claim being written', () => {
     expect(keepClaimFor('b')).toBe(true);
     expect(loadClaimProgress()).toBeNull();
   });
+
+  describe('typed on a page that has not yet heard who is signed in', () => {
+    type Storage = typeof import('@/lib/claim-wizard/storage');
+    /** A page load: the tab keeps its storage and the code starts again. */
+    const newPage = (): Storage => {
+      let page!: Storage;
+      jest.isolateModules(() => {
+        page = jest.requireActual('@/lib/claim-wizard/storage');
+      });
+      return page;
+    };
+    const typeOn = (page: Storage) => page.updateClaimProgress({ step2: { propertyAddress: '42 Test Property' } as never });
+
+    it('it is the last known person\'s when they leave before the answer, so the next account never gets it', () => {
+      newPage().keepClaimFor('a');
+      typeOn(newPage()); // Left before the answer came.
+      const later = newPage();
+      expect(later.keepClaimFor('b')).toBe(true);
+      expect(later.loadClaimProgress()).toBeNull();
+    });
+
+    it.each([[null], ['b']])('it belongs to whoever the answer names (%s)', (account) => {
+      newPage().keepClaimFor('a');
+      const page = newPage();
+      typeOn(page);
+      expect(page.keepClaimFor(account)).toBe(false);
+      expect(newPage().keepClaimFor('b')).toBe(false);
+      expect(newPage().loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+    });
+
+    it('an older claim of another account is not mistaken for it', () => {
+      const first = newPage();
+      first.keepClaimFor('a');
+      typeOn(first);
+      const page = newPage();
+      page.updateClaimProgress({ currentStep: 3 });
+      expect(page.keepClaimFor('b')).toBe(true);
+      expect(page.loadClaimProgress()).toBeNull();
+    });
+  });
 });
 
 it('no screen signs out by itself: one function does, so none can clear work without proof', () => {

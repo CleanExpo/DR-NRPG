@@ -49,8 +49,23 @@ function kept(key: string): string | null {
   }
 }
 
-/** The account this page knows is signed in. Null for a visitor. */
-let signedIn: string | null = null;
+const LAST_ACCOUNT_KEY = 'nrpg-last-account';
+
+/** The account this page was told is signed in, null for a visitor, and undefined until it has been told. */
+let signedIn: string | null | undefined;
+
+/** Work whose owner was guessed, because this page had not been told yet. */
+const guessed = new Set<string>();
+
+/** Until the page is told, the likeliest person is the last one known in this tab. */
+function ownerFor(key: string, from = key): string | null {
+  const owner = ownerOf(from);
+  if (guessed.has(from)) guessed.add(key);
+  if (owner) return owner;
+  if (signedIn !== undefined) return signedIn;
+  guessed.add(key);
+  return kept(LAST_ACCOUNT_KEY);
+}
 
 /** Every piece of work says whose it is, so nobody's work is judged by who used this tab before (UNI-4253). */
 function ownerOf(key: string): string | null {
@@ -76,7 +91,7 @@ export function saveClaimProgress(state: ClaimFormState): void {
         lastUpdatedAt: new Date().toISOString(),
       },
       expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
-      owner: ownerOf(STORAGE_KEY) ?? signedIn,
+      owner: ownerFor(STORAGE_KEY),
     };
 
     keep(STORAGE_KEY, JSON.stringify(wrapper));
@@ -116,7 +131,7 @@ export interface ClaimReceipt {
 }
 
 export function saveClaimReceipt(receipt: ClaimReceipt): void {
-  keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerOf(STORAGE_KEY) ?? signedIn }));
+  keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerFor(RECEIPT_KEY, STORAGE_KEY) }));
 }
 
 export function loadClaimReceipt(): ClaimReceipt | null {
@@ -161,6 +176,7 @@ export function loadClaimProgress(): ClaimFormState | null {
 
 function forget(key: string): void {
   if (typeof window === 'undefined') return;
+  guessed.delete(key);
   inThisPage.delete(key);
   try {
     sessionStorage.removeItem(key);
@@ -180,7 +196,7 @@ const WORK = [STORAGE_KEY, RECEIPT_KEY];
 
 /** Signing out leaves nothing of a claim in this tab for the next person: not the answers, and not the receipt (UNI-4253). */
 export function forgetClaim(): void {
-  WORK.forEach(forget);
+  [...WORK, LAST_ACCOUNT_KEY].forEach(forget);
 }
 
 /**
@@ -189,12 +205,13 @@ export function forgetClaim(): void {
  */
 export function keepClaimFor(account: string | null): boolean {
   signedIn = account;
-  if (!account) return false;
+  if (account) keep(LAST_ACCOUNT_KEY, account);
+  else forget(LAST_ACCOUNT_KEY);
   let removed = false;
   for (const key of WORK) {
-    const owner = ownerOf(key);
+    const owner = guessed.has(key) ? null : ownerOf(key);
     const work = kept(key);
-    if (owner && owner !== account) {
+    if (account && owner && owner !== account) {
       forget(key);
       removed = true;
     } else if (!owner && work) {
@@ -205,6 +222,7 @@ export function keepClaimFor(account: string | null): boolean {
       }
     }
   }
+  guessed.clear();
   return removed;
 }
 
