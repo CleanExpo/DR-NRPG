@@ -346,46 +346,47 @@ it('an enquiry that was changed is never thanked for the earlier one, whatever t
 });
 
 describe.each([
-  ['client', clientSetup, 'clientAnswers'],
-  ['contractor', contractorSetup, 'contractorAnswers'],
-])('%s answers opened in two tabs', (_kind, route, rows) => {
+  ['client', clientSetup, 'clientAnswers', 'serviceTypes', 'budgetRange'],
+  ['contractor', contractorSetup, 'contractorAnswers', 'locations', 'hourlyRate'],
+])('%s answers opened in two tabs', (_kind, route, rows, list, amount) => {
   const opened = '2026-12-01T00:00:00.000Z';
   const stored = () => store.rows[rows][0];
   const save = (answers: object, version = opened) =>
     send(route, answers, { 'x-for-account': 'u1', 'x-opened-version': version });
   beforeEach(() => {
-    store.rows[rows] = [{ id: 'p1', userId: 'u1', locations: ['Ipswich'], hourlyRate: '80', updatedAt: new Date(opened) }];
+    store.rows[rows] = [{ id: 'p1', userId: 'u1', [list]: ['Ipswich'], [amount]: '80', updatedAt: new Date(opened) }];
     store.rows.profiles = [{ id: 'f1', userId: 'u1' }];
   });
 
   it('the older tab never puts old answers back', async () => {
-    expect((await save({ locations: ['Darwin'], hourlyRate: '80' })).status).toBe(200);
+    expect((await save({ [list]: ['Darwin'], [amount]: '80' })).status).toBe(200);
     stored().updatedAt = new Date('2026-12-02T00:00:00.000Z'); // As the real table does on every save.
-    const late = await save({ locations: ['Ipswich'], hourlyRate: '90' });
+    const late = await save({ [list]: ['Ipswich'], [amount]: '90' });
     expect(late).toMatchObject({ status: 409, body: { success: false } });
     expect(late.body.error).toMatch(/changed since you opened this page/);
-    expect(stored()).toMatchObject({ locations: ['Darwin'], hourlyRate: '80' });
+    expect(stored()).toMatchObject({ [list]: ['Darwin'], [amount]: '80' });
   });
 
   it('the same answers sent again after a lost reply are still saved', async () => {
-    const answers = { locations: ['Darwin'], hourlyRate: '80' };
+    const answers = { [list]: ['Darwin'], [amount]: '80' };
     await save(answers);
     stored().updatedAt = new Date('2026-12-02T00:00:00.000Z');
     expect((await save(answers)).status).toBe(200);
   });
 
   it('a page that opened no answers never saves over some that were saved since', async () => {
-    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(409);
-    expect(stored().locations).toEqual(['Ipswich']);
+    expect((await save({ [list]: ['Darwin'] }, 'none')).status).toBe(409);
+    expect(stored()[list]).toEqual(['Ipswich']);
     store.rows[rows] = [];
-    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(200);
-    expect(stored().locations).toEqual(['Darwin']);
-    expect((await save({ locations: ['Darwin'] }, 'none')).status).toBe(200); // The same answers after a lost reply.
+    expect((await save({ [list]: ['Darwin'] }, 'none')).status).toBe(200);
+    expect(stored()[list]).toEqual(['Darwin']);
+    expect((await save({ [list]: ['Darwin'] }, 'none')).status).toBe(200); // The same answers after a lost reply.
   });
 
   it('a version that is not a date saves nothing over what is there', async () => {
-    expect((await save({ locations: ['Darwin'] }, 'undefined')).status).toBe(409);
-    expect(stored().locations).toEqual(['Ipswich']);
+    expect((await save({ [list]: ['Darwin'] }, 'undefined')).status).toBe(409);
+    expect((await save({ [list]: ['Darwin'] }, '')).status).toBe(409);
+    expect(stored()[list]).toEqual(['Ipswich']);
   });
 });
 

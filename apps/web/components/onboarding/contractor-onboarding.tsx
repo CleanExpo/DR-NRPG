@@ -35,7 +35,6 @@ import {
 import { useSeen } from "@/lib/forms/use-seen";
 import { setupProblemText } from '@/lib/forms/save-setup';
 import { THEMES, useTheme } from "@/contexts/ThemeContext";
-import { CertificationCheckoutPanel } from '@/components/payments/certification-checkout-panel';
 
 interface ContractorOnboardingProps {
   /** What is saved now. Without it, finishing would write empty answers over the person's own. */
@@ -471,7 +470,10 @@ export default function ContractorOnboarding({ saved, onComplete, onSkip }: Cont
               ))}
             </div>
 
-            <CertificationCheckoutPanel />
+            {/* No checkout here: it leaves this page, and these answers are not saved yet (UNI-4253). */}
+            <p className="text-center text-gray-300">
+              You need the NRPG certification before you can receive jobs. Once your set-up is saved, you will find it under Growth &amp; Training.
+            </p>
           </div>
         );
 

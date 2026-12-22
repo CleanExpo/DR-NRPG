@@ -104,7 +104,8 @@ function Dashboard() {
       checkOnboardingStatus();
       fetchDashboardData();
     }
-  }, [user, loading, router]);
+    // The session is read again whenever the tab comes back. For the same person nothing is loaded again, or an open form would start over.
+  }, [user?.id, user?.userType, loading, router]);
 
   const checkOnboardingStatus = async () => {
     try {

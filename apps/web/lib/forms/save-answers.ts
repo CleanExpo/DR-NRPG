@@ -26,7 +26,7 @@ export async function saveAnswers<T extends object>(
   openedVersion: string | null,
 ): Promise<T> {
   const rows = table as AnswersTable<T>;
-  if (!openedVersion) return rows.upsert({ where: { userId }, update: answers, create: { userId, ...answers } });
+  if (openedVersion === null) return rows.upsert({ where: { userId }, update: answers, create: { userId, ...answers } });
   if (openedVersion === NONE && !(await rows.findUnique({ where: { userId } }))) {
     return rows.create({ data: { userId, ...answers } });
   }

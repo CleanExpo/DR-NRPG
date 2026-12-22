@@ -8,12 +8,12 @@
 
 ## Overview
 
-The AI-automated claim reporting wizard is a 3-step progressive form that allows homeowners, businesses, and property managers to report disaster damage without phone contact. The wizard features intelligent validation, cross-device persistence, GPS auto-detection, and professional success feedback.
+The AI-automated claim reporting wizard is a 3-step progressive form that allows homeowners, businesses, and property managers to report disaster damage without phone contact. The wizard features intelligent validation, a draft that survives a refresh, GPS auto-detection, and professional success feedback.
 
 ### Key Features
 
 ✅ **Multi-step wizard** with progress tracking
-✅ **Cross-device persistence** via localStorage
+✅ **A draft that survives a refresh**, kept in the browser tab (sessionStorage) for 7 days or until the tab closes
 ✅ **GPS location auto-detection** for mobile users
 ✅ **Real-time validation** with Zod schemas
 ✅ **Photo upload** support (up to 5 photos)
@@ -34,7 +34,9 @@ The AI-automated claim reporting wizard is a 3-step progressive form that allows
 ```
 lib/claim-wizard/
 ├── types.ts                    # Type definitions & Zod schemas
-├── storage.ts                  # localStorage persistence & GPS
+├── storage.ts                  # What is kept in the tab, per person, & GPS
+├── who-is-here.ts              # Whose claim is open
+├── use-kept-claim.ts           # Ties each edit to the claim that its form opened
 └── README.md                   # This file
 
 app/claim/
@@ -54,7 +56,7 @@ app/api/public/claims/
 - **Validation:** Zod + react-hook-form
 - **Forms:** React Hook Form with zodResolver
 - **UI Components:** DesignOS (FormInput, FormSelect, FormTextarea, Button, SuccessState)
-- **Storage:** localStorage (cross-device persistence)
+- **Storage:** sessionStorage (one tab; closing it removes the draft)
 - **Security:** CSP headers, rate limiting, CAPTCHA
 
 ---
@@ -83,7 +85,7 @@ isEmergency: required 'yes' | 'no'
 **UX Features:**
 - Large tap targets (56px height) for emergency context
 - Red alert banner if emergency detected
-- Auto-save to localStorage on next
+- Auto-save in the tab on every change
 - Progress bar (33% complete)
 
 ---
@@ -115,7 +117,7 @@ email: valid email format
 - GPS auto-detection with permission prompt
 - Australian phone number formatting
 - Real-time postcode validation (on blur)
-- Auto-save to localStorage
+- Auto-save in the tab on every change
 - Progress bar (66% complete)
 
 ---
@@ -178,12 +180,12 @@ photoUrls: optional array of strings
 ```mermaid
 User fills Step 1
   → Validates with Zod
-  → Saves to localStorage
+  → Saves in the tab
   → Navigates to Step 2
 
 User fills Step 2
   → Validates with Zod
-  → Saves to localStorage
+  → Saves in the tab
   → Navigates to Step 3
 
 User fills Step 3
@@ -196,23 +198,15 @@ User fills Step 3
   → API calculates priority
   → API matches contractors (mock)
   → API returns claim ID
-  → Clears localStorage
+  → Removes the sent claim from the tab and keeps its receipt
   → Redirects to success page
 ```
 
-### 2. Cross-Device Persistence
+### 2. What the Tab Keeps
 
 ```typescript
-// Save progress (automatic on next/back)
-saveClaimProgress({
-  step1: { ... },
-  step2: { ... },
-  step3: { ... },
-  currentStep: 2,
-  completedSteps: [1],
-  startedAt: '2026-01-02T10:00:00Z',
-  lastUpdatedAt: '2026-01-02T10:05:00Z',
-});
+// Save one change on top of what is stored now. The pages do it through useKeptClaim.
+updateClaimProgress({ step2: { ... }, currentStep: 2 }, referenceOfTheClaimThisFormOpened);
 
 // Load progress (automatic on page load)
 const state = loadClaimProgress();
@@ -443,7 +437,7 @@ async function getCurrentLocation(): Promise<LocationResult> {
 - [ ] Radio buttons toggle correctly
 - [ ] Validation errors show on submit
 - [ ] Emergency alert shows when "Yes, danger"
-- [ ] Progress saves to localStorage
+- [ ] Progress is there after a refresh
 - [ ] Navigation to step 2 works
 
 **Step 2:**
@@ -453,7 +447,7 @@ async function getCurrentLocation(): Promise<LocationResult> {
 - [ ] Email validation
 - [ ] Postcode validation (4 digits)
 - [ ] Back button preserves step 1 data
-- [ ] Progress saves to localStorage
+- [ ] Progress is there after a refresh
 - [ ] Navigation to step 3 works
 
 **Step 3:**
@@ -465,7 +459,7 @@ async function getCurrentLocation(): Promise<LocationResult> {
 - [ ] CAPTCHA verification works
 - [ ] Submit button disabled until CAPTCHA
 - [ ] API submission succeeds
-- [ ] localStorage clears on success
+- [ ] The sent claim leaves the tab on success
 - [ ] Redirects to success page
 
 **Success Page:**
@@ -497,14 +491,7 @@ describe('triageSchema', () => {
   });
 });
 
-// lib/claim-wizard/storage.test.ts
-describe('saveClaimProgress', () => {
-  it('saves to localStorage', () => {
-    const state = { step1: {...}, currentStep: 1 };
-    saveClaimProgress(state);
-    expect(localStorage.getItem('nrpg-claim-wizard-state')).toBeDefined();
-  });
-});
+// What the tab keeps: src/__tests__/forms/claim-drawers.test.tsx
 ```
 
 **Integration Tests:**
@@ -602,10 +589,11 @@ DATABASE_URL=postgresql://...
 
 ### Common Issues
 
-**1. localStorage not persisting**
+**1. The draft is gone**
+- It is kept in one tab only, so another tab or device never has it
 - Check browser privacy settings
 - Verify storage quota not exceeded
-- Check for localStorage disabled in incognito mode
+- Check whether the browser refuses sessionStorage
 
 **2. GPS not detecting**
 - Ensure HTTPS (required for geolocation)
