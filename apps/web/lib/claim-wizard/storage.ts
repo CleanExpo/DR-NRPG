@@ -18,6 +18,7 @@ interface StorageWrapper {
   version: string;
   data: ClaimFormState;
   expiresAt: string;
+  owner: string | null;
 }
 
 const EXPIRY_DAYS = 7; // Claims older than 7 days are auto-deleted
@@ -48,6 +49,19 @@ function kept(key: string): string | null {
   }
 }
 
+/** The account this page knows is signed in. Null for a visitor. */
+let signedIn: string | null = null;
+
+/** Every piece of work says whose it is, so nobody's work is judged by who used this tab before (UNI-4253). */
+function ownerOf(key: string): string | null {
+  try {
+    const owner: unknown = JSON.parse(kept(key) ?? 'null')?.owner;
+    return typeof owner === 'string' ? owner : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Save claim form state
  */
@@ -62,6 +76,7 @@ export function saveClaimProgress(state: ClaimFormState): void {
         lastUpdatedAt: new Date().toISOString(),
       },
       expiresAt: new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+      owner: ownerOf(STORAGE_KEY) ?? signedIn,
     };
 
     keep(STORAGE_KEY, JSON.stringify(wrapper));
@@ -101,7 +116,7 @@ export interface ClaimReceipt {
 }
 
 export function saveClaimReceipt(receipt: ClaimReceipt): void {
-  keep(RECEIPT_KEY, JSON.stringify(receipt));
+  keep(RECEIPT_KEY, JSON.stringify({ ...receipt, owner: ownerOf(STORAGE_KEY) ?? signedIn }));
 }
 
 export function loadClaimReceipt(): ClaimReceipt | null {
@@ -144,43 +159,53 @@ export function loadClaimProgress(): ClaimFormState | null {
   }
 }
 
+function forget(key: string): void {
+  if (typeof window === 'undefined') return;
+  inThisPage.delete(key);
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // This browser refuses storage, so nothing was kept there.
+  }
+}
+
 /**
  * Clear claim form state
  */
 export function clearClaimProgress(): void {
-  if (typeof window === 'undefined') return;
-
-  inThisPage.delete(STORAGE_KEY);
-  try {
-    sessionStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
-    console.error('Failed to clear claim progress:', error);
-  }
+  forget(STORAGE_KEY);
 }
 
-const OWNER_KEY = 'nrpg-claim-owner';
+const WORK = [STORAGE_KEY, RECEIPT_KEY];
 
 /** Signing out leaves nothing of a claim in this tab for the next person: not the answers, and not the receipt (UNI-4253). */
 export function forgetClaim(): void {
-  if (typeof window === 'undefined') return;
-  clearClaimProgress();
-  for (const key of [RECEIPT_KEY, OWNER_KEY]) {
-    inThisPage.delete(key);
-    try {
-      sessionStorage.removeItem(key);
-    } catch {
-      // This browser refuses storage, so nothing was kept there.
-    }
-  }
+  WORK.forEach(forget);
 }
 
-/** Called for whoever is signed in. A claim begun before signing in stays; one from another account goes, and this says so. */
-export function keepClaimFor(account: string): boolean {
-  const owner = kept(OWNER_KEY);
-  if (owner === account) return false;
-  if (owner) forgetClaim();
-  keep(OWNER_KEY, account);
-  return owner !== null;
+/**
+ * Called whenever this page learns who is signed in, or that nobody is. Work begun as a visitor becomes theirs. Work that
+ * another account owns goes, and this says so.
+ */
+export function keepClaimFor(account: string | null): boolean {
+  signedIn = account;
+  if (!account) return false;
+  let removed = false;
+  for (const key of WORK) {
+    const owner = ownerOf(key);
+    const work = kept(key);
+    if (owner && owner !== account) {
+      forget(key);
+      removed = true;
+    } else if (!owner && work) {
+      try {
+        keep(key, JSON.stringify({ ...JSON.parse(work), owner: account }));
+      } catch {
+        // Not something this app wrote. Reading it already gives nothing.
+      }
+    }
+  }
+  return removed;
 }
 
 /**

@@ -431,6 +431,31 @@ test('J5 client another account opens in a second tab: the open claim starts aga
   await expect(page.locator('#property-address')).toHaveValue('');
 });
 
+test('J5 client signed out in another tab: a claim then begun as a visitor is kept by whoever signs in', async ({ page, context, unique }) => {
+  const [first, second] = [`j5a-${unique}@example.test`, `j5b-${unique}@example.test`];
+  await createAccount(page, first, firstPassword(unique));
+  await createAccount(page, second, firstPassword(unique));
+  await signIn(page, first, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  const other = await context.newPage();
+  await other.goto('/dashboard/client');
+  await expect(other.getByRole('heading', { name: /Welcome back, Bart/ })).toBeVisible();
+  const reject = other.getByRole('button', { name: 'Reject All' });
+  if (await reject.isVisible()) await reject.click();
+  const out = other.getByRole('button', { name: 'Sign out' }).filter({ visible: true });
+  if ((await out.count()) === 0) await other.getByRole('button', { name: 'Open menu' }).click();
+  await out.click();
+  await expect(other).toHaveURL(/\/login/);
+
+  await page.bringToFront();
+  await startClaim(page);
+  await page.locator('#property-address').fill('77 Visitor Lane');
+  await signIn(page, second, firstPassword(unique));
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto('/claim/step-2');
+  await expect(page.locator('#property-address')).toHaveValue('77 Visitor Lane');
+});
+
 test('J5 client on a shared computer: signing out leaves nothing of an unfinished claim', async ({ page, unique }) => {
   const email = `j5-${unique}@example.test`;
   await createAccount(page, email, firstPassword(unique));

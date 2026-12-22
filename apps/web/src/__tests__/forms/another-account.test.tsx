@@ -20,7 +20,7 @@ jest.mock('next-auth/react', () => ({ signOut: jest.fn(async () => undefined) })
 jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/components/onboarding/contractor-onboarding', () => ({
   __esModule: true,
-  default: ({ saved, onComplete }: any) => {
+  default: function SetUpForm({ saved, onComplete }: any) {
     const { useState } = jest.requireActual('react');
     const [area] = useState(saved?.locations?.[0] ?? 'blank');
     return (
@@ -39,6 +39,7 @@ beforeEach(() => {
   mockUser = { id: 'a' };
   sessionStorage.clear();
   forgetClaim();
+  keepClaimFor(null);
   jest.spyOn(console, 'error').mockImplementation(() => {});
   answers = { a: { userId: 'a', locations: ['Area for A'] }, b: { userId: 'b', locations: ['Area for B'] } };
   global.fetch = jest.fn(async (_url: string, init?: RequestInit) => {
@@ -85,13 +86,18 @@ describe('a claim being written', () => {
 
   it('is gone after signing out, with its receipt', async () => {
     type();
-    await pressSignOut({ ok: true, json: async () => null });
+    await pressSignOut({ ok: true, json: async () => ({}) });
     expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
   });
 
-  it.each([
+  it.each<[string, object, RegExp]>([
     ['the account is still open', { ok: true, json: async () => ({ user: { id: 'a' } }) }, /still signed in/],
     ['nobody can say', { ok: false, status: 503 }, /could not confirm that you are signed out/],
+    ...[{ error: 'unavailable' }, { user: {} }, { user: null }, [1], null, 'ok'].map((body): [string, object, RegExp] => [
+      `the reply is ${JSON.stringify(body)}`,
+      { ok: true, json: async () => body },
+      /could not confirm that you are signed out/,
+    ]),
   ])('stays when %s, and the page says which', async (_name, reply, words) => {
     type();
     await pressSignOut(reply);
@@ -113,6 +119,27 @@ describe('a claim being written', () => {
     expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
     expect(keepClaimFor('b')).toBe(true);
     expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+  });
+
+  it('a visitor who starts a claim where somebody else was signed in keeps it when they sign in', () => {
+    keepClaimFor('a'); // Signed in here, with no claim open.
+    keepClaimFor(null); // Signed out in another tab.
+    type();
+    expect(keepClaimFor('b')).toBe(false);
+    expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+    expect(loadClaimReceipt()?.reference).toBe('C0123456789ABCDE');
+    expect(keepClaimFor('c')).toBe(true); // It is b's now.
+    expect([loadClaimProgress(), loadClaimReceipt()]).toEqual([null, null]);
+  });
+
+  it('a claim an account began stays its own after the session ends, whoever adds to it', () => {
+    keepClaimFor('a');
+    type();
+    keepClaimFor(null);
+    updateClaimProgress({ currentStep: 3 });
+    expect(loadClaimProgress()?.step2?.propertyAddress).toBe('42 Test Property');
+    expect(keepClaimFor('b')).toBe(true);
+    expect(loadClaimProgress()).toBeNull();
   });
 });
 
