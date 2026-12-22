@@ -8,9 +8,11 @@ Screens: desktop, tablet and phone.
 | J2 report damage | property owner | `/claim/step-1` | the claim is saved once, with every answer; the reference on the screen is the record's own id | a contractor search is queued once; an email carries the same reference |
 | J3 open an account | client | `/signup` | one account, the set-up answers are stored, the dashboard opens and still opens after a refresh | a welcome email; the set-up checklist counts the answers |
 | J4 open an account | contractor | `/signup` | one account and one contractor profile; the email address is confirmed through the emailed link | the contractor dashboard opens |
-| J5 sign in, sign out, reset the password | client and contractor | `/login` | the right dashboard opens; after signing out it is closed; the emailed link sets a new password once | the old password stops working |
+| J5 sign in, sign out, reset the password | client | `/login` | the client dashboard opens; after signing out it is closed; the emailed link sets a new password once | the old password stops working |
+| J6 sign in, sign out, confirm the address | contractor | `/login` | the contractor dashboard opens; after signing out it is closed; an old confirmation link is explained and a new one works | the address is confirmed |
 
-Lane B counts the contractor half of J5 as J6.
+The password reset was walked for a client only. A contractor uses the same page and the same route. The specs in
+`apps/web/e2e/journeys` name the J6 tests "J5 contractor".
 
 ## What the journeys were also tried with
 

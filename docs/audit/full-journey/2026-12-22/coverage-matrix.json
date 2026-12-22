@@ -5,7 +5,7 @@
     "sha": "24414e30c4756d3af03317ce4830c33e331f73c7",
     "sha_source": "GitHub deployments list for the production environment, read 22/12/2026 19:47 AEST"
   },
-  "walked_commit": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+  "walked_commit": "47fa4291bd3109f26de47138e1a15b22e63a0602",
   "environment": "local",
   "lane_b": "Codex, in place of Cursor",
   "journeys": [
@@ -38,7 +38,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -60,7 +60,7 @@
         },
         "cursor": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -118,7 +118,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -140,7 +140,7 @@
         },
         "cursor": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -192,7 +192,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -214,7 +214,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -272,7 +272,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -294,7 +294,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -340,7 +340,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -362,7 +362,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -408,7 +408,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -430,7 +430,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "d0a7f39cf5324f8f61f937d399f058cb81c59ac1",
+          "sha": "47fa4291bd3109f26de47138e1a15b22e63a0602",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
