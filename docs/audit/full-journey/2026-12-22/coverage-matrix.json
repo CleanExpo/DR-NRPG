@@ -5,7 +5,7 @@
     "sha": "24414e30c4756d3af03317ce4830c33e331f73c7",
     "sha_source": "GitHub deployments list for the production environment, read 22/12/2026 19:47 AEST"
   },
-  "walked_commit": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+  "walked_commit": "6bf698badb0acab2056823159953d446207ee33e",
   "environment": "local",
   "lane_b": "Codex, in place of Cursor",
   "journeys": [
@@ -38,7 +38,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -60,7 +60,7 @@
         },
         "cursor": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -118,7 +118,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -140,7 +140,7 @@
         },
         "cursor": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -192,7 +192,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -214,7 +214,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -272,7 +272,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -294,7 +294,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -340,7 +340,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -362,7 +362,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -408,7 +408,7 @@
       "verdicts": {
         "claude": {
           "result": "PASS",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -430,7 +430,7 @@
         },
         "cursor": {
           "result": "FAIL",
-          "sha": "4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8",
+          "sha": "6bf698badb0acab2056823159953d446207ee33e",
           "url": "http://127.0.0.1:3028",
           "environment": "local",
           "evidence": [
@@ -628,6 +628,20 @@
       "codex": "it opens the client questions, and a failed read shows blank set-up",
       "outcome": "Codex was right. The page is the contractor form, filled from the saved answers.",
       "resolved_by": "apps/web/e2e/journeys/account.spec.ts"
+    },
+    {
+      "journey": "J2 and J4",
+      "claude": "an unfinished claim is safe because it carries its owner's name",
+      "codex": "a late or missing answer about who is signed in can still remove it or show it",
+      "outcome": "Codex was right. Each person's claim now has a place of its own in the tab, and a change of account deletes nothing.",
+      "resolved_by": "apps/web/src/__tests__/forms/claim-drawers.test.tsx"
+    },
+    {
+      "journey": "J4",
+      "claude": "the last set-up step is safe to use",
+      "codex": "its checkout button leaves the page with the answers unsaved",
+      "outcome": "Codex was right. The purchase is offered on the training page only.",
+      "resolved_by": "apps/web/src/__tests__/forms/setup-stays-open.test.tsx"
     }
   ],
   "blocked_external": [

@@ -15,7 +15,8 @@ email yet. A local pass is never a live pass.
 | Sends a form while the database falters | The page could say "not saved" about something that was saved | It says that it could not confirm, and that sending again is safe |
 | Changes a set-up answer during a slow save | The change was lost without a word | The answers hold still until the save has answered |
 | Is a contractor with a travel limit saved earlier | It was asked for in miles | It is still shown in miles, and new answers are in kilometres |
-| Shares a computer | An unfinished claim stayed in the browser for the next person | Signing out removes it from that tab, and only the person who sent a claim sees its receipt |
+| Shares a computer | An unfinished claim stayed in the browser for the next person | Each person's claim has a place of its own in the tab. Nobody else sees it, signing out removes it, and only the person who sent a claim sees its receipt |
+| Is a contractor on the last set-up question | A purchase button led away from the page, and the answers were lost | The purchase is on the training page, and the form says so |
 | Fails to sign out | The dashboard could wipe the warning and look finished | The warning stays until the person is signed out |
 | Is in danger | The advice to call 000 was off the screen on a phone | It appears beside the answer that was just given |
 | Uses a browser that refuses storage | Every page of the site broke | The site works, and a claim can be sent |
@@ -24,7 +25,7 @@ On main, all 43 desktop checks in the first version of these journeys failed.
 
 ## What the two auditors found on this branch
 
-Every check of both auditors passes. A pass from Codex also needs a good picture, and it passed **49 of 72 screens**. The other
+Every check of both auditors passes on the commit named in `coverage-matrix.md` (174 and 72 checks, and 3,171 unit tests). A pass from Codex also needs a good picture, and it passed **49 of 72 screens**. The other
 23 show two faults that are still open on UNI-4259: the client dashboard stays dark after a person chooses Light, and the
 round chat buttons cover part of the dashboards. Journeys with such a screen are marked NOT PROVEN in `coverage-matrix.md`.
 
@@ -41,6 +42,8 @@ round chat buttons cover part of the dashboards. Journeys with such a screen are
 7. **Notifications never load.** The page now says so in place of "No notifications" (UNI-4259).
 
 ## What a merge changes
+
+A visitor who is half way through a claim at the moment of the release starts again, because the draft is now kept in another place.
 
 A public claim will queue a contractor search for the first time. The go-live switch and the compliance checks still decide who
 is contacted, and they are unchanged. There is no database change in this branch.

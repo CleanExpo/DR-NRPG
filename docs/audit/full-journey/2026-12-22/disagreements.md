@@ -24,5 +24,7 @@ its own logs and pictures and read the code.
 | J2 | A late reply can take the person to the confirmation. | Not when they are writing something on another page, or somebody else has signed in. | Codex was right. They stay where they are, and only the person who sent the claim sees its receipt. |
 | J3, J4 | A set-up record with one good answer in it can be shown. | Half a record would be saved over the real answers. | Codex was right. Only a whole record is read. |
 | J3 | A repeated sign-up may say "Account created!". | Not when it only opened an older account. | Codex was right. It says "You are signed in". |
+| J2, J4 | An unfinished claim is safe because it carries its owner's name. | A late or missing answer about who is signed in can still remove it or show it. | Codex was right. Each person's claim has a place of its own in the tab, and a change of account deletes nothing. |
+| J4 | The last set-up step is safe to use. | Its checkout button leaves the page with the answers unsaved. | Codex was right. The purchase is offered on the training page only. |
 
 Codex was right, or partly right, in every row. Its strongest finds came from reading what happens after the page says yes.

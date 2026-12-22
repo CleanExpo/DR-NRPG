@@ -1,6 +1,6 @@
 # Coverage: NRPG, 22/12/2026
 
-Commit walked: `4389c8cf4fa2dbfbae2e88c653c069d81b4fe4b8`, a production build on a MacBook. **Nothing here has been proven on the live site.**
+Commit walked: `6bf698badb0acab2056823159953d446207ee33e`, a production build on a MacBook. **Nothing here has been proven on the live site.**
 
 Each number is checks passed out of checks run.
 
