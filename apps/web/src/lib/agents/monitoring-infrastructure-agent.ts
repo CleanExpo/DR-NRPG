@@ -14,7 +14,7 @@ export class MonitoringInfrastructureAgent {
       prompt: `Deploy Prometheus (metrics), Grafana (dashboards), create dashboards (API times, errors, DB perf), configure alerts (Slack, PagerDuty), log aggregation (CloudWatch/ELK), distributed tracing (OpenTelemetry), health checks, runbooks.`,
       tools: ['Bash', 'Write'],
       skills: ['phase23-infrastructure', 'deployment-procedures'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 }

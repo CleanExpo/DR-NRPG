@@ -55,7 +55,7 @@ var GeminiImageService = /** @class */ (function () {
         // Nano Banana Pro = Gemini 3 Pro Preview with native image generation
         // Supports 2K/4K generation, advanced camera control, text rendering
         this.model = genAI.getGenerativeModel({
-            model: 'gemini-2.0-flash-exp', // Updated model with image generation
+            model: 'gemini-3.1-flash-image', // replaces the shut-down 2.0 Flash experimental model
             generationConfig: {
                 responseModalities: ['Text', 'Image'],
                 temperature: 0.4,

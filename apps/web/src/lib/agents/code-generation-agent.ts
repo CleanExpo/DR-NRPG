@@ -238,23 +238,23 @@ export class CodeGenerationAgent {
     this.subagents = {
       specParser: new Agent({
         ...specParserAgent,
-        model: 'claude-sonnet-4-5'
+        model: 'claude-sonnet-5-5'
       }),
       codeGenerator: new Agent({
         ...codeGeneratorAgent,
-        model: 'claude-sonnet-4-5'
+        model: 'claude-sonnet-5-5'
       }),
       migrationCreator: new Agent({
         ...migrationCreatorAgent,
-        model: 'claude-sonnet-4-5'
+        model: 'claude-sonnet-5-5'
       }),
       testGenerator: new Agent({
         ...testGeneratorAgent,
-        model: 'claude-sonnet-4-5'
+        model: 'claude-sonnet-5-5'
       }),
       docUpdater: new Agent({
         ...docUpdaterAgent,
-        model: 'claude-sonnet-4-5'
+        model: 'claude-sonnet-5-5'
       })
     }
 
@@ -290,7 +290,7 @@ Always maintain high code quality and follow all project standards.
         preToolUse: this.preToolUseHook.bind(this),
         postToolUse: this.postToolUseHook.bind(this)
       },
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

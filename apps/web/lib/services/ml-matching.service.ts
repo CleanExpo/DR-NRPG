@@ -11,6 +11,7 @@
 import { prisma } from '@/lib/prisma';
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // Types and Interfaces
@@ -808,7 +809,7 @@ Return ONLY valid JSON.`;
     ]);
 
     const content =
-      typeof response.content === 'string' ? response.content : '';
+      messageText(response);
     const jsonMatch = content.match(/\{[\s\S]*\}/);
 
     if (jsonMatch) {

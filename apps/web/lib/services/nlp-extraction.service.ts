@@ -12,6 +12,7 @@
 
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // Types and Interfaces
@@ -446,7 +447,7 @@ Extract and return:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
     const jsonMatch = content.match(/\{[\s\S]*\}/);
 
     if (jsonMatch) {
@@ -605,9 +606,7 @@ Provide ONLY the English translation, nothing else.`;
       new HumanMessage(prompt),
     ]);
 
-    const translatedText = typeof response.content === 'string'
-      ? response.content.trim()
-      : text;
+    const translatedText = messageText(response).trim() || text;
 
     return {
       originalText: text,
@@ -662,7 +661,7 @@ Extract and return ONLY valid JSON:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
     const jsonMatch = content.match(/\{[\s\S]*\}/);
 
     if (jsonMatch) {

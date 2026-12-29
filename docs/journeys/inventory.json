@@ -1,0 +1,6127 @@
+{
+ "schema": "full-journey-audit/inventory/1",
+ "repo": "DR-NRPG",
+ "apps": [
+  {
+   "app": "apps/web",
+   "counts": {
+    "pages": 255,
+    "api_routes": 383,
+    "form_files": 74,
+    "placeholder_leads": 159,
+    "orphan_page_leads": 60,
+    "roles": 4,
+    "integrations": 11
+   },
+   "roles": [
+    "ADMIN_STAFF",
+    "MANAGER",
+    "OWNER",
+    "TECHNICIAN"
+   ],
+   "role_enums": {
+    "WorkspaceMemberRole": [
+     "OWNER",
+     "MANAGER",
+     "TECHNICIAN",
+     "ADMIN_STAFF"
+    ]
+   },
+   "role_check_leads": [
+    "ADMIN",
+    "CONTRACTOR",
+    "OWNER",
+    "SUPER_ADMIN",
+    "USER",
+    "admin",
+    "assistant",
+    "contractor",
+    "customer",
+    "user"
+   ],
+   "integrations": {
+    "stripe": [
+     "apps/web/package.json",
+     "apps/web/src/lib/services/contractor-eligibility.service.ts",
+     "apps/web/src/lib/stripe/index.ts",
+     "apps/web/app/api/contractor/stripe/connect/status/route.ts",
+     "apps/web/app/api/realtime/billing/checkout/route.ts",
+     "apps/web/app/api/realtime/billing/portal/route.ts",
+     "apps/web/app/api/realtime/subscription/route.ts",
+     "apps/web/app/api/stripe/webhook/route.ts",
+     "apps/web/app/api/health/route.ts",
+     "apps/web/app/api/store/checkout/route.ts",
+     "apps/web/app/api/client/onboarding/payment/route.ts",
+     "apps/web/app/api/webhooks/stripe/tenant/route.ts",
+     "apps/web/app/api/webhooks/stripe/connect/route.ts",
+     "apps/web/app/api/webhooks/stripe/realtime/route.ts",
+     "apps/web/app/api/webhooks/stripe/payments/route.ts",
+     "apps/web/app/api/webhooks/stripe/subscription/route.ts",
+     "apps/web/app/api/subscription/checkout/route.ts",
+     "apps/web/app/api/subscription/upgrade/route.ts",
+     "apps/web/scripts/test-stripe-tenant-billing.ts",
+     "apps/web/scripts/verify-stripe-config.ts",
+     "apps/web/lib/stripe/subscription.ts",
+     "apps/web/lib/stripe/tenant-subscription.ts",
+     "apps/web/lib/payments/booking-payment.ts",
+     "apps/web/lib/payments/reconciliation.ts",
+     "apps/web/lib/payments/refund-handler.ts"
+    ],
+    "sms_voice": [
+     "apps/web/src/lib/notifications/sms-service.ts"
+    ],
+    "supabase": [
+     "apps/web/hooks/useAdminRealtimeJobs.ts",
+     "apps/web/hooks/useRealtimeConnection.ts",
+     "apps/web/app/api/admin/jobs/[id]/reassign/route.ts",
+     "apps/web/app/api/realtime/jobs/[id]/location/route.ts",
+     "apps/web/app/api/realtime/jobs/[id]/call/route.ts",
+     "apps/web/app/api/realtime/jobs/[id]/call/signal/route.ts",
+     "apps/web/app/api/realtime/jobs/[id]/messages/route.ts",
+     "apps/web/lib/supabase/server.ts",
+     "apps/web/lib/supabase/client.ts",
+     "apps/web/lib/realtime/supabase-realtime.ts",
+     "apps/web/lib/storage/cloud-storage.ts"
+    ],
+    "prisma": [
+     "apps/web/types/next-auth.d.ts",
+     "apps/web/prisma/seed.ts",
+     "apps/web/prisma/seed-admin-preferences.ts",
+     "apps/web/src/services/inspection/jurisdiction-rules.service.ts",
+     "apps/web/src/services/inspection/inspection-report.service.ts",
+     "apps/web/src/services/inspection/iicrc-standards.service.ts",
+     "apps/web/src/services/inspection/cost-estimation.service.ts",
+     "apps/web/src/services/inspection/pricing-database.service.ts",
+     "apps/web/src/app/api/inspection-reports/route.ts",
+     "apps/web/src/app/api/inspection-reports/[id]/route.ts",
+     "apps/web/src/app/api/inspection-reports/[id]/compliance/route.ts",
+     "apps/web/src/app/api/inspection-reports/[id]/transition/route.ts",
+     "apps/web/src/app/api/inspection-reports/[id]/pdf/route.ts",
+     "apps/web/src/app/api/training/modules/route.ts",
+     "apps/web/src/app/api/training/modules/[moduleId]/start/route.ts",
+     "apps/web/src/app/api/training/modules/[moduleId]/complete/route.ts",
+     "apps/web/src/app/api/public/contractor-inquiry/route.ts",
+     "apps/web/src/app/api/health/route.ts",
+     "apps/web/src/__tests__/fixtures/test-data.ts",
+     "apps/web/src/lib/prisma.ts",
+     "apps/web/src/lib/preference-service.ts",
+     "apps/web/src/lib/contractor-onboarding-service.ts",
+     "apps/web/src/lib/search-dominance/jobs/rank-tracking-job.ts",
+     "apps/web/src/lib/search-dominance/jobs/dominance-aggregation-job.ts",
+     "apps/web/src/lib/search-dominance/jobs/competitor-snapshot-job.ts",
+     "apps/web/src/lib/search-dominance/jobs/traffic-sync-job.ts",
+     "apps/web/src/lib/search-dominance/intelligence/blue-ocean-detector.ts",
+     "apps/web/src/lib/crm/business-rules.service.ts",
+     "apps/web/src/lib/crm/task.service.ts",
+     "apps/web/src/lib/crm/opportunity.service.ts",
+     "apps/web/src/lib/crm/business-rules-monitor.service.ts",
+     "apps/web/src/lib/crm/activity.service.ts",
+     "apps/web/src/lib/crm/lead-bridge.ts",
+     "apps/web/src/lib/crm/customer-lifecycle.service.ts",
+     "apps/web/src/lib/agents/agent-orchestrator.ts",
+     "apps/web/src/lib/agents/ceo-oversight-agent.ts",
+     "apps/web/src/lib/cache/message-cache.ts",
+     "apps/web/src/lib/services/client-onboarding-analytics.service.ts",
+     "apps/web/src/lib/services/contractor-eligibility.service.ts",
+     "apps/web/src/lib/services/workspace.service.ts"
+    ],
+    "ai_llm": [
+     "apps/web/scripts/test-gpt52.ts",
+     "apps/web/lib/services/ai-image-enhancement.service.ts"
+    ],
+    "pdf": [
+     "apps/web/src/services/inspection/pdf-generation.service.ts",
+     "apps/web/app/dashboard/reports/page.tsx",
+     "apps/web/lib/legal/ica-pdf.ts",
+     "apps/web/lib/invoicing/pdf-generator.ts",
+     "apps/web/lib/diagrams/proposal-pdf.ts",
+     "apps/web/lib/pdf/certificate-generator.ts"
+    ],
+    "analytics": [
+     "apps/web/src/app/layout.tsx",
+     "apps/web/app/layout.tsx"
+    ],
+    "monitoring": [
+     "apps/web/next.config.mjs",
+     "apps/web/sentry.client.config.ts",
+     "apps/web/instrumentation.ts",
+     "apps/web/sentry.edge.config.ts",
+     "apps/web/sentry.server.config.ts",
+     "apps/web/components/errors/ErrorBoundary.tsx",
+     "apps/web/src/lib/monitoring/sentry-config.ts",
+     "apps/web/app/global-error.tsx",
+     "apps/web/app/api/landing/waitlist/route.ts",
+     "apps/web/lib/api-errors.ts",
+     "apps/web/lib/observability/sentry-config.ts"
+    ],
+    "accounting": [
+     "apps/web/next.config.mjs",
+     "apps/web/package.json",
+     "apps/web/prisma/schema.prisma",
+     "apps/web/components/dashboard/XeroWidget.tsx",
+     "apps/web/app/api/xero/auth/route.ts",
+     "apps/web/app/api/xero/invoices/route.ts",
+     "apps/web/app/api/xero/disconnect/route.ts",
+     "apps/web/app/api/xero/financials/route.ts",
+     "apps/web/app/api/xero/callback/route.ts",
+     "apps/web/app/api/xero/overdue/route.ts",
+     "apps/web/app/api/webhooks/xero/route.ts",
+     "apps/web/app/api/webhooks/stripe/payments/route.ts",
+     "apps/web/app/dashboard/admin/financials/page.tsx",
+     "apps/web/app/(public)/directory/page.tsx",
+     "apps/web/lib/env.ts",
+     "apps/web/lib/xero/sync.ts",
+     "apps/web/lib/xero/client.ts",
+     "apps/web/lib/connections/status.ts"
+    ],
+    "auth": [
+     "apps/web/middleware.ts",
+     "apps/web/components/providers/AppProviders.tsx",
+     "apps/web/components/contractor/layouts/ContractorHeader.tsx",
+     "apps/web/components/chat/enhanced-chat-widget.tsx",
+     "apps/web/src/hooks/useMessageEditing.ts",
+     "apps/web/src/hooks/useMessageReactions.ts",
+     "apps/web/src/hooks/useSocket.ts",
+     "apps/web/src/hooks/useTypingIndicators.ts",
+     "apps/web/src/hooks/useReadReceipts.ts",
+     "apps/web/src/hooks/useMessageThreads.ts",
+     "apps/web/src/hooks/useNotificationPreferences.ts",
+     "apps/web/src/hooks/usePresence.ts",
+     "apps/web/src/hooks/useRealtimeAnalytics.ts",
+     "apps/web/src/hooks/useCall.ts",
+     "apps/web/src/design-system/hooks/useBrandTheme.ts",
+     "apps/web/src/lib/auth/index.ts",
+     "apps/web/src/lib/middleware/rate-limit-middleware.ts",
+     "apps/web/hooks/useJobCall.ts",
+     "apps/web/app/hall/enquiry/page.tsx",
+     "apps/web/app/hall/view/[[...path]]/route.ts",
+     "apps/web/app/(contractor)/portal/page.tsx",
+     "apps/web/app/contractor/[id]/layout.tsx",
+     "apps/web/app/api/admin/leads/route.ts",
+     "apps/web/app/api/admin/webhooks/events/route.ts",
+     "apps/web/app/api/admin/ai-enhancement/jobs/route.ts",
+     "apps/web/app/api/admin/ai-enhancement/stats/route.ts",
+     "apps/web/app/api/admin/ai-enhancement/images/route.ts",
+     "apps/web/app/api/admin/ai-enhancement/images/[photoId]/route.ts",
+     "apps/web/app/api/hall/enquiries/route.ts",
+     "apps/web/app/api/auth/[...nextauth]/route.ts",
+     "apps/web/app/login/page.tsx",
+     "apps/web/app/dashboard/layout.tsx",
+     "apps/web/app/dashboard/admin/financials/page.tsx",
+     "apps/web/app/dashboard/admin/contractor-verification/page.tsx",
+     "apps/web/app/dashboard/admin/ai-monitoring/page.tsx",
+     "apps/web/app/dashboard/admin/ai-enhancement/page.tsx",
+     "apps/web/app/dashboard/admin/security/page.tsx",
+     "apps/web/app/dashboard/admin/analytics/page.tsx",
+     "apps/web/app/dashboard/admin/analytics/geographic/page.tsx",
+     "apps/web/app/dashboard/admin/analytics/trends/page.tsx"
+    ],
+    "storage": [
+     "apps/web/lib/storage/cloud-storage.ts"
+    ]
+   },
+   "pages": [
+    {
+     "route": "/",
+     "file": "apps/web/app/(public)/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/[city]",
+     "file": "apps/web/app/[city]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/[city]/[service]",
+     "file": "apps/web/app/[city]/[service]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/[city]/area/[suburb]",
+     "file": "apps/web/app/[city]/area/[suburb]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/[city]/area/[suburb]/[service]",
+     "file": "apps/web/app/[city]/area/[suburb]/[service]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/about",
+     "file": "apps/web/app/about/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/admin/gbp-dashboard",
+     "file": "apps/web/app/admin/gbp-dashboard/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/admin/leads",
+     "file": "apps/web/app/admin/leads/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/admin/webhooks",
+     "file": "apps/web/app/(dashboard)/admin/webhooks/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/auth/2fa",
+     "file": "apps/web/app/auth/2fa/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/auth/reset-password",
+     "file": "apps/web/app/auth/reset-password/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/auth/verify-email",
+     "file": "apps/web/app/auth/verify-email/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/case-studies",
+     "file": "apps/web/app/case-studies/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/case-studies/[slug]",
+     "file": "apps/web/app/case-studies/[slug]/page.tsx",
+     "buttons": 1,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/certifications",
+     "file": "apps/web/app/certifications/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/claim/step-1",
+     "file": "apps/web/app/claim/step-1/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/claim/step-2",
+     "file": "apps/web/app/claim/step-2/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/claim/step-3",
+     "file": "apps/web/app/claim/step-3/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/claim/success",
+     "file": "apps/web/app/claim/success/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/code-of-conduct",
+     "file": "apps/web/app/(contractor)/code-of-conduct/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/community",
+     "file": "apps/web/app/(public)/community/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/contact",
+     "file": "apps/web/app/contact/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/contractor-agreement",
+     "file": "apps/web/app/(contractor)/contractor-agreement/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/contractor-terms",
+     "file": "apps/web/app/contractor-terms/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/contractor/[id]",
+     "file": "apps/web/app/contractor/[id]/page.tsx",
+     "buttons": 6,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/contractors",
+     "file": "apps/web/app/contractors/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/contractors/[id]",
+     "file": "apps/web/app/contractors/[id]/page.tsx",
+     "buttons": 2,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/contractors/directory",
+     "file": "apps/web/app/contractors/directory/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/contractors/join",
+     "file": "apps/web/app/contractors/join/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/cookie-policy",
+     "file": "apps/web/app/cookie-policy/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/cost-estimate",
+     "file": "apps/web/app/cost-estimate/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/cyclone-alfred-queensland-2025",
+     "file": "apps/web/app/(public)/cyclone-alfred-queensland-2025/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/cyclone-maila-queensland-2026",
+     "file": "apps/web/app/(public)/cyclone-maila-queensland-2026/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/cyclone-narelle-western-australia-2026",
+     "file": "apps/web/app/(public)/cyclone-narelle-western-australia-2026/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard",
+     "file": "apps/web/app/dashboard/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin",
+     "file": "apps/web/app/dashboard/admin/page.tsx",
+     "buttons": 48,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/ai-enhancement",
+     "file": "apps/web/app/dashboard/admin/ai-enhancement/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/ai-monitoring",
+     "file": "apps/web/app/dashboard/admin/ai-monitoring/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics",
+     "file": "apps/web/app/dashboard/admin/analytics/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/analytics/benchmarks",
+     "file": "apps/web/app/dashboard/admin/analytics/benchmarks/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/builder",
+     "file": "apps/web/app/dashboard/admin/analytics/builder/page.tsx",
+     "buttons": 7,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/client-onboarding",
+     "file": "apps/web/app/dashboard/admin/analytics/client-onboarding/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/comparison",
+     "file": "apps/web/app/dashboard/admin/analytics/comparison/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/exports",
+     "file": "apps/web/app/dashboard/admin/analytics/exports/page.tsx",
+     "buttons": 8,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/analytics/forecasts",
+     "file": "apps/web/app/dashboard/admin/analytics/forecasts/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/geographic",
+     "file": "apps/web/app/dashboard/admin/analytics/geographic/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/analytics/trends",
+     "file": "apps/web/app/dashboard/admin/analytics/trends/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/beta",
+     "file": "apps/web/app/dashboard/admin/beta/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/beta/[id]",
+     "file": "apps/web/app/dashboard/admin/beta/[id]/page.tsx",
+     "buttons": 7,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/claims",
+     "file": "apps/web/app/dashboard/admin/claims/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/claims/[claimId]",
+     "file": "apps/web/app/dashboard/admin/claims/[claimId]/page.tsx",
+     "buttons": 3,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/competitors",
+     "file": "apps/web/app/dashboard/admin/competitors/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/contractor-verification",
+     "file": "apps/web/app/dashboard/admin/contractor-verification/page.tsx",
+     "buttons": 13,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/contractors",
+     "file": "apps/web/app/dashboard/admin/contractors/page.tsx",
+     "buttons": 13,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/contractors/directory",
+     "file": "apps/web/app/dashboard/admin/contractors/directory/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/contractors/verification",
+     "file": "apps/web/app/dashboard/admin/contractors/verification/page.tsx",
+     "buttons": 7,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/financials",
+     "file": "apps/web/app/dashboard/admin/financials/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/jobs/live",
+     "file": "apps/web/app/dashboard/admin/jobs/live/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/onboarding",
+     "file": "apps/web/app/dashboard/admin/onboarding/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/preferences",
+     "file": "apps/web/app/dashboard/admin/preferences/page.tsx",
+     "buttons": 11,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/search-dominance",
+     "file": "apps/web/app/dashboard/admin/search-dominance/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/admin/security",
+     "file": "apps/web/app/dashboard/admin/security/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/admin/tenants",
+     "file": "apps/web/app/dashboard/admin/tenants/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/analytics",
+     "file": "apps/web/app/dashboard/analytics/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/claims",
+     "file": "apps/web/app/dashboard/claims/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/claims/[claimId]",
+     "file": "apps/web/app/dashboard/claims/[claimId]/page.tsx",
+     "buttons": 10,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client",
+     "file": "apps/web/app/dashboard/client/page.tsx",
+     "buttons": 40,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/analytics",
+     "file": "apps/web/app/dashboard/client/analytics/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/client/analytics/spending",
+     "file": "apps/web/app/dashboard/client/analytics/spending/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/callout/[requestId]",
+     "file": "apps/web/app/dashboard/client/callout/[requestId]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/claims",
+     "file": "apps/web/app/dashboard/client/claims/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/claims/[claimId]",
+     "file": "apps/web/app/dashboard/client/claims/[claimId]/page.tsx",
+     "buttons": 9,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/claims/new",
+     "file": "apps/web/app/dashboard/client/claims/new/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/client/onboarding",
+     "file": "apps/web/app/dashboard/client/onboarding/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/certificate",
+     "file": "apps/web/app/dashboard/client/onboarding/certificate/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/checklist",
+     "file": "apps/web/app/dashboard/client/onboarding/checklist/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/communication",
+     "file": "apps/web/app/dashboard/client/onboarding/communication/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/complete",
+     "file": "apps/web/app/dashboard/client/onboarding/complete/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/education",
+     "file": "apps/web/app/dashboard/client/onboarding/education/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/education/module/[moduleId]",
+     "file": "apps/web/app/dashboard/client/onboarding/education/module/[moduleId]/page.tsx",
+     "buttons": 3,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/insurance",
+     "file": "apps/web/app/dashboard/client/onboarding/insurance/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/payment",
+     "file": "apps/web/app/dashboard/client/onboarding/payment/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/profile",
+     "file": "apps/web/app/dashboard/client/onboarding/profile/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/property",
+     "file": "apps/web/app/dashboard/client/onboarding/property/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/onboarding/services",
+     "file": "apps/web/app/dashboard/client/onboarding/services/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/payments",
+     "file": "apps/web/app/dashboard/client/payments/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/client/requests/new",
+     "file": "apps/web/app/dashboard/client/requests/new/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/client/track",
+     "file": "apps/web/app/dashboard/client/track/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/client/track/[jobId]",
+     "file": "apps/web/app/dashboard/client/track/[jobId]/page.tsx",
+     "buttons": 2,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor",
+     "file": "apps/web/app/dashboard/contractor/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/analytics",
+     "file": "apps/web/app/dashboard/contractor/analytics/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/analytics/performance",
+     "file": "apps/web/app/dashboard/contractor/analytics/performance/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/available-requests",
+     "file": "apps/web/app/dashboard/contractor/available-requests/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/available-requests/[requestId]",
+     "file": "apps/web/app/dashboard/contractor/available-requests/[requestId]/page.tsx",
+     "buttons": 3,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/compliance",
+     "file": "apps/web/app/dashboard/contractor/compliance/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/earnings",
+     "file": "apps/web/app/dashboard/contractor/earnings/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/financial",
+     "file": "apps/web/app/dashboard/contractor/financial/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/my-bids",
+     "file": "apps/web/app/dashboard/contractor/my-bids/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/notifications",
+     "file": "apps/web/app/dashboard/contractor/notifications/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/contractor/notifications/subscription",
+     "file": "apps/web/app/dashboard/contractor/notifications/subscription/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding",
+     "file": "apps/web/app/dashboard/contractor/onboarding/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/certificate",
+     "file": "apps/web/app/dashboard/contractor/onboarding/certificate/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/checklist",
+     "file": "apps/web/app/dashboard/contractor/onboarding/checklist/page.tsx",
+     "buttons": 7,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/module/[moduleId]",
+     "file": "apps/web/app/dashboard/contractor/onboarding/module/[moduleId]/page.tsx",
+     "buttons": 5,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/nrpg",
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/nrpg-registration",
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg-registration/page.tsx",
+     "buttons": 7,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/nrpg/commitment",
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/commitment/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/nrpg/verification",
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/verification/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/payouts",
+     "file": "apps/web/app/dashboard/contractor/onboarding/payouts/page.tsx",
+     "buttons": 9,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/training",
+     "file": "apps/web/app/dashboard/contractor/onboarding/training/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/training",
+     "file": "apps/web/src/app/dashboard/contractor/onboarding/training/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/onboarding/training/[courseId]",
+     "file": "apps/web/app/dashboard/contractor/onboarding/training/[courseId]/page.tsx",
+     "buttons": 3,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/opportunities",
+     "file": "apps/web/app/dashboard/contractor/opportunities/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/preferences",
+     "file": "apps/web/app/dashboard/contractor/preferences/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/profile-setup",
+     "file": "apps/web/app/dashboard/contractor/profile-setup/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/realtime/pricing",
+     "file": "apps/web/app/dashboard/contractor/realtime/pricing/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/training",
+     "file": "apps/web/app/dashboard/contractor/training/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/contractor/verification",
+     "file": "apps/web/app/dashboard/contractor/verification/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/jobs",
+     "file": "apps/web/app/dashboard/jobs/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/[id]",
+     "file": "apps/web/app/dashboard/jobs/[id]/page.tsx",
+     "buttons": 8,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/[id]/assign",
+     "file": "apps/web/app/dashboard/jobs/[id]/assign/page.tsx",
+     "buttons": 3,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/[id]/complete",
+     "file": "apps/web/app/dashboard/jobs/[id]/complete/page.tsx",
+     "buttons": 2,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/[id]/invoice",
+     "file": "apps/web/app/dashboard/jobs/[id]/invoice/page.tsx",
+     "buttons": 4,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/[id]/scope",
+     "file": "apps/web/app/dashboard/jobs/[id]/scope/page.tsx",
+     "buttons": 6,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/jobs/new",
+     "file": "apps/web/app/dashboard/jobs/new/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/properties",
+     "file": "apps/web/app/dashboard/properties/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/property/[id]",
+     "file": "apps/web/app/dashboard/property/[id]/page.tsx",
+     "buttons": 2,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/property/[id]/communications",
+     "file": "apps/web/app/dashboard/property/[id]/communications/page.tsx",
+     "buttons": 2,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/property/[id]/documents",
+     "file": "apps/web/app/dashboard/property/[id]/documents/page.tsx",
+     "buttons": 7,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/property/[id]/maintenance",
+     "file": "apps/web/app/dashboard/property/[id]/maintenance/page.tsx",
+     "buttons": 5,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/reports",
+     "file": "apps/web/app/dashboard/reports/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/dashboard/settings",
+     "file": "apps/web/app/dashboard/settings/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/settings/notifications",
+     "file": "apps/web/app/dashboard/settings/notifications/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/dashboard/settings/security",
+     "file": "apps/web/app/dashboard/settings/security/page.tsx",
+     "buttons": 9,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/data",
+     "file": "apps/web/app/(public)/data/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/demo",
+     "file": "apps/web/app/demo/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/demo/admin",
+     "file": "apps/web/app/demo/admin/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/demo/client",
+     "file": "apps/web/app/demo/client/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/demo/contractor",
+     "file": "apps/web/app/demo/contractor/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/demo/map-3d",
+     "file": "apps/web/app/demo/map-3d/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/demo/split",
+     "file": "apps/web/app/demo/split/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/directory",
+     "file": "apps/web/app/(public)/directory/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/disclaimer",
+     "file": "apps/web/app/disclaimer/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/emergency-finance",
+     "file": "apps/web/app/(public)/emergency-finance/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/events",
+     "file": "apps/web/app/(public)/events/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/events/[slug]",
+     "file": "apps/web/app/(public)/events/[slug]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/events/cyclone-narelle-2026-wa",
+     "file": "apps/web/app/(public)/events/cyclone-narelle-2026-wa/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/events/queensland-floods-2026",
+     "file": "apps/web/app/(public)/events/queensland-floods-2026/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/find-a-contractor",
+     "file": "apps/web/app/(public)/find-a-contractor/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/get-started",
+     "file": "apps/web/app/get-started/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/guides",
+     "file": "apps/web/app/(public)/guides/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/guides/indoor-environment-incidents",
+     "file": "apps/web/app/(public)/guides/indoor-environment-incidents/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/hall/enquiry",
+     "file": "apps/web/app/hall/enquiry/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/help-center",
+     "file": "apps/web/app/help-center/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/how-it-works",
+     "file": "apps/web/app/how-it-works/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/industry-partners",
+     "file": "apps/web/app/(public)/industry-partners/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/insurance-claim-advocate",
+     "file": "apps/web/app/(public)/insurance-claim-advocate/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/join",
+     "file": "apps/web/app/(contractor)/join/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/launch",
+     "file": "apps/web/app/launch/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/launch/thank-you",
+     "file": "apps/web/app/launch/thank-you/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/learn",
+     "file": "apps/web/app/(public)/learn/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/locations",
+     "file": "apps/web/app/locations/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/locations/[state]/[city]",
+     "file": "apps/web/app/locations/[state]/[city]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/login",
+     "file": "apps/web/app/login/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/modern-slavery",
+     "file": "apps/web/app/modern-slavery/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/newsletter",
+     "file": "apps/web/app/(public)/newsletter/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/nsw-qld-storms-april-2026",
+     "file": "apps/web/app/(public)/nsw-qld-storms-april-2026/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/nz",
+     "file": "apps/web/app/nz/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/onboarding/signup",
+     "file": "apps/web/app/onboarding/signup/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/onboarding/success",
+     "file": "apps/web/app/onboarding/success/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/portal",
+     "file": "apps/web/app/(contractor)/portal/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/pricing",
+     "file": "apps/web/app/pricing/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/privacy",
+     "file": "apps/web/app/privacy/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/property-owners",
+     "file": "apps/web/app/property-owners/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/queensland-floods-2026-recovery",
+     "file": "apps/web/app/(public)/queensland-floods-2026-recovery/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/quote",
+     "file": "apps/web/app/quote/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/rates",
+     "file": "apps/web/app/rates/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/request-submitted",
+     "file": "apps/web/app/request-submitted/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/resources",
+     "file": "apps/web/app/resources/page.tsx",
+     "buttons": 6,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/resources/[category]",
+     "file": "apps/web/app/resources/[category]/page.tsx",
+     "buttons": 1,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/resources/[category]/[slug]",
+     "file": "apps/web/app/resources/[category]/[slug]/page.tsx",
+     "buttons": 5,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/resources/margot/[slug]",
+     "file": "apps/web/app/resources/margot/[slug]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/search",
+     "file": "apps/web/app/search/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services",
+     "file": "apps/web/app/services/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/[service-slug]",
+     "file": "apps/web/app/services/[service-slug]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/services/[service-slug]/[location]",
+     "file": "apps/web/app/services/[service-slug]/[location]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/services/australian-capital-territory",
+     "file": "apps/web/app/services/australian-capital-territory/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/biohazard-cleanup",
+     "file": "apps/web/app/services/biohazard-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/biohazard-cleanup/crime-scene-cleanup",
+     "file": "apps/web/app/services/biohazard-cleanup/crime-scene-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/biohazard-cleanup/hoarding-cleanup",
+     "file": "apps/web/app/services/biohazard-cleanup/hoarding-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/biohazard-cleanup/meth-lab-decontamination",
+     "file": "apps/web/app/services/biohazard-cleanup/meth-lab-decontamination/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/biohazard-cleanup/sewage-cleanup",
+     "file": "apps/web/app/services/biohazard-cleanup/sewage-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/biohazard-cleanup/trauma-cleanup",
+     "file": "apps/web/app/services/biohazard-cleanup/trauma-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-damage-restoration",
+     "file": "apps/web/app/services/fire-damage-restoration/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage",
+     "file": "apps/web/app/services/fire-smoke-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage/commercial-fire-damage",
+     "file": "apps/web/app/services/fire-smoke-damage/commercial-fire-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage/fire-damage-restoration",
+     "file": "apps/web/app/services/fire-smoke-damage/fire-damage-restoration/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage/smoke-damage-restoration",
+     "file": "apps/web/app/services/fire-smoke-damage/smoke-damage-restoration/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage/smoke-odor-removal",
+     "file": "apps/web/app/services/fire-smoke-damage/smoke-odor-removal/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/fire-smoke-damage/soot-removal",
+     "file": "apps/web/app/services/fire-smoke-damage/soot-removal/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/flood-restoration",
+     "file": "apps/web/app/services/flood-restoration/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation",
+     "file": "apps/web/app/services/mould-remediation/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation/black-mould-removal",
+     "file": "apps/web/app/services/mould-remediation/black-mould-removal/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation/commercial-mould-remediation",
+     "file": "apps/web/app/services/mould-remediation/commercial-mould-remediation/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation/mould-inspection",
+     "file": "apps/web/app/services/mould-remediation/mould-inspection/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation/mould-prevention",
+     "file": "apps/web/app/services/mould-remediation/mould-prevention/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/mould-remediation/mould-testing",
+     "file": "apps/web/app/services/mould-remediation/mould-testing/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/new-south-wales",
+     "file": "apps/web/app/services/new-south-wales/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/new-zealand",
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/northern-territory",
+     "file": "apps/web/app/services/northern-territory/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/queensland",
+     "file": "apps/web/app/services/queensland/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/sewage-cleanup",
+     "file": "apps/web/app/services/sewage-cleanup/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/smoke-damage-restoration",
+     "file": "apps/web/app/services/smoke-damage-restoration/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/south-australia",
+     "file": "apps/web/app/services/south-australia/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/storm-damage",
+     "file": "apps/web/app/services/storm-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage-restoration",
+     "file": "apps/web/app/services/storm-damage-restoration/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage/emergency-roof-tarping",
+     "file": "apps/web/app/services/storm-damage/emergency-roof-tarping/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage/hail-damage-repair",
+     "file": "apps/web/app/services/storm-damage/hail-damage-repair/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage/roof-storm-damage",
+     "file": "apps/web/app/services/storm-damage/roof-storm-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage/tree-damage-cleanup",
+     "file": "apps/web/app/services/storm-damage/tree-damage-cleanup/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/storm-damage/wind-damage-restoration",
+     "file": "apps/web/app/services/storm-damage/wind-damage-restoration/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/tasmania",
+     "file": "apps/web/app/services/tasmania/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/victoria",
+     "file": "apps/web/app/services/victoria/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/services/water-damage",
+     "file": "apps/web/app/services/water-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage-restoration",
+     "file": "apps/web/app/services/water-damage-restoration/page.tsx",
+     "buttons": 5,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/basement-flooding",
+     "file": "apps/web/app/services/water-damage/basement-flooding/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/burst-pipe-repair",
+     "file": "apps/web/app/services/water-damage/burst-pipe-repair/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/carpet-water-damage",
+     "file": "apps/web/app/services/water-damage/carpet-water-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/ceiling-water-damage",
+     "file": "apps/web/app/services/water-damage/ceiling-water-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/commercial-water-damage",
+     "file": "apps/web/app/services/water-damage/commercial-water-damage/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/flood-restoration",
+     "file": "apps/web/app/services/water-damage/flood-restoration/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/water-damage/structural-drying",
+     "file": "apps/web/app/services/water-damage/structural-drying/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/services/western-australia",
+     "file": "apps/web/app/services/western-australia/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/signup",
+     "file": "apps/web/app/signup/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/social",
+     "file": "apps/web/app/(public)/social/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/social/news",
+     "file": "apps/web/app/(public)/social/news/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/social/showcase",
+     "file": "apps/web/app/(public)/social/showcase/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/store",
+     "file": "apps/web/app/(public)/store/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/store/[slug]",
+     "file": "apps/web/app/(public)/store/[slug]/page.tsx",
+     "buttons": 0,
+     "dynamic": true,
+     "linked": true
+    },
+    {
+     "route": "/store/cart",
+     "file": "apps/web/app/(public)/store/cart/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/store/order-success",
+     "file": "apps/web/app/(public)/store/order-success/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/support",
+     "file": "apps/web/app/support/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/terms",
+     "file": "apps/web/app/terms/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/tools",
+     "file": "apps/web/app/(public)/tools/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/tools/cec-tracker",
+     "file": "apps/web/app/(public)/tools/cec-tracker/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/tools/course-finder",
+     "file": "apps/web/app/(public)/tools/course-finder/page.tsx",
+     "buttons": 1,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/tools/drying-calculator",
+     "file": "apps/web/app/(public)/tools/drying-calculator/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/tools/insurance-checklist",
+     "file": "apps/web/app/(public)/tools/insurance-checklist/page.tsx",
+     "buttons": 4,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/tools/job-calculator",
+     "file": "apps/web/app/(public)/tools/job-calculator/page.tsx",
+     "buttons": 3,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/tools/moisture-reader",
+     "file": "apps/web/app/(public)/tools/moisture-reader/page.tsx",
+     "buttons": 2,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/tools/templates",
+     "file": "apps/web/app/(public)/tools/templates/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/training",
+     "file": "apps/web/app/training/page.tsx",
+     "buttons": 10,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/translate",
+     "file": "apps/web/src/app/translate/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    },
+    {
+     "route": "/victoria-bushfires-2025",
+     "file": "apps/web/app/(public)/victoria-bushfires-2025/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": true
+    },
+    {
+     "route": "/victoria-bushfires-2026",
+     "file": "apps/web/app/(public)/victoria-bushfires-2026/page.tsx",
+     "buttons": 0,
+     "dynamic": false,
+     "linked": false
+    }
+   ],
+   "api_routes": [
+    {
+     "route": "/api/active-projects/[id]",
+     "file": "apps/web/app/api/active-projects/[id]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/ai-enhancement/images",
+     "file": "apps/web/app/api/admin/ai-enhancement/images/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/ai-enhancement/images/[photoId]",
+     "file": "apps/web/app/api/admin/ai-enhancement/images/[photoId]/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/ai-enhancement/jobs",
+     "file": "apps/web/app/api/admin/ai-enhancement/jobs/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/ai-enhancement/stats",
+     "file": "apps/web/app/api/admin/ai-enhancement/stats/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/ai/metrics",
+     "file": "apps/web/app/api/admin/ai/metrics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/benchmarks",
+     "file": "apps/web/app/api/admin/analytics/benchmarks/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/builder",
+     "file": "apps/web/app/api/admin/analytics/builder/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/client-onboarding",
+     "file": "apps/web/app/api/admin/analytics/client-onboarding/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/comparison",
+     "file": "apps/web/app/api/admin/analytics/comparison/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/dashboard",
+     "file": "apps/web/app/api/admin/analytics/dashboard/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/export",
+     "file": "apps/web/app/api/admin/analytics/export/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/forecast",
+     "file": "apps/web/app/api/admin/analytics/forecast/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/geographic",
+     "file": "apps/web/app/api/admin/analytics/geographic/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/operational",
+     "file": "apps/web/app/api/admin/analytics/operational/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/revenue",
+     "file": "apps/web/app/api/admin/analytics/revenue/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/analytics/trends",
+     "file": "apps/web/app/api/admin/analytics/trends/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/analytics",
+     "file": "apps/web/app/api/admin/beta/analytics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/enrollments",
+     "file": "apps/web/app/api/admin/beta/enrollments/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/enrollments/[id]",
+     "file": "apps/web/app/api/admin/beta/enrollments/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/feedback",
+     "file": "apps/web/app/api/admin/beta/feedback/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/programs",
+     "file": "apps/web/app/api/admin/beta/programs/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/beta/programs/[id]",
+     "file": "apps/web/app/api/admin/beta/programs/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/admin/claims/convert",
+     "file": "apps/web/app/api/admin/claims/convert/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/claims/match",
+     "file": "apps/web/app/api/admin/claims/match/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/claims/triage",
+     "file": "apps/web/app/api/admin/claims/triage/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/client-services",
+     "file": "apps/web/app/api/admin/client-services/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/clients",
+     "file": "apps/web/app/api/admin/clients/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/contractor-verification/action",
+     "file": "apps/web/app/api/admin/contractor-verification/action/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/contractor-verification/pending",
+     "file": "apps/web/app/api/admin/contractor-verification/pending/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/contractors",
+     "file": "apps/web/app/api/admin/contractors/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/contractors/[contractorId]/compliance",
+     "file": "apps/web/app/api/admin/contractors/[contractorId]/compliance/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/contractors/directory",
+     "file": "apps/web/app/api/admin/contractors/directory/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/contractors/verification",
+     "file": "apps/web/app/api/admin/contractors/verification/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/contractors/verification/[contractorId]",
+     "file": "apps/web/app/api/admin/contractors/verification/[contractorId]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/disputes",
+     "file": "apps/web/app/api/admin/disputes/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/disputes/predict",
+     "file": "apps/web/app/api/admin/disputes/predict/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/financials/dashboard",
+     "file": "apps/web/app/api/admin/financials/dashboard/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/fraud/analyze",
+     "file": "apps/web/app/api/admin/fraud/analyze/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/jobs/[id]/reassign",
+     "file": "apps/web/app/api/admin/jobs/[id]/reassign/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/jobs/live",
+     "file": "apps/web/app/api/admin/jobs/live/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/kpis",
+     "file": "apps/web/app/api/admin/kpis/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/leads",
+     "file": "apps/web/app/api/admin/leads/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/admin/metrics/realtime",
+     "file": "apps/web/app/api/admin/metrics/realtime/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/onboarding-analytics",
+     "file": "apps/web/app/api/admin/onboarding-analytics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/payments/reconcile",
+     "file": "apps/web/app/api/admin/payments/reconcile/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/pricing/calculate",
+     "file": "apps/web/app/api/admin/pricing/calculate/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/reports/ai-generate",
+     "file": "apps/web/app/api/admin/reports/ai-generate/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/seed-demo",
+     "file": "apps/web/app/api/admin/seed-demo/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/service-categories",
+     "file": "apps/web/app/api/admin/service-categories/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/service-requests/[id]/callout/release",
+     "file": "apps/web/app/api/admin/service-requests/[id]/callout/release/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/services",
+     "file": "apps/web/app/api/admin/services/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/storage/cleanup",
+     "file": "apps/web/app/api/admin/storage/cleanup/route.ts",
+     "methods": [
+      "DELETE",
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/tenant-billing/checkout",
+     "file": "apps/web/app/api/admin/tenant-billing/checkout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/tenant-billing/portal",
+     "file": "apps/web/app/api/admin/tenant-billing/portal/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/tenant-billing/status",
+     "file": "apps/web/app/api/admin/tenant-billing/status/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/tenants",
+     "file": "apps/web/app/api/admin/tenants/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/themes",
+     "file": "apps/web/app/api/admin/themes/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/training",
+     "file": "apps/web/app/api/admin/training/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/training-modules",
+     "file": "apps/web/app/api/admin/training-modules/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/training/reset-attempts",
+     "file": "apps/web/app/api/admin/training/reset-attempts/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/users",
+     "file": "apps/web/app/api/admin/users/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/users/[id]",
+     "file": "apps/web/app/api/admin/users/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/admin/webhooks/events",
+     "file": "apps/web/app/api/admin/webhooks/events/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/admin/white-label",
+     "file": "apps/web/app/api/admin/white-label/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/admin/white-label-stats",
+     "file": "apps/web/app/api/admin/white-label-stats/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/agents/orchestrate",
+     "file": "apps/web/app/api/agents/orchestrate/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/agents/status/[jobId]",
+     "file": "apps/web/app/api/agents/status/[jobId]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/chat",
+     "file": "apps/web/app/api/ai/chat/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/claim-assist",
+     "file": "apps/web/app/api/ai/claim-assist/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/extract",
+     "file": "apps/web/app/api/ai/extract/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/process",
+     "file": "apps/web/app/api/ai/process/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/semantic-search",
+     "file": "apps/web/app/api/ai/semantic-search/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ai/summarize",
+     "file": "apps/web/app/api/ai/summarize/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/analytics/client",
+     "file": "apps/web/app/api/analytics/client/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/analytics/events",
+     "file": "apps/web/app/api/analytics/events/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/analytics/leads",
+     "file": "apps/web/app/api/analytics/leads/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/analytics/metrics",
+     "file": "apps/web/app/api/analytics/metrics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/analytics/realtime",
+     "file": "apps/web/app/api/analytics/realtime/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/analytics/search",
+     "file": "apps/web/app/api/analytics/search/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/analytics/web-vitals",
+     "file": "apps/web/src/app/api/analytics/web-vitals/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/2fa/setup",
+     "file": "apps/web/app/api/auth/2fa/setup/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/2fa/verify",
+     "file": "apps/web/app/api/auth/2fa/verify/route.ts",
+     "methods": [
+      "DELETE",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/auth/[...nextauth]",
+     "file": "apps/web/app/api/auth/[...nextauth]/route.ts",
+     "methods": []
+    },
+    {
+     "route": "/api/auth/logout",
+     "file": "apps/web/app/api/auth/logout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/me",
+     "file": "apps/web/app/api/auth/me/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/auth/mobile",
+     "file": "apps/web/app/api/auth/mobile/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/register",
+     "file": "apps/web/app/api/auth/register/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/resend-verification",
+     "file": "apps/web/app/api/auth/resend-verification/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/auth/reset-password",
+     "file": "apps/web/app/api/auth/reset-password/route.ts",
+     "methods": [
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/auth/verify-email",
+     "file": "apps/web/app/api/auth/verify-email/route.ts",
+     "methods": [
+      "GET",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/beta/enrollment",
+     "file": "apps/web/app/api/beta/enrollment/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/beta/feedback",
+     "file": "apps/web/app/api/beta/feedback/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/beta/nps",
+     "file": "apps/web/app/api/beta/nps/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/blog",
+     "file": "apps/web/app/api/blog/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/blog/[slug]",
+     "file": "apps/web/app/api/blog/[slug]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/blog/cron/publish",
+     "file": "apps/web/app/api/blog/cron/publish/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/bookings",
+     "file": "apps/web/app/api/bookings/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/bookings/[id]",
+     "file": "apps/web/app/api/bookings/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/bookings/[id]/assign",
+     "file": "apps/web/app/api/bookings/[id]/assign/route.ts",
+     "methods": [
+      "DELETE",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/calculate",
+     "file": "apps/web/app/api/calculate/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/case-studies",
+     "file": "apps/web/app/api/case-studies/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/chat/connections",
+     "file": "apps/web/app/api/chat/connections/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/chat/initiate-contact",
+     "file": "apps/web/app/api/chat/initiate-contact/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/claims",
+     "file": "apps/web/app/api/claims/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/claims/[id]",
+     "file": "apps/web/app/api/claims/[id]/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/claims/[id]/documents",
+     "file": "apps/web/app/api/claims/[id]/documents/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/claims/[id]/report",
+     "file": "apps/web/app/api/claims/[id]/report/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/active-projects",
+     "file": "apps/web/app/api/client/active-projects/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/active-projects/[id]/complete",
+     "file": "apps/web/app/api/client/active-projects/[id]/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/analytics/dashboard",
+     "file": "apps/web/app/api/client/analytics/dashboard/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/analytics/spending",
+     "file": "apps/web/app/api/client/analytics/spending/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/claims",
+     "file": "apps/web/app/api/client/claims/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/claims/[id]",
+     "file": "apps/web/app/api/client/claims/[id]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/claims/[id]/accept-bid",
+     "file": "apps/web/app/api/client/claims/[id]/accept-bid/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/claims/[id]/invoice",
+     "file": "apps/web/app/api/client/claims/[id]/invoice/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/claims/[id]/message",
+     "file": "apps/web/app/api/client/claims/[id]/message/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/contractors",
+     "file": "apps/web/app/api/client/contractors/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/eligibility",
+     "file": "apps/web/app/api/client/eligibility/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/feedback",
+     "file": "apps/web/app/api/client/feedback/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/offers",
+     "file": "apps/web/app/api/client/offers/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/offers/[id]/accept",
+     "file": "apps/web/app/api/client/offers/[id]/accept/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/offers/[id]/reject",
+     "file": "apps/web/app/api/client/offers/[id]/reject/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding",
+     "file": "apps/web/app/api/client/onboarding/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/communication",
+     "file": "apps/web/app/api/client/onboarding/communication/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/complete",
+     "file": "apps/web/app/api/client/onboarding/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/education/module/complete",
+     "file": "apps/web/app/api/client/onboarding/education/module/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/education/module/start",
+     "file": "apps/web/app/api/client/onboarding/education/module/start/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/education/modules",
+     "file": "apps/web/app/api/client/onboarding/education/modules/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/insurance",
+     "file": "apps/web/app/api/client/onboarding/insurance/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/payment",
+     "file": "apps/web/app/api/client/onboarding/payment/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/profile",
+     "file": "apps/web/app/api/client/onboarding/profile/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/progress/[clientId]",
+     "file": "apps/web/app/api/client/onboarding/progress/[clientId]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/property",
+     "file": "apps/web/app/api/client/onboarding/property/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/send-resume-link",
+     "file": "apps/web/app/api/client/onboarding/send-resume-link/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/services",
+     "file": "apps/web/app/api/client/onboarding/services/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/onboarding/start",
+     "file": "apps/web/app/api/client/onboarding/start/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/client/payments",
+     "file": "apps/web/app/api/client/payments/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/preferences",
+     "file": "apps/web/app/api/client/preferences/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/client/properties",
+     "file": "apps/web/app/api/client/properties/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/requests",
+     "file": "apps/web/app/api/client/requests/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/client/subscription",
+     "file": "apps/web/app/api/client/subscription/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/analyze/[id]",
+     "file": "apps/web/app/api/competitor-analysis/analyze/[id]/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/competitors",
+     "file": "apps/web/app/api/competitor-analysis/competitors/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/competitors/[id]/analyze",
+     "file": "apps/web/app/api/competitor-analysis/competitors/[id]/analyze/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/keywords",
+     "file": "apps/web/app/api/competitor-analysis/keywords/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/keywords/gaps",
+     "file": "apps/web/app/api/competitor-analysis/keywords/gaps/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/opportunities",
+     "file": "apps/web/app/api/competitor-analysis/opportunities/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/overview",
+     "file": "apps/web/app/api/competitor-analysis/overview/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/swot",
+     "file": "apps/web/app/api/competitor-analysis/swot/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/competitor-analysis/swot/[id]",
+     "file": "apps/web/app/api/competitor-analysis/swot/[id]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor",
+     "file": "apps/web/app/api/contractor/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/[contractorId]",
+     "file": "apps/web/app/api/contractor/[contractorId]/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/contractor/[contractorId]/track-view",
+     "file": "apps/web/app/api/contractor/[contractorId]/track-view/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/active-projects",
+     "file": "apps/web/app/api/contractor/active-projects/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/agreement",
+     "file": "apps/web/app/api/contractor/agreement/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/agreement/accept",
+     "file": "apps/web/app/api/contractor/agreement/accept/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/agreement/pdf/[acceptanceId]",
+     "file": "apps/web/app/api/contractor/agreement/pdf/[acceptanceId]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/analytics",
+     "file": "apps/web/app/api/contractor/analytics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/analytics/dashboard",
+     "file": "apps/web/app/api/contractor/analytics/dashboard/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/analytics/performance",
+     "file": "apps/web/app/api/contractor/analytics/performance/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/availability",
+     "file": "apps/web/app/api/contractor/availability/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/contractor/available-requests",
+     "file": "apps/web/app/api/contractor/available-requests/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/bids",
+     "file": "apps/web/app/api/contractor/bids/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/bids/[matchId]/respond",
+     "file": "apps/web/app/api/contractor/bids/[matchId]/respond/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/claims/[claimId]/respond",
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/earnings",
+     "file": "apps/web/app/api/contractor/earnings/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/eligibility",
+     "file": "apps/web/app/api/contractor/eligibility/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/jobs/[jobId]/complete",
+     "file": "apps/web/app/api/contractor/jobs/[jobId]/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/my-bids",
+     "file": "apps/web/app/api/contractor/my-bids/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/payout-settings",
+     "file": "apps/web/app/api/contractor/payout-settings/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/contractor/preferences",
+     "file": "apps/web/app/api/contractor/preferences/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/profile",
+     "file": "apps/web/app/api/contractor/profile/route.ts",
+     "methods": [
+      "GET",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/contractor/requests/[id]/bid",
+     "file": "apps/web/app/api/contractor/requests/[id]/bid/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/stats",
+     "file": "apps/web/app/api/contractor/stats/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/stripe/connect/onboard",
+     "file": "apps/web/app/api/contractor/stripe/connect/onboard/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/stripe/connect/status",
+     "file": "apps/web/app/api/contractor/stripe/connect/status/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractor/verification/documents",
+     "file": "apps/web/app/api/contractor/verification/documents/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractor/verification/profile",
+     "file": "apps/web/app/api/contractor/verification/profile/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/contractor/verification/service-areas",
+     "file": "apps/web/app/api/contractor/verification/service-areas/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/contractors/[id]/reviews",
+     "file": "apps/web/app/api/contractors/[id]/reviews/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractors/[id]/verify",
+     "file": "apps/web/app/api/contractors/[id]/verify/route.ts",
+     "methods": [
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/contractors/[id]/verify-licence",
+     "file": "apps/web/app/api/contractors/[id]/verify-licence/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractors/available",
+     "file": "apps/web/app/api/contractors/available/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractors/me",
+     "file": "apps/web/app/api/contractors/me/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/contractors/register",
+     "file": "apps/web/app/api/contractors/register/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/contractors/search",
+     "file": "apps/web/app/api/contractors/search/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/crm/accountability/dashboard",
+     "file": "apps/web/app/api/crm/accountability/dashboard/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/crm/accountability/violations",
+     "file": "apps/web/app/api/crm/accountability/violations/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/crm/activities",
+     "file": "apps/web/app/api/crm/activities/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/crm/customers/[userId]/360",
+     "file": "apps/web/app/api/crm/customers/[userId]/360/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/crm/opportunities",
+     "file": "apps/web/app/api/crm/opportunities/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/crm/pipeline",
+     "file": "apps/web/app/api/crm/pipeline/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/crm/tasks",
+     "file": "apps/web/app/api/crm/tasks/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/cron/cert-expiry-sweep",
+     "file": "apps/web/app/api/cron/cert-expiry-sweep/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/cleanup-old-runs",
+     "file": "apps/web/app/api/cron/cleanup-old-runs/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/contractor-payout-sweep",
+     "file": "apps/web/app/api/cron/contractor-payout-sweep/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/daily-report",
+     "file": "apps/web/app/api/cron/daily-report/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/health-check",
+     "file": "apps/web/app/api/cron/health-check/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/job-alerts",
+     "file": "apps/web/app/api/cron/job-alerts/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/pii-retention-sweep",
+     "file": "apps/web/app/api/cron/pii-retention-sweep/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/cron/process-background-jobs",
+     "file": "apps/web/app/api/cron/process-background-jobs/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/cron/process-email-queue",
+     "file": "apps/web/app/api/cron/process-email-queue/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/cron/purge-lead-pii",
+     "file": "apps/web/app/api/cron/purge-lead-pii/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/csrf",
+     "file": "apps/web/app/api/csrf/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/csrf/token",
+     "file": "apps/web/app/api/csrf/token/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/disasters/analyze",
+     "file": "apps/web/app/api/disasters/analyze/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/faq",
+     "file": "apps/web/app/api/faq/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/faq/[id]/helpful",
+     "file": "apps/web/app/api/faq/[id]/helpful/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/fraud-detection",
+     "file": "apps/web/app/api/fraud-detection/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/fraud-detection/analyze",
+     "file": "apps/web/app/api/fraud-detection/analyze/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/generate-image",
+     "file": "apps/web/src/app/api/generate-image/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/hall/enquiries",
+     "file": "apps/web/app/api/hall/enquiries/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/health",
+     "file": "apps/web/app/api/health/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/health",
+     "file": "apps/web/src/app/api/health/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/health/db",
+     "file": "apps/web/app/api/health/db/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/health/deep",
+     "file": "apps/web/app/api/health/deep/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/health/routes",
+     "file": "apps/web/app/api/health/routes/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/inspection-reports",
+     "file": "apps/web/src/app/api/inspection-reports/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/inspection-reports/[id]",
+     "file": "apps/web/src/app/api/inspection-reports/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/inspection-reports/[id]/compliance",
+     "file": "apps/web/src/app/api/inspection-reports/[id]/compliance/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/inspection-reports/[id]/pdf",
+     "file": "apps/web/src/app/api/inspection-reports/[id]/pdf/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/inspection-reports/[id]/transition",
+     "file": "apps/web/src/app/api/inspection-reports/[id]/transition/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/invoices",
+     "file": "apps/web/app/api/invoices/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/invoices/[invoiceId]",
+     "file": "apps/web/app/api/invoices/[invoiceId]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/invoices/[invoiceId]/pdf",
+     "file": "apps/web/app/api/invoices/[invoiceId]/pdf/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/jobs",
+     "file": "apps/web/app/api/jobs/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/jobs/[id]",
+     "file": "apps/web/app/api/jobs/[id]/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/jobs/[id]/assign",
+     "file": "apps/web/app/api/jobs/[id]/assign/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/jobs/[id]/complete",
+     "file": "apps/web/app/api/jobs/[id]/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/jobs/[id]/documents",
+     "file": "apps/web/app/api/jobs/[id]/documents/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/jobs/[id]/invoice",
+     "file": "apps/web/app/api/jobs/[id]/invoice/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/jobs/contractor-matching",
+     "file": "apps/web/app/api/jobs/contractor-matching/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/landing/contractor-application",
+     "file": "apps/web/app/api/landing/contractor-application/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/landing/waitlist",
+     "file": "apps/web/app/api/landing/waitlist/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/leaderboard",
+     "file": "apps/web/app/api/leaderboard/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/link-building/backlinks/monitor",
+     "file": "apps/web/src/app/api/link-building/backlinks/monitor/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/link-building/guest-posts",
+     "file": "apps/web/src/app/api/link-building/guest-posts/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/link-building/partnerships",
+     "file": "apps/web/src/app/api/link-building/partnerships/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/link-building/pr-campaigns",
+     "file": "apps/web/src/app/api/link-building/pr-campaigns/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/local-seo/backlinks",
+     "file": "apps/web/app/api/local-seo/backlinks/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/local-seo/citations",
+     "file": "apps/web/app/api/local-seo/citations/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/local-seo/gbp",
+     "file": "apps/web/app/api/local-seo/gbp/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/marketing/decision-makers",
+     "file": "apps/web/app/api/marketing/decision-makers/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/matching",
+     "file": "apps/web/app/api/matching/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/messages",
+     "file": "apps/web/app/api/messages/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/messages/initiate",
+     "file": "apps/web/app/api/messages/initiate/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/metrics",
+     "file": "apps/web/app/api/metrics/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/newsletter/confirm",
+     "file": "apps/web/app/api/newsletter/confirm/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/newsletter/subscribe",
+     "file": "apps/web/app/api/newsletter/subscribe/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/notifications",
+     "file": "apps/web/app/api/notifications/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/notifications/preferences",
+     "file": "apps/web/app/api/notifications/preferences/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/notifications/sms",
+     "file": "apps/web/app/api/notifications/sms/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/assessment",
+     "file": "apps/web/app/api/onboarding/assessment/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/certificate",
+     "file": "apps/web/app/api/onboarding/certificate/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/onboarding/courses",
+     "file": "apps/web/app/api/onboarding/courses/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/onboarding/courses/[courseId]",
+     "file": "apps/web/app/api/onboarding/courses/[courseId]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/onboarding/module/[moduleId]/content",
+     "file": "apps/web/app/api/onboarding/module/[moduleId]/content/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/module/start",
+     "file": "apps/web/app/api/onboarding/module/start/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/nrpg/certification",
+     "file": "apps/web/app/api/onboarding/nrpg/certification/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/nrpg/commitment",
+     "file": "apps/web/app/api/onboarding/nrpg/commitment/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/nrpg/phases",
+     "file": "apps/web/app/api/onboarding/nrpg/phases/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/onboarding/nrpg/verification",
+     "file": "apps/web/app/api/onboarding/nrpg/verification/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/progress/[contractorId]",
+     "file": "apps/web/app/api/onboarding/progress/[contractorId]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/onboarding/quiz",
+     "file": "apps/web/app/api/onboarding/quiz/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/onboarding/start",
+     "file": "apps/web/app/api/onboarding/start/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments",
+     "file": "apps/web/app/api/payments/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments/[id]",
+     "file": "apps/web/app/api/payments/[id]/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/payments/[id]/refund",
+     "file": "apps/web/app/api/payments/[id]/refund/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments/booking/[bookingId]",
+     "file": "apps/web/app/api/payments/booking/[bookingId]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments/payout/[bookingId]",
+     "file": "apps/web/app/api/payments/payout/[bookingId]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments/payout/manual",
+     "file": "apps/web/app/api/payments/payout/manual/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/payments/refund/[paymentId]",
+     "file": "apps/web/app/api/payments/refund/[paymentId]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ping",
+     "file": "apps/web/app/api/ping/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/pricing/callout",
+     "file": "apps/web/app/api/pricing/callout/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/projects",
+     "file": "apps/web/app/api/projects/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/public/analytics/events",
+     "file": "apps/web/app/api/public/analytics/events/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/claims/submit",
+     "file": "apps/web/app/api/public/claims/submit/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/client-feedback",
+     "file": "apps/web/app/api/public/client-feedback/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contact",
+     "file": "apps/web/app/api/public/contact/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contractor-inquiry",
+     "file": "apps/web/app/api/public/contractor-inquiry/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contractor-inquiry",
+     "file": "apps/web/src/app/api/public/contractor-inquiry/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contractor/application",
+     "file": "apps/web/app/api/public/contractor/application/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contractor/validate-abn",
+     "file": "apps/web/app/api/public/contractor/validate-abn/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/contractors/[contractorId]/service-areas",
+     "file": "apps/web/app/api/public/contractors/[contractorId]/service-areas/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/public/contractors/search",
+     "file": "apps/web/app/api/public/contractors/search/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/public/health",
+     "file": "apps/web/app/api/public/health/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/public/lead-capture",
+     "file": "apps/web/app/api/public/lead-capture/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/lead-capture",
+     "file": "apps/web/src/app/api/public/lead-capture/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/newsletter",
+     "file": "apps/web/app/api/public/newsletter/route.ts",
+     "methods": [
+      "DELETE",
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/service-requests",
+     "file": "apps/web/app/api/public/service-requests/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/public/triage",
+     "file": "apps/web/app/api/public/triage/route.ts",
+     "methods": [
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ratings",
+     "file": "apps/web/app/api/ratings/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/ratings/[id]",
+     "file": "apps/web/app/api/ratings/[id]/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/realtime/billing/checkout",
+     "file": "apps/web/app/api/realtime/billing/checkout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/billing/portal",
+     "file": "apps/web/app/api/realtime/billing/portal/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/call",
+     "file": "apps/web/app/api/realtime/jobs/[id]/call/route.ts",
+     "methods": [
+      "GET",
+      "PATCH",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/call/signal",
+     "file": "apps/web/app/api/realtime/jobs/[id]/call/signal/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/eta",
+     "file": "apps/web/app/api/realtime/jobs/[id]/eta/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/location",
+     "file": "apps/web/app/api/realtime/jobs/[id]/location/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/messages",
+     "file": "apps/web/app/api/realtime/jobs/[id]/messages/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/[id]/status",
+     "file": "apps/web/app/api/realtime/jobs/[id]/status/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/jobs/live",
+     "file": "apps/web/app/api/realtime/jobs/live/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/realtime/notifications/settings",
+     "file": "apps/web/app/api/realtime/notifications/settings/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/realtime/subscription",
+     "file": "apps/web/app/api/realtime/subscription/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/realtime/tier/check",
+     "file": "apps/web/app/api/realtime/tier/check/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/reports",
+     "file": "apps/web/app/api/reports/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/reports/export",
+     "file": "apps/web/app/api/reports/export/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/resources/track-download",
+     "file": "apps/web/app/api/resources/track-download/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/revalidate",
+     "file": "apps/web/app/api/revalidate/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/reviews/[reviewId]",
+     "file": "apps/web/app/api/reviews/[reviewId]/route.ts",
+     "methods": [
+      "DELETE",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/search",
+     "file": "apps/web/app/api/search/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/alerts",
+     "file": "apps/web/app/api/search-dominance/alerts/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/algorithm",
+     "file": "apps/web/app/api/search-dominance/algorithm/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/blue-ocean",
+     "file": "apps/web/app/api/search-dominance/blue-ocean/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/blue-ocean/[id]",
+     "file": "apps/web/app/api/search-dominance/blue-ocean/[id]/route.ts",
+     "methods": [
+      "GET",
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/competitors/activity",
+     "file": "apps/web/app/api/search-dominance/competitors/activity/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/cron/[job]",
+     "file": "apps/web/app/api/search-dominance/cron/[job]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/metrics",
+     "file": "apps/web/app/api/search-dominance/metrics/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/rankings",
+     "file": "apps/web/app/api/search-dominance/rankings/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/territory",
+     "file": "apps/web/app/api/search-dominance/territory/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/search-dominance/traffic",
+     "file": "apps/web/app/api/search-dominance/traffic/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/security/alerts",
+     "file": "apps/web/app/api/security/alerts/route.ts",
+     "methods": [
+      "DELETE",
+      "GET",
+      "POST",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/security/upload",
+     "file": "apps/web/app/api/security/upload/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/service-requests",
+     "file": "apps/web/app/api/service-requests/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/service-requests/[id]",
+     "file": "apps/web/app/api/service-requests/[id]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/service-requests/[id]/callout/checkout",
+     "file": "apps/web/app/api/service-requests/[id]/callout/checkout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/service-requests/[id]/callout/verify",
+     "file": "apps/web/app/api/service-requests/[id]/callout/verify/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/service-requests/[id]/cancel",
+     "file": "apps/web/app/api/service-requests/[id]/cancel/route.ts",
+     "methods": [
+      "PATCH"
+     ]
+    },
+    {
+     "route": "/api/service-requests/[id]/matches",
+     "file": "apps/web/app/api/service-requests/[id]/matches/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/service-requests/search",
+     "file": "apps/web/app/api/service-requests/search/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/socket",
+     "file": "apps/web/app/api/socket/route.ts",
+     "methods": [
+      "GET",
+      "OPTIONS"
+     ]
+    },
+    {
+     "route": "/api/status",
+     "file": "apps/web/app/api/status/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/storage/signed-url",
+     "file": "apps/web/app/api/storage/signed-url/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/store/checkout",
+     "file": "apps/web/app/api/store/checkout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/store/products",
+     "file": "apps/web/app/api/store/products/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/stripe/webhook",
+     "file": "apps/web/app/api/stripe/webhook/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/subscription/checkout",
+     "file": "apps/web/app/api/subscription/checkout/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/subscription/upgrade",
+     "file": "apps/web/app/api/subscription/upgrade/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/super-orchestrator",
+     "file": "apps/web/app/api/super-orchestrator/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/system-check",
+     "file": "apps/web/app/api/system-check/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/tenant",
+     "file": "apps/web/app/api/tenant/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/tenant/[tenantId]/config",
+     "file": "apps/web/app/api/tenant/[tenantId]/config/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/tenants",
+     "file": "apps/web/app/api/tenants/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/tenants/[tenantId]/config",
+     "file": "apps/web/app/api/tenants/[tenantId]/config/route.ts",
+     "methods": [
+      "GET",
+      "PUT"
+     ]
+    },
+    {
+     "route": "/api/tenants/check-availability",
+     "file": "apps/web/app/api/tenants/check-availability/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/tenants/example",
+     "file": "apps/web/app/api/tenants/example/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/tenants/signup",
+     "file": "apps/web/app/api/tenants/signup/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/training/certification/checkout",
+     "file": "apps/web/app/api/training/certification/checkout/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/training/modules",
+     "file": "apps/web/src/app/api/training/modules/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/training/modules/[moduleId]/complete",
+     "file": "apps/web/src/app/api/training/modules/[moduleId]/complete/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/training/modules/[moduleId]/start",
+     "file": "apps/web/src/app/api/training/modules/[moduleId]/start/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/training/nrp/debug",
+     "file": "apps/web/app/api/training/nrp/debug/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/training/nrp/index",
+     "file": "apps/web/app/api/training/nrp/index/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/training/nrp/module/[moduleId]",
+     "file": "apps/web/app/api/training/nrp/module/[moduleId]/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/training/nrp/quiz/[moduleNumber]",
+     "file": "apps/web/app/api/training/nrp/quiz/[moduleNumber]/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/translate",
+     "file": "apps/web/src/app/api/translate/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/upload",
+     "file": "apps/web/app/api/upload/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/upload/signed-url",
+     "file": "apps/web/app/api/upload/signed-url/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/user/preferences",
+     "file": "apps/web/app/api/user/preferences/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/v1/connections/status",
+     "file": "apps/web/app/api/v1/connections/status/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/webhooks/cron/health-check",
+     "file": "apps/web/app/api/webhooks/cron/health-check/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/webhooks/monitoring",
+     "file": "apps/web/app/api/webhooks/monitoring/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/printful",
+     "file": "apps/web/app/api/webhooks/printful/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/sanity",
+     "file": "apps/web/app/api/webhooks/sanity/route.ts",
+     "methods": [
+      "GET",
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/stripe/connect",
+     "file": "apps/web/app/api/webhooks/stripe/connect/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/stripe/payments",
+     "file": "apps/web/app/api/webhooks/stripe/payments/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/stripe/realtime",
+     "file": "apps/web/app/api/webhooks/stripe/realtime/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/stripe/subscription",
+     "file": "apps/web/app/api/webhooks/stripe/subscription/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/stripe/tenant",
+     "file": "apps/web/app/api/webhooks/stripe/tenant/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/webhooks/xero",
+     "file": "apps/web/app/api/webhooks/xero/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/workspace/create",
+     "file": "apps/web/app/api/workspace/create/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/workspace/invite",
+     "file": "apps/web/app/api/workspace/invite/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/workspace/usage",
+     "file": "apps/web/app/api/workspace/usage/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/xero/auth",
+     "file": "apps/web/app/api/xero/auth/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/xero/callback",
+     "file": "apps/web/app/api/xero/callback/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/xero/disconnect",
+     "file": "apps/web/app/api/xero/disconnect/route.ts",
+     "methods": [
+      "POST"
+     ]
+    },
+    {
+     "route": "/api/xero/financials",
+     "file": "apps/web/app/api/xero/financials/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/xero/invoices",
+     "file": "apps/web/app/api/xero/invoices/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/api/xero/overdue",
+     "file": "apps/web/app/api/xero/overdue/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/dashboard/client/services",
+     "file": "apps/web/app/dashboard/client/services/route.ts",
+     "methods": [
+      "GET"
+     ]
+    },
+    {
+     "route": "/hall/view/[[...path]]",
+     "file": "apps/web/app/hall/view/[[...path]]/route.ts",
+     "methods": [
+      "GET",
+      "HEAD"
+     ]
+    },
+    {
+     "route": "/sitemap-contractors.xml",
+     "file": "apps/web/app/sitemap-contractors.xml/route.ts",
+     "methods": [
+      "GET"
+     ]
+    }
+   ],
+   "forms": [
+    {
+     "file": "apps/web/components/admin/ReassignJobModal.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/auth/login-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/auth/register-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/public/layouts/PublicFooter.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/Map3D/components/EmergencyForm.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/insurance/claim-submission-form.tsx",
+     "forms": 2,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/booking/disaster-recovery-booking-form.tsx",
+     "forms": 2,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/booking/BookingForm.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/landing/email-capture-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/reviews/ReviewSubmissionForm.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/reviews/review-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/realtime/JobMessaging.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/Search/SearchBox.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/resources/NewsletterSignup.tsx",
+     "forms": 3,
+     "onSubmit": 3,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/forms/csrf-protected-form.tsx",
+     "forms": 1,
+     "onSubmit": 2,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/components/configurable/service-request-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/reporting/widget-builder.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/reporting/report-schedule-manager.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/reporting/dashboard-builder.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/navigation/main-navigation.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/realtime/chat-widget.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/forms/claim-approval-form.tsx",
+     "forms": 2,
+     "onSubmit": 2,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/forms/booking-reschedule-modal.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/forms/customer-profile-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/forms/claim-rejection-modal.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/analytics/custom-metrics-builder.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/components/analytics/TrackedForm.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/design-system/templates/EmergencyIntakePage.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/src/lib/calling/webrtc-signaling.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/calling/call-recording.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/calling/media-stream-manager.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/calling/call-service.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/search/search-indexing.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/search/full-text-search.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/search/search-filters.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/websocket/server-initializer.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/request-context.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/self-healing.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/graceful-degradation.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/error-handler.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/retry-strategy.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/src/lib/resilience/fallback-cache.ts",
+     "forms": 0,
+     "onSubmit": 0,
+     "server_actions": 1
+    },
+    {
+     "file": "apps/web/app/hall/enquiry/MemberEnquiry.tsx",
+     "forms": 0,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/auth/2fa/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/auth/reset-password/page.tsx",
+     "forms": 2,
+     "onSubmit": 2,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(contractor)/contractor-agreement/AgreementAcceptance.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/claim/step-1/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/claim/step-3/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/claim/step-2/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/signup/signup-form.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/contact/ContactForm.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/login/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/admin/jobs/live/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/jobs/new/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/jobs/[id]/complete/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/verification/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/available-requests/[requestId]/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/profile-setup/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/commitment/page.tsx",
+     "forms": 2,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/claims/new/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/services/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/profile/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/insurance/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/payment/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/property/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/dashboard/client/onboarding/communication/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/community/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/social/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/events/queensland-floods-2026/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/events/cyclone-narelle-2026-wa/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/store/cart/CartCheckout.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/find-a-contractor/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    },
+    {
+     "file": "apps/web/app/(public)/newsletter/page.tsx",
+     "forms": 1,
+     "onSubmit": 1,
+     "server_actions": 0
+    }
+   ],
+   "placeholder_leads": [
+    {
+     "file": "apps/web/prisma/schema.prisma",
+     "line": 1887,
+     "text": "status              TaskStatus         @default(TODO)"
+    },
+    {
+     "file": "apps/web/prisma/schema.prisma",
+     "line": 4123,
+     "text": "TODO"
+    },
+    {
+     "file": "apps/web/components/service-requests/service-request-search-bar.tsx",
+     "line": 76,
+     "text": "/** Placeholder text for search input */"
+    },
+    {
+     "file": "apps/web/components/resources/NewsletterSignup.tsx",
+     "line": 66,
+     "text": "// TODO: Replace with actual API call to email service provider"
+    },
+    {
+     "file": "apps/web/src/design-system/components/EmergencyCTA/EmergencyCTA.stories.tsx",
+     "line": 118,
+     "text": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Scroll down to see the sticky CTA.</p>"
+    },
+    {
+     "file": "apps/web/src/design-system/components/EmergencyCTA/EmergencyCTA.stories.tsx",
+     "line": 122,
+     "text": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>"
+    },
+    {
+     "file": "apps/web/src/app/api/inspection-reports/[id]/pdf/route.ts",
+     "line": 182,
+     "text": "// TODO: Implement actual PDF generation logic"
+    },
+    {
+     "file": "apps/web/src/app/api/inspection-reports/[id]/pdf/route.ts",
+     "line": 323,
+     "text": "// TODO: Implement actual PDF generation"
+    },
+    {
+     "file": "apps/web/src/app/api/public/lead-capture/route.ts",
+     "line": 54,
+     "text": "// TODO: Process lead capture (save to database, send notifications, etc.)"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/search-dominance-scheduler.ts",
+     "line": 395,
+     "text": "// TODO: Implement algorithm monitor (Phase 3)"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/search-dominance-scheduler.ts",
+     "line": 396,
+     "text": "job.log('Algorithm monitor not yet implemented');"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/search-dominance-scheduler.ts",
+     "line": 402,
+     "text": "errors: ['Not yet implemented'],"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/rank-tracking-job.ts",
+     "line": 42,
+     "text": "// TODO: Fetch from configuration table or KeywordTracking model"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/competitor-snapshot-job.ts",
+     "line": 86,
+     "text": "// TODO: Implement content detection logic"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/traffic-sync-job.ts",
+     "line": 33,
+     "text": "// TODO: Implement Google Search Console API integration"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/jobs/traffic-sync-job.ts",
+     "line": 88,
+     "text": "// TODO: Implement Google Analytics 4 Data API integration"
+    },
+    {
+     "file": "apps/web/src/lib/search-dominance/intelligence/blue-ocean-detector.ts",
+     "line": 474,
+     "text": "// TODO: Implement GSC query:"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 355,
+     "text": "// TODO: Get revenue target from configuration (hardcoded for now)"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 460,
+     "text": "// TODO: Integrate with email/Slack/SMS service"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 468,
+     "text": "// TODO: Import TaskService to avoid circular dependency"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 481,
+     "text": "status: 'TODO',"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 497,
+     "text": "// TODO: Send email/SMS to rule owner"
+    },
+    {
+     "file": "apps/web/src/lib/crm/business-rules.service.ts",
+     "line": 508,
+     "text": "// TODO: Generate PDF report"
+    },
+    {
+     "file": "apps/web/src/lib/crm/task.service.ts",
+     "line": 59,
+     "text": "status: 'TODO',"
+    },
+    {
+     "file": "apps/web/src/lib/crm/task.service.ts",
+     "line": 229,
+     "text": "// TODO: Send reminder emails/notifications"
+    },
+    {
+     "file": "apps/web/src/lib/crm/opportunity.service.ts",
+     "line": 214,
+     "text": "serviceSuburb: '', // TODO: Extract from address"
+    },
+    {
+     "file": "apps/web/src/lib/agents/agent-orchestrator.ts",
+     "line": 681,
+     "text": "// TODO: Implement workflow resume logic"
+    },
+    {
+     "file": "apps/web/src/lib/agents/agent-orchestrator.ts",
+     "line": 687,
+     "text": "throw new Error('Resume workflow not yet implemented');"
+    },
+    {
+     "file": "apps/web/src/lib/agents/ceo-oversight-agent.ts",
+     "line": 317,
+     "text": "// TODO: Implement Playwright MCP integration for PDF export"
+    },
+    {
+     "file": "apps/web/src/lib/agents/ceo-oversight-agent.ts",
+     "line": 375,
+     "text": "averageResponseTime: 12, // TODO: Calculate from actual data"
+    },
+    {
+     "file": "apps/web/src/lib/agents/ceo-oversight-agent.ts",
+     "line": 394,
+     "text": "churnRate: 2.5, // TODO: Calculate from actual data"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 5,
+     "text": "* Status: Not yet implemented"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 88,
+     "text": "'SuperOrchestrator meta-agent features not yet implemented. ' +"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 94,
+     "text": "throw new Error('Manual workflow execution not yet implemented.')"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 98,
+     "text": "throw new Error('Daily reporting not yet implemented.')"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 102,
+     "text": "throw new Error('Weekly reporting not yet implemented.')"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 106,
+     "text": "throw new Error('Self-improvement analysis not yet implemented.')"
+    },
+    {
+     "file": "apps/web/src/lib/agents/super-orchestrator.ts",
+     "line": 110,
+     "text": "throw new Error('Agent performance tracking not yet implemented.')"
+    },
+    {
+     "file": "apps/web/src/lib/services/leaderboard.service.ts",
+     "line": 106,
+     "text": "certifications: [], // TODO: Get from contractor certifications"
+    },
+    {
+     "file": "apps/web/src/lib/services/leaderboard.service.ts",
+     "line": 246,
+     "text": "regionalRank: null, // TODO: Calculate regional rank"
+    },
+    {
+     "file": "apps/web/src/lib/services/leaderboard.service.ts",
+     "line": 247,
+     "text": "region: null, // TODO: Detect from postcode"
+    },
+    {
+     "file": "apps/web/src/lib/services/onboarding-analytics.service.ts",
+     "line": 69,
+     "text": "// TODO: Send to analytics service (Google Analytics, Mixpanel, Segment, etc.)"
+    },
+    {
+     "file": "apps/web/src/lib/services/insurance.service.ts",
+     "line": 145,
+     "text": "// TODO: Implement actual API calls to insurance providers"
+    },
+    {
+     "file": "apps/web/src/lib/services/insurance.service.ts",
+     "line": 268,
+     "text": "// TODO: Send claim to insurance provider API"
+    },
+    {
+     "file": "apps/web/src/lib/storage/storage-manager.ts",
+     "line": 527,
+     "text": "console.warn('GCS provider not yet implemented, using local storage');"
+    },
+    {
+     "file": "apps/web/src/lib/logger/advanced-logging.ts",
+     "line": 371,
+     "text": "// TODO: Implement integration with logging service"
+    },
+    {
+     "file": "apps/web/app/training/page.tsx",
+     "line": 295,
+     "text": "<a href=\"#\" className=\"text-blue-600 font-bold text-sm hover:underline\">"
+    },
+    {
+     "file": "apps/web/app/training/page.tsx",
+     "line": 306,
+     "text": "<a href=\"#\" className=\"text-green-600 font-bold text-sm hover:underline\">"
+    },
+    {
+     "file": "apps/web/app/training/page.tsx",
+     "line": 317,
+     "text": "<a href=\"#\" className=\"text-yellow-600 font-bold text-sm hover:underline\">"
+    },
+    {
+     "file": "apps/web/app/training/page.tsx",
+     "line": 328,
+     "text": "<a href=\"#\" className=\"text-purple-600 font-bold text-sm hover:underline\">"
+    },
+    {
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "line": 2,
+     "text": "* New Zealand Hub \u2014 Coming Soon"
+    },
+    {
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "line": 21,
+     "text": "title: { absolute: 'Disaster Recovery Services New Zealand | NRPG \u2014 Coming Soon' },"
+    },
+    {
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "line": 38,
+     "text": "'NRPG is expanding to New Zealand. Qualified storm, flood, earthquake, and fire damage restoration \u2014 coming soon.',"
+    },
+    {
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "line": 107,
+     "text": "New Zealand \u2014 Coming Soon"
+    },
+    {
+     "file": "apps/web/app/services/new-zealand/page.tsx",
+     "line": 165,
+     "text": "Coming Soon"
+    },
+    {
+     "file": "apps/web/app/nz/page.tsx",
+     "line": 2,
+     "text": "* Coming Soon \u2014 New Zealand"
+    },
+    {
+     "file": "apps/web/app/nz/page.tsx",
+     "line": 16,
+     "text": "title: { absolute: 'Coming Soon to New Zealand | NRPG Disaster Recovery' },"
+    },
+    {
+     "file": "apps/web/app/nz/page.tsx",
+     "line": 18,
+     "text": "'NRPG is expanding to New Zealand. Professional disaster recovery, qualified restoration, and CARSI training \u2014 coming soon to NZ. Join the w"
+    },
+    {
+     "file": "apps/web/app/nz/page.tsx",
+     "line": 148,
+     "text": "Coming Soon"
+    },
+    {
+     "file": "apps/web/app/api/search-dominance/cron/[job]/route.ts",
+     "line": 20,
+     "text": "// Job processors (TODO: implement when external APIs are configured)"
+    },
+    {
+     "file": "apps/web/app/api/search-dominance/cron/[job]/route.ts",
+     "line": 68,
+     "text": "// All jobs currently return \"not implemented\" status"
+    },
+    {
+     "file": "apps/web/app/api/search-dominance/blue-ocean/route.ts",
+     "line": 133,
+     "text": "// TODO: Import and trigger the Blue Ocean scan job"
+    },
+    {
+     "file": "apps/web/app/api/admin/beta/enrollments/route.ts",
+     "line": 205,
+     "text": "// TODO: Send invitation email if sendInvitationEmail is true"
+    },
+    {
+     "file": "apps/web/app/api/admin/beta/enrollments/[id]/route.ts",
+     "line": 114,
+     "text": "// TODO: Send status change emails"
+    },
+    {
+     "file": "apps/web/app/api/admin/ai/metrics/route.ts",
+     "line": 5,
+     "text": "* Note: AgentJob model not yet implemented - returns placeholder data"
+    },
+    {
+     "file": "apps/web/app/api/admin/ai/metrics/route.ts",
+     "line": 87,
+     "text": "// Note: AgentJob model not yet implemented in Prisma schema"
+    },
+    {
+     "file": "apps/web/app/api/admin/webhooks/events/route.ts",
+     "line": 36,
+     "text": "// TODO: Add admin role check"
+    },
+    {
+     "file": "apps/web/app/api/admin/analytics/revenue/route.ts",
+     "line": 63,
+     "text": "// Daily revenue trend \u2014 dailyMetrics model not implemented"
+    },
+    {
+     "file": "apps/web/app/api/admin/analytics/trends/route.ts",
+     "line": 37,
+     "text": "// Note: dailyMetrics model not implemented - returning empty array"
+    },
+    {
+     "file": "apps/web/app/api/admin/analytics/operational/route.ts",
+     "line": 84,
+     "text": "// Note: dailyMetrics model not implemented - returning empty array"
+    },
+    {
+     "file": "apps/web/app/api/admin/analytics/forecast/route.ts",
+     "line": 34,
+     "text": "// Note: dailyMetrics model not implemented - using placeholder data"
+    },
+    {
+     "file": "apps/web/app/api/admin/analytics/builder/route.ts",
+     "line": 135,
+     "text": "// 4. Note: customReport model not yet implemented in schema"
+    },
+    {
+     "file": "apps/web/app/api/public/contractor-inquiry/route.ts",
+     "line": 304,
+     "text": "// 11. TODO: Post-submission actions based on status"
+    },
+    {
+     "file": "apps/web/app/api/public/contractor-inquiry/route.ts",
+     "line": 320,
+     "text": "// 12. TODO: Integrations"
+    },
+    {
+     "file": "apps/web/app/api/public/service-requests/route.ts",
+     "line": 120,
+     "text": "// TODO: Send confirmation email to client"
+    },
+    {
+     "file": "apps/web/app/api/public/contractor/validate-abn/route.ts",
+     "line": 42,
+     "text": "// TODO: Integrate with official ABN Lookup API"
+    },
+    {
+     "file": "apps/web/app/api/public/client-feedback/route.ts",
+     "line": 71,
+     "text": "// TODO: Send notification email to admin"
+    },
+    {
+     "file": "apps/web/app/api/public/client-feedback/route.ts",
+     "line": 72,
+     "text": "// TODO: Add feedback to support queue for triage"
+    },
+    {
+     "file": "apps/web/app/api/public/client-feedback/route.ts",
+     "line": 73,
+     "text": "// TODO: Send confirmation email to client"
+    },
+    {
+     "file": "apps/web/app/api/public/triage/route.ts",
+     "line": 253,
+     "text": "// 9. TODO: Follow-up actions based on urgency"
+    },
+    {
+     "file": "apps/web/app/api/public/newsletter/route.ts",
+     "line": 268,
+     "text": "// TODO: Remove from email marketing platform"
+    },
+    {
+     "file": "apps/web/app/api/cron/health-check/route.ts",
+     "line": 44,
+     "text": "// TODO: Send alert to PagerDuty, Slack, or email"
+    },
+    {
+     "file": "apps/web/app/api/cron/process-background-jobs/route.ts",
+     "line": 126,
+     "text": "// TODO: Send Slack alert"
+    },
+    {
+     "file": "apps/web/app/api/cron/process-background-jobs/route.ts",
+     "line": 134,
+     "text": "// TODO: Send Slack alert for stalled jobs"
+    },
+    {
+     "file": "apps/web/app/api/cron/process-email-queue/route.ts",
+     "line": 88,
+     "text": "// TODO: Send Slack alert for dead letter queue items"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 235,
+     "text": "contractorPhone: '', // TODO: Add contractor phone to schema"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 296,
+     "text": "// TODO: Trigger backup contractor notification job"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 306,
+     "text": "// TODO: Notify client of counter-offer"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 307,
+     "text": "// TODO: Create counter-offer tracking in database"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 327,
+     "text": "backupContractorNotified: false, // TODO: Phase 5"
+    },
+    {
+     "file": "apps/web/app/api/contractor/claims/[claimId]/respond/route.ts",
+     "line": 331,
+     "text": "counterOfferCreated: false, // TODO: Future enhancement"
+    },
+    {
+     "file": "apps/web/app/api/realtime/jobs/[id]/location/route.ts",
+     "line": 123,
+     "text": "// TODO: Add contractor assignment check when field is available"
+    },
+    {
+     "file": "apps/web/app/api/realtime/tier/check/route.ts",
+     "line": 100,
+     "text": "// TODO: When contractor assignment is implemented, look up their subscription"
+    },
+    {
+     "file": "apps/web/app/api/resources/track-download/route.ts",
+     "line": 69,
+     "text": "// TODO: Send to analytics platform (Google Analytics, Mixpanel, etc.)"
+    },
+    {
+     "file": "apps/web/app/api/client/claims/route.ts",
+     "line": 169,
+     "text": "// TODO: Inspection report creation disabled - schema requires booking first"
+    },
+    {
+     "file": "apps/web/app/api/client/subscription/route.ts",
+     "line": 10,
+     "text": "* NOTE: Client subscriptions are not yet implemented."
+    },
+    {
+     "file": "apps/web/app/api/client/subscription/route.ts",
+     "line": 32,
+     "text": "// Client subscriptions not yet implemented"
+    },
+    {
+     "file": "apps/web/app/api/client/subscription/route.ts",
+     "line": 76,
+     "text": "// Client subscriptions not yet implemented"
+    },
+    {
+     "file": "apps/web/app/api/webhooks/cron/health-check/route.ts",
+     "line": 23,
+     "text": "// TODO: Implement Vercel cron secret validation"
+    },
+    {
+     "file": "apps/web/app/api/webhooks/stripe/realtime/route.ts",
+     "line": 309,
+     "text": "// TODO: Send cancellation email"
+    },
+    {
+     "file": "apps/web/app/api/webhooks/stripe/realtime/route.ts",
+     "line": 330,
+     "text": "// TODO: Send payment confirmation email"
+    },
+    {
+     "file": "apps/web/app/api/webhooks/stripe/realtime/route.ts",
+     "line": 364,
+     "text": "// TODO: Send payment failed email"
+    },
+    {
+     "file": "apps/web/app/api/bookings/[id]/assign/route.ts",
+     "line": 176,
+     "text": "// TODO: Implement notification system"
+    },
+    {
+     "file": "apps/web/app/api/analytics/search/route.ts",
+     "line": 16,
+     "text": "* Note: SearchAnalytics model not yet implemented in Prisma schema"
+    },
+    {
+     "file": "apps/web/app/api/analytics/search/route.ts",
+     "line": 36,
+     "text": "// Log search analytics (database model not yet implemented)"
+    },
+    {
+     "file": "apps/web/app/api/analytics/leads/route.ts",
+     "line": 15,
+     "text": "// TODO: Check if user is admin (you can implement proper admin check)"
+    },
+    {
+     "file": "apps/web/app/support/page.tsx",
+     "line": 157,
+     "text": "<a href=\"#\" className=\"text-[#2196F3] hover:text-[#1976D2] font-semibold\">"
+    },
+    {
+     "file": "apps/web/app/support/page.tsx",
+     "line": 167,
+     "text": "<a href=\"#\" className=\"text-[#7C4DFF] hover:text-[#6C3CE7] font-semibold\">"
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/page.tsx",
+     "line": 226,
+     "text": "<a href=\"#\" className=\"block hover:text-[#00BFA6] transition-colors\">"
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/page.tsx",
+     "line": 229,
+     "text": "<a href=\"#\" className=\"block hover:text-[#00BFA6] transition-colors\">"
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/page.tsx",
+     "line": 232,
+     "text": "<a href=\"#\" className=\"block hover:text-[#00BFA6] transition-colors\">"
+    },
+    {
+     "file": "apps/web/app/dashboard/contractor/onboarding/nrpg/page.tsx",
+     "line": 235,
+     "text": "<a href=\"#\" className=\"block hover:text-[#00BFA6] transition-colors\">"
+    },
+    {
+     "file": "apps/web/app/about/page.tsx",
+     "line": 42,
+     "text": "<div className=\"text-3xl font-bold text-[#00BFA6]\">Coming Soon</div>"
+    },
+    {
+     "file": "apps/web/app/(public)/industry-partners/page.tsx",
+     "line": 50,
+     "text": "stats: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/industry-partners/page.tsx",
+     "line": 61,
+     "text": "stats: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/industry-partners/page.tsx",
+     "line": 83,
+     "text": "stats: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/industry-partners/page.tsx",
+     "line": 94,
+     "text": "stats: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/community/page.tsx",
+     "line": 84,
+     "text": "Coming Soon \u2014 Join the Waitlist"
+    },
+    {
+     "file": "apps/web/app/(public)/community/page.tsx",
+     "line": 162,
+     "text": "{/* Coming soon overlay */}"
+    },
+    {
+     "file": "apps/web/app/(public)/social/page.tsx",
+     "line": 84,
+     "text": "badge: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/social/page.tsx",
+     "line": 87,
+     "text": "cta: 'Coming soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/tools/page.tsx",
+     "line": 54,
+     "text": "badge: 'Coming Soon',"
+    },
+    {
+     "file": "apps/web/app/(public)/tools/page.tsx",
+     "line": 122,
+     "text": "{tool.badge === 'Live' ? 'Open Tool' : 'Coming Soon'}"
+    },
+    {
+     "file": "apps/web/app/(public)/tools/page.tsx",
+     "line": 137,
+     "text": "<h3 className=\"font-semibold text-slate-900 mb-1\">More tools coming soon</h3>"
+    },
+    {
+     "file": "apps/web/lib/ai/gemini-content-generator.ts",
+     "line": 61,
+     "text": "// TODO: Upgrade to gemini-3-pro when available"
+    },
+    {
+     "file": "apps/web/lib/agents/core/orchestrator.ts",
+     "line": 159,
+     "text": "totalTokens: 0, // TODO: Track from provider"
+    },
+    {
+     "file": "apps/web/lib/monitoring/env-parity.ts",
+     "line": 40,
+     "text": "/(test|placeholder|sample|example|change|todo|xxx|monthly|yearly|annual|basic|pro|enterprise|tenant)/i;"
+    },
+    {
+     "file": "apps/web/lib/monitoring/email-alerts.ts",
+     "line": 273,
+     "text": "// TODO: Create dedicated daily digest email template"
+    },
+    {
+     "file": "apps/web/lib/training/content-generator.ts",
+     "line": 223,
+     "text": "throw new Error('VEO 3 video generation not yet implemented');"
+    },
+    {
+     "file": "apps/web/lib/api/error-handler.ts",
+     "line": 127,
+     "text": "// TODO: Send to logging service"
+    },
+    {
+     "file": "apps/web/lib/api/error-handler.ts",
+     "line": 370,
+     "text": "// TODO: Send to metrics service"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 354,
+     "text": "// TODO: Implement email batch sending"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 355,
+     "text": "throw new Error('Email batch processor not yet implemented');"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 359,
+     "text": "// TODO: Implement report generation"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 360,
+     "text": "throw new Error('Report generation processor not yet implemented');"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 364,
+     "text": "// TODO: Implement data export"
+    },
+    {
+     "file": "apps/web/lib/queue/background-jobs.ts",
+     "line": 365,
+     "text": "throw new Error('Data export processor not yet implemented');"
+    },
+    {
+     "file": "apps/web/lib/queue/processors/contractor-matching-processor.ts",
+     "line": 196,
+     "text": "updatedAt: 'asc', // Use updatedAt as proxy for rotation (TODO: add ContractorRotation join)"
+    },
+    {
+     "file": "apps/web/lib/queue/processors/contractor-matching-processor.ts",
+     "line": 272,
+     "text": "// TODO: Send Slack alert to admin"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 213,
+     "text": "* TODO: Integrate with actual Bull queue"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 223,
+     "text": "// TODO: Replace with actual Bull queue integration"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 257,
+     "text": "// TODO: Actual page generation logic"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 322,
+     "text": "// TODO: Actual sitemap update logic"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 342,
+     "text": "// TODO: Integrate with Google Search Console API"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 379,
+     "text": "// TODO: Load suburb and region data from database/cache"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 434,
+     "text": "// TODO: Fetch from Bull queue / database"
+    },
+    {
+     "file": "apps/web/lib/geo/page-generation-trigger.ts",
+     "line": 445,
+     "text": "// TODO: Remove from Bull queue"
+    },
+    {
+     "file": "apps/web/lib/geo/sitemap/sitemap-storage.ts",
+     "line": 479,
+     "text": "// TODO: Implement cleanup of old sitemap files"
+    },
+    {
+     "file": "apps/web/lib/geo/sitemap/search-engine-submit.ts",
+     "line": 178,
+     "text": "// TODO: Implement proper RSA-SHA256 signing with privateKey"
+    },
+    {
+     "file": "apps/web/lib/realtime/emit-handlers.ts",
+     "line": 32,
+     "text": "// TODO: Implement Socket.io emission"
+    },
+    {
+     "file": "apps/web/lib/stripe/tenant-subscription.ts",
+     "line": 283,
+     "text": "// TODO: Implement usage tracking for:"
+    },
+    {
+     "file": "apps/web/lib/integrations/semrush-client.ts",
+     "line": 19,
+     "text": "throw new Error('SEMrush client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/semrush-client.ts",
+     "line": 23,
+     "text": "throw new Error('SEMrush client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/semrush-client.ts",
+     "line": 27,
+     "text": "throw new Error('SEMrush client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/semrush-client.ts",
+     "line": 31,
+     "text": "throw new Error('SEMrush client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/dataforseo-client.ts",
+     "line": 20,
+     "text": "throw new Error('DataForSEO client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/dataforseo-client.ts",
+     "line": 24,
+     "text": "throw new Error('DataForSEO client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/integrations/dataforseo-client.ts",
+     "line": 28,
+     "text": "throw new Error('DataForSEO client not implemented. Add credentials to use.');"
+    },
+    {
+     "file": "apps/web/lib/claim-wizard/storage.ts",
+     "line": 174,
+     "text": "error: 'Reverse geocoding not yet implemented - please enter address manually',"
+    }
+   ]
+  }
+ ],
+ "note": "Leads only. Every page, API and form here must appear in a journey or be marked out-of-scope with a reason."
+}

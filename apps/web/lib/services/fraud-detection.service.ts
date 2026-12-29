@@ -13,6 +13,7 @@
 import { prisma } from '@/lib/prisma';
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // Types and Interfaces
@@ -974,9 +975,7 @@ Use Australian English. Be direct and actionable.`;
       new HumanMessage(prompt),
     ]);
 
-    return typeof response.content === 'string'
-      ? response.content.trim()
-      : generateFallbackReasoning(riskScore, indicators);
+    return messageText(response).trim() || generateFallbackReasoning(riskScore, indicators);
   } catch (error) {
     console.error('Error generating fraud reasoning:', error);
     return generateFallbackReasoning(riskScore, indicators);

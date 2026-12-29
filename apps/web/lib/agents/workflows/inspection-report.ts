@@ -9,6 +9,7 @@ import { BaseMessage, HumanMessage, AIMessage, SystemMessage } from '@langchain/
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { registerWorkflow, WorkflowExecutionConfig } from '../core/orchestrator';
 import { InspectionInput, InspectionReportState, WorkflowError } from '../types';
+import { messageText } from '@/lib/ai/message-text';
 
 // State annotation for the inspection report workflow
 const InspectionReportAnnotation = Annotation.Root({
@@ -113,7 +114,7 @@ Return JSON: {summary: "brief overview", assessment: "technical analysis", sever
 
     const response = await model.invoke([new SystemMessage(SYSTEM_PROMPT), new HumanMessage(prompt)]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -157,7 +158,7 @@ Return JSON: {classification: "Industry standard", compliance: ["note1", "note2"
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -203,7 +204,7 @@ Return JSON: {labour: number, materials: number, equipment: number, total: numbe
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -258,7 +259,7 @@ Return JSON: {actions: ["step1", "step2", ...], compliance: ["requirement1", ...
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -323,7 +324,7 @@ Return JSON: {reportDraft: "complete formatted report"}`;
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

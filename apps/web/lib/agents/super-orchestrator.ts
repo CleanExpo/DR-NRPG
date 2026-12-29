@@ -16,6 +16,7 @@ import { prisma } from '@/lib/prisma';
 import { getOrchestrator, registerWorkflow } from './core/orchestrator';
 import { getDefaultProvider } from './providers';
 import type { WorkflowType, AgentJobStatus } from './types';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -996,7 +997,7 @@ Generate 2-3 actionable recommendations in JSON format:
 }`;
 
       const response = await model.invoke(prompt);
-      const content = typeof response.content === 'string' ? response.content : '';
+      const content = messageText(response);
 
       try {
         const jsonMatch = content.match(/\{[\s\S]*\}/);

@@ -61,7 +61,7 @@ Never change behavior - only structure.
 `,
       tools: ['Read', 'Edit', 'Bash', 'Grep'],
       skills: ['typescript-coding-standards', 'error-handling-patterns'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

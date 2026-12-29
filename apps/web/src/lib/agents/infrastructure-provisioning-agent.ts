@@ -14,7 +14,7 @@ export class InfrastructureProvisioningAgent {
       prompt: `Execute Terraform to provision: VPC, K8s cluster, RDS, Redis, S3, IAM, Secrets Manager. Validate health after each resource.`,
       tools: ['Bash', 'WebFetch'],
       skills: ['phase23-infrastructure', 'deployment-procedures'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 }

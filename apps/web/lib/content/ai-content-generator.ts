@@ -68,7 +68,7 @@ export async function generateArticleWithEnhancement(
 
   try {
     const genAI = initializeGemini();
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
     // Enhance specific sections with AI
     const enhancedArticle = { ...baseArticle };
@@ -173,7 +173,7 @@ export async function generateBatch(
 export async function validateGeminiKey(): Promise<boolean> {
   try {
     const genAI = initializeGemini();
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
     // Simple test prompt
     const result = await model.generateContent('Say "API key is valid"');

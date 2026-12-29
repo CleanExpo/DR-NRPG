@@ -18,6 +18,7 @@ import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { registerWorkflow, WorkflowExecutionConfig } from '../core/orchestrator';
 import { WorkflowError } from '../types';
 import { prisma } from '@/lib/prisma';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // TYPES
@@ -394,7 +395,7 @@ Respond with ONLY a JSON object:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -523,7 +524,7 @@ Respond with ONLY a JSON object:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -598,7 +599,7 @@ Respond with ONLY a JSON object:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -666,7 +667,7 @@ Respond with ONLY a JSON object:
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

@@ -366,8 +366,8 @@ OUTPUT ONLY: Generate as a PNG/JPEG image. Do not output code or text. Generate 
   try {
     const client = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-    // Use Gemini 3 Pro Image Preview (the latest image generation model in January 2026)
-    const model = client.getGenerativeModel({ model: 'gemini-3-pro-image-preview' });
+    // Use Gemini 3 Pro Image (the latest image generation model in January 2026)
+    const model = client.getGenerativeModel({ model: 'gemini-3-pro-image' });
 
     const result = await model.generateContent(prompt);
 
@@ -480,7 +480,7 @@ async function generateAllIcons() {
   }
 
   console.log('\n📝 Photorealistic 3D Icon Generation Summary:\n');
-  console.log('✅ Model: Gemini 3 Pro Image Preview (gemini-3-pro-image-preview)');
+  console.log('✅ Model: Gemini 3 Pro Image (gemini-3-pro-image)');
   console.log('✅ Output Format: PNG/JPEG photorealistic 3D images');
   console.log('✅ Resolution: 512x512px with professional framing');
   console.log('✅ Style: High-quality 3D CGI render with photorealistic materials and lighting');

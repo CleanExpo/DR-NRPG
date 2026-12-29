@@ -149,7 +149,7 @@ async function regenerateMouldContainmentImage(): Promise<void> {
   try {
     // Use Gemini 3 Pro for image generation
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3-pro-image-preview',
+      model: 'gemini-3-pro-image',
     });
 
     const result = await model.generateContent(MOULD_CONTAINMENT_IMAGE_SPEC.prompt);

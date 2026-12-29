@@ -3,9 +3,9 @@ import { getLanguageByCode } from '@/lib/translation/languages'
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENAI_API_KEY || process.env.GOOGLE_AI_API_KEY || '')
 
-// Use gemini-1.5-flash for translation — fast, cheap, 140+ language support
+// Use gemini-3.8-flash for translation — fast, cheap, 140+ language support
 // Gemma 4 26B is the on-device model; server-side we use Gemini for reliability
-const MODEL_NAME = 'gemini-1.5-flash'
+const MODEL_NAME = 'gemini-3.8-flash'
 
 export interface TranslateRequest {
   text: string

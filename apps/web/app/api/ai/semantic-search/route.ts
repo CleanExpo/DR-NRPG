@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/auth-middleware';
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 export const dynamic = 'force-dynamic';
 
@@ -314,7 +315,7 @@ Respond with JSON only:
       new HumanMessage(query),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
     const jsonMatch = content.match(/\{[\s\S]*\}/);
 
     if (jsonMatch) {

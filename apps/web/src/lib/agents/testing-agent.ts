@@ -83,7 +83,7 @@ If tests fail, provide detailed analysis and suggested fixes.
 `,
       tools: ['Bash', 'Read'],
       skills: ['testing-strategies', 'error-handling-patterns'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

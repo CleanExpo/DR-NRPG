@@ -33,6 +33,7 @@ import { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { registerWorkflow, WorkflowExecutionConfig } from '../core/orchestrator';
 import { MatchingCriteria, ContractorMatchingState, WorkflowError } from '../types';
 import { prisma } from '@/lib/prisma';
+import { messageText } from '@/lib/ai/message-text';
 
 // State annotation for the contractor matching workflow
 const ContractorMatchingAnnotation = Annotation.Root({
@@ -322,7 +323,7 @@ Return ONLY a valid JSON array of objects, nothing else.`;
 
     const response = await model.invoke([new SystemMessage(SYSTEM_PROMPT), new HumanMessage(prompt)]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\[\s*\{[\s\S]*\}\s*\]/);
@@ -407,7 +408,7 @@ Return ONLY valid JSON, nothing else.`;
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);
@@ -487,7 +488,7 @@ Return ONLY valid JSON.`;
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
 
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

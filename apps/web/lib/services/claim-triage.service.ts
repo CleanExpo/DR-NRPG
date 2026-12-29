@@ -13,6 +13,7 @@
 
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 export interface PublicClaimData {
   id: string;
@@ -146,7 +147,7 @@ export async function triageClaim(claim: PublicClaimData): Promise<TriageResult>
       new HumanMessage(prompt),
     ]);
 
-    const content = typeof response.content === 'string' ? response.content : '';
+    const content = messageText(response);
     const aiResult = parseTriageResponse(content);
 
     // Merge AI results with rule-based analysis

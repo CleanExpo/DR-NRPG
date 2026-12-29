@@ -12,6 +12,7 @@
 import { prisma } from '@/lib/prisma';
 import { getDefaultProvider } from '@/lib/agents/providers';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { messageText } from '@/lib/ai/message-text';
 
 // ============================================================================
 // Types and Interfaces
@@ -676,9 +677,7 @@ Provide a 2-3 sentence explanation of the pricing. Use Australian English.`;
       new HumanMessage(prompt),
     ]);
 
-    return typeof response.content === 'string'
-      ? response.content.trim()
-      : `Price of $${finalPrice.toLocaleString()} AUD reflects ${request.urgency.toLowerCase()} service for ${request.serviceType.replace('_', ' ').toLowerCase()} in ${request.location.state}, adjusted for current market demand.`;
+    return messageText(response).trim() || `Price of $${finalPrice.toLocaleString()} AUD reflects ${request.urgency.toLowerCase()} service for ${request.serviceType.replace('_', ' ').toLowerCase()} in ${request.location.state}, adjusted for current market demand.`;
   } catch (error) {
     console.error('Error generating pricing reasoning:', error);
     return `Price of $${finalPrice.toLocaleString()} AUD reflects ${request.urgency.toLowerCase()} service for ${request.serviceType.replace('_', ' ').toLowerCase()} in ${request.location.state}, adjusted for current market demand and seasonal factors.`;

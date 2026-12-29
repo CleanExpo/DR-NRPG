@@ -1,0 +1,2075 @@
+{
+ "app": "DR-NRPG",
+ "health_url": "TODO: the production URL that reports the deployed commit",
+ "roles": [
+  {
+   "id": "admin_staff",
+   "login": {
+    "url": "/login",
+    "env_user": "AUDIT_ADMIN_STAFF_EMAIL",
+    "env_pass": "AUDIT_ADMIN_STAFF_PASSWORD"
+   }
+  },
+  {
+   "id": "manager",
+   "login": {
+    "url": "/login",
+    "env_user": "AUDIT_MANAGER_EMAIL",
+    "env_pass": "AUDIT_MANAGER_PASSWORD"
+   }
+  },
+  {
+   "id": "owner",
+   "login": {
+    "url": "/login",
+    "env_user": "AUDIT_OWNER_EMAIL",
+    "env_pass": "AUDIT_OWNER_PASSWORD"
+   }
+  },
+  {
+   "id": "technician",
+   "login": {
+    "url": "/login",
+    "env_user": "AUDIT_TECHNICIAN_EMAIL",
+    "env_pass": "AUDIT_TECHNICIAN_PASSWORD"
+   }
+  }
+ ],
+ "journeys": [
+  {
+   "id": "area-about",
+   "title": "Draft: everything a customer does in about",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/about"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-active-projects",
+   "title": "Draft: everything a customer does in active-projects",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/active-projects/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-admin",
+   "title": "Draft: everything a customer does in admin",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/admin/gbp-dashboard",
+     "/admin/leads",
+     "/admin/webhooks"
+    ],
+    "api_routes": [
+     "/api/admin/ai-enhancement/images",
+     "/api/admin/ai-enhancement/images/[photoId]",
+     "/api/admin/ai-enhancement/jobs",
+     "/api/admin/ai-enhancement/stats",
+     "/api/admin/ai/metrics",
+     "/api/admin/analytics/benchmarks",
+     "/api/admin/analytics/builder",
+     "/api/admin/analytics/client-onboarding",
+     "/api/admin/analytics/comparison",
+     "/api/admin/analytics/dashboard",
+     "/api/admin/analytics/export",
+     "/api/admin/analytics/forecast",
+     "/api/admin/analytics/geographic",
+     "/api/admin/analytics/operational",
+     "/api/admin/analytics/revenue",
+     "/api/admin/analytics/trends",
+     "/api/admin/beta/analytics",
+     "/api/admin/beta/enrollments",
+     "/api/admin/beta/enrollments/[id]",
+     "/api/admin/beta/feedback",
+     "/api/admin/beta/programs",
+     "/api/admin/beta/programs/[id]",
+     "/api/admin/claims/convert",
+     "/api/admin/claims/match",
+     "/api/admin/claims/triage",
+     "/api/admin/client-services",
+     "/api/admin/clients",
+     "/api/admin/contractor-verification/action",
+     "/api/admin/contractor-verification/pending",
+     "/api/admin/contractors",
+     "/api/admin/contractors/[contractorId]/compliance",
+     "/api/admin/contractors/directory",
+     "/api/admin/contractors/verification",
+     "/api/admin/contractors/verification/[contractorId]",
+     "/api/admin/disputes",
+     "/api/admin/disputes/predict",
+     "/api/admin/financials/dashboard",
+     "/api/admin/fraud/analyze",
+     "/api/admin/jobs/[id]/reassign",
+     "/api/admin/jobs/live",
+     "/api/admin/kpis",
+     "/api/admin/leads",
+     "/api/admin/metrics/realtime",
+     "/api/admin/onboarding-analytics",
+     "/api/admin/payments/reconcile",
+     "/api/admin/pricing/calculate",
+     "/api/admin/reports/ai-generate",
+     "/api/admin/seed-demo",
+     "/api/admin/service-categories",
+     "/api/admin/service-requests/[id]/callout/release",
+     "/api/admin/services",
+     "/api/admin/storage/cleanup",
+     "/api/admin/tenant-billing/checkout",
+     "/api/admin/tenant-billing/portal",
+     "/api/admin/tenant-billing/status",
+     "/api/admin/tenants",
+     "/api/admin/themes",
+     "/api/admin/training",
+     "/api/admin/training-modules",
+     "/api/admin/training/reset-attempts",
+     "/api/admin/users",
+     "/api/admin/users/[id]",
+     "/api/admin/webhooks/events",
+     "/api/admin/white-label",
+     "/api/admin/white-label-stats"
+    ]
+   }
+  },
+  {
+   "id": "area-agents",
+   "title": "Draft: everything a customer does in agents",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/agents/orchestrate",
+     "/api/agents/status/[jobId]"
+    ]
+   }
+  },
+  {
+   "id": "area-ai",
+   "title": "Draft: everything a customer does in ai",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ai/chat",
+     "/api/ai/claim-assist",
+     "/api/ai/extract",
+     "/api/ai/process",
+     "/api/ai/semantic-search",
+     "/api/ai/summarize"
+    ]
+   }
+  },
+  {
+   "id": "area-analytics",
+   "title": "Draft: everything a customer does in analytics",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/analytics/client",
+     "/api/analytics/events",
+     "/api/analytics/leads",
+     "/api/analytics/metrics",
+     "/api/analytics/realtime",
+     "/api/analytics/search",
+     "/api/analytics/web-vitals"
+    ]
+   }
+  },
+  {
+   "id": "area-area",
+   "title": "Draft: everything a customer does in area",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/[city]/area/[suburb]",
+     "/[city]/area/[suburb]/[service]"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-auth",
+   "title": "Draft: everything a customer does in auth",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/auth/2fa",
+     "/auth/reset-password",
+     "/auth/verify-email"
+    ],
+    "api_routes": [
+     "/api/auth/2fa/setup",
+     "/api/auth/2fa/verify",
+     "/api/auth/[...nextauth]",
+     "/api/auth/logout",
+     "/api/auth/me",
+     "/api/auth/mobile",
+     "/api/auth/register",
+     "/api/auth/resend-verification",
+     "/api/auth/reset-password",
+     "/api/auth/verify-email"
+    ]
+   }
+  },
+  {
+   "id": "area-beta",
+   "title": "Draft: everything a customer does in beta",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/beta/enrollment",
+     "/api/beta/feedback",
+     "/api/beta/nps"
+    ]
+   }
+  },
+  {
+   "id": "area-blog",
+   "title": "Draft: everything a customer does in blog",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/blog",
+     "/api/blog/[slug]",
+     "/api/blog/cron/publish"
+    ]
+   }
+  },
+  {
+   "id": "area-bookings",
+   "title": "Draft: everything a customer does in bookings",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/bookings",
+     "/api/bookings/[id]",
+     "/api/bookings/[id]/assign"
+    ]
+   }
+  },
+  {
+   "id": "area-calculate",
+   "title": "Draft: everything a customer does in calculate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/calculate"
+    ]
+   }
+  },
+  {
+   "id": "area-case-studies",
+   "title": "Draft: everything a customer does in case-studies",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/case-studies",
+     "/case-studies/[slug]"
+    ],
+    "api_routes": [
+     "/api/case-studies"
+    ]
+   }
+  },
+  {
+   "id": "area-certifications",
+   "title": "Draft: everything a customer does in certifications",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/certifications"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-chat",
+   "title": "Draft: everything a customer does in chat",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/chat/connections",
+     "/api/chat/initiate-contact"
+    ]
+   }
+  },
+  {
+   "id": "area-claim",
+   "title": "Draft: everything a customer does in claim",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/claim/step-1",
+     "/claim/step-2",
+     "/claim/step-3",
+     "/claim/success"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-claims",
+   "title": "Draft: everything a customer does in claims",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/claims",
+     "/api/claims/[id]",
+     "/api/claims/[id]/documents",
+     "/api/claims/[id]/report"
+    ]
+   }
+  },
+  {
+   "id": "area-client",
+   "title": "Draft: everything a customer does in client",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/client/active-projects",
+     "/api/client/active-projects/[id]/complete",
+     "/api/client/analytics/dashboard",
+     "/api/client/analytics/spending",
+     "/api/client/claims",
+     "/api/client/claims/[id]",
+     "/api/client/claims/[id]/accept-bid",
+     "/api/client/claims/[id]/invoice",
+     "/api/client/claims/[id]/message",
+     "/api/client/contractors",
+     "/api/client/eligibility",
+     "/api/client/feedback",
+     "/api/client/offers",
+     "/api/client/offers/[id]/accept",
+     "/api/client/offers/[id]/reject",
+     "/api/client/onboarding",
+     "/api/client/onboarding/communication",
+     "/api/client/onboarding/complete",
+     "/api/client/onboarding/education/module/complete",
+     "/api/client/onboarding/education/module/start",
+     "/api/client/onboarding/education/modules",
+     "/api/client/onboarding/insurance",
+     "/api/client/onboarding/payment",
+     "/api/client/onboarding/profile",
+     "/api/client/onboarding/progress/[clientId]",
+     "/api/client/onboarding/property",
+     "/api/client/onboarding/send-resume-link",
+     "/api/client/onboarding/services",
+     "/api/client/onboarding/start",
+     "/api/client/payments",
+     "/api/client/preferences",
+     "/api/client/properties",
+     "/api/client/requests",
+     "/api/client/subscription"
+    ]
+   }
+  },
+  {
+   "id": "area-code-of-conduct",
+   "title": "Draft: everything a customer does in code-of-conduct",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/code-of-conduct"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-community",
+   "title": "Draft: everything a customer does in community",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/community"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-competitor-analysis",
+   "title": "Draft: everything a customer does in competitor-analysis",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/competitor-analysis/analyze/[id]",
+     "/api/competitor-analysis/competitors",
+     "/api/competitor-analysis/competitors/[id]/analyze",
+     "/api/competitor-analysis/keywords",
+     "/api/competitor-analysis/keywords/gaps",
+     "/api/competitor-analysis/opportunities",
+     "/api/competitor-analysis/overview",
+     "/api/competitor-analysis/swot",
+     "/api/competitor-analysis/swot/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-contact",
+   "title": "Draft: everything a customer does in contact",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contact"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-contractor",
+   "title": "Draft: everything a customer does in contractor",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contractor/[id]"
+    ],
+    "api_routes": [
+     "/api/contractor",
+     "/api/contractor/[contractorId]",
+     "/api/contractor/[contractorId]/track-view",
+     "/api/contractor/active-projects",
+     "/api/contractor/agreement",
+     "/api/contractor/agreement/accept",
+     "/api/contractor/agreement/pdf/[acceptanceId]",
+     "/api/contractor/analytics",
+     "/api/contractor/analytics/dashboard",
+     "/api/contractor/analytics/performance",
+     "/api/contractor/availability",
+     "/api/contractor/available-requests",
+     "/api/contractor/bids",
+     "/api/contractor/bids/[matchId]/respond",
+     "/api/contractor/claims/[claimId]/respond",
+     "/api/contractor/earnings",
+     "/api/contractor/eligibility",
+     "/api/contractor/jobs/[jobId]/complete",
+     "/api/contractor/my-bids",
+     "/api/contractor/payout-settings",
+     "/api/contractor/preferences",
+     "/api/contractor/profile",
+     "/api/contractor/requests/[id]/bid",
+     "/api/contractor/stats",
+     "/api/contractor/stripe/connect/onboard",
+     "/api/contractor/stripe/connect/status",
+     "/api/contractor/verification/documents",
+     "/api/contractor/verification/profile",
+     "/api/contractor/verification/service-areas"
+    ]
+   }
+  },
+  {
+   "id": "area-contractor-agreement",
+   "title": "Draft: everything a customer does in contractor-agreement",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contractor-agreement"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-contractor-terms",
+   "title": "Draft: everything a customer does in contractor-terms",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contractor-terms"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-contractors",
+   "title": "Draft: everything a customer does in contractors",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/contractors",
+     "/contractors/[id]",
+     "/contractors/directory",
+     "/contractors/join"
+    ],
+    "api_routes": [
+     "/api/contractors/[id]/reviews",
+     "/api/contractors/[id]/verify",
+     "/api/contractors/[id]/verify-licence",
+     "/api/contractors/available",
+     "/api/contractors/me",
+     "/api/contractors/register",
+     "/api/contractors/search"
+    ]
+   }
+  },
+  {
+   "id": "area-cookie-policy",
+   "title": "Draft: everything a customer does in cookie-policy",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/cookie-policy"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-cost-estimate",
+   "title": "Draft: everything a customer does in cost-estimate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/cost-estimate"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-crm",
+   "title": "Draft: everything a customer does in crm",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/crm/accountability/dashboard",
+     "/api/crm/accountability/violations",
+     "/api/crm/activities",
+     "/api/crm/customers/[userId]/360",
+     "/api/crm/opportunities",
+     "/api/crm/pipeline",
+     "/api/crm/tasks"
+    ]
+   }
+  },
+  {
+   "id": "area-cron",
+   "title": "Draft: everything a customer does in cron",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/cron/cert-expiry-sweep",
+     "/api/cron/cleanup-old-runs",
+     "/api/cron/contractor-payout-sweep",
+     "/api/cron/daily-report",
+     "/api/cron/health-check",
+     "/api/cron/job-alerts",
+     "/api/cron/pii-retention-sweep",
+     "/api/cron/process-background-jobs",
+     "/api/cron/process-email-queue",
+     "/api/cron/purge-lead-pii"
+    ]
+   }
+  },
+  {
+   "id": "area-csrf",
+   "title": "Draft: everything a customer does in csrf",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/csrf",
+     "/api/csrf/token"
+    ]
+   }
+  },
+  {
+   "id": "area-cyclone-alfred-queensland-2025",
+   "title": "Draft: everything a customer does in cyclone-alfred-queensland-2025",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/cyclone-alfred-queensland-2025"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-cyclone-maila-queensland-2026",
+   "title": "Draft: everything a customer does in cyclone-maila-queensland-2026",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/cyclone-maila-queensland-2026"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-cyclone-narelle-western-australia-2026",
+   "title": "Draft: everything a customer does in cyclone-narelle-western-australia-2026",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/cyclone-narelle-western-australia-2026"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-dashboard",
+   "title": "Draft: everything a customer does in dashboard",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/dashboard",
+     "/dashboard/admin",
+     "/dashboard/admin/ai-enhancement",
+     "/dashboard/admin/ai-monitoring",
+     "/dashboard/admin/analytics",
+     "/dashboard/admin/analytics/benchmarks",
+     "/dashboard/admin/analytics/builder",
+     "/dashboard/admin/analytics/client-onboarding",
+     "/dashboard/admin/analytics/comparison",
+     "/dashboard/admin/analytics/exports",
+     "/dashboard/admin/analytics/forecasts",
+     "/dashboard/admin/analytics/geographic",
+     "/dashboard/admin/analytics/trends",
+     "/dashboard/admin/beta",
+     "/dashboard/admin/beta/[id]",
+     "/dashboard/admin/claims",
+     "/dashboard/admin/claims/[claimId]",
+     "/dashboard/admin/competitors",
+     "/dashboard/admin/contractor-verification",
+     "/dashboard/admin/contractors",
+     "/dashboard/admin/contractors/directory",
+     "/dashboard/admin/contractors/verification",
+     "/dashboard/admin/financials",
+     "/dashboard/admin/jobs/live",
+     "/dashboard/admin/onboarding",
+     "/dashboard/admin/preferences",
+     "/dashboard/admin/search-dominance",
+     "/dashboard/admin/security",
+     "/dashboard/admin/tenants",
+     "/dashboard/analytics",
+     "/dashboard/claims",
+     "/dashboard/claims/[claimId]",
+     "/dashboard/client",
+     "/dashboard/client/analytics",
+     "/dashboard/client/analytics/spending",
+     "/dashboard/client/callout/[requestId]",
+     "/dashboard/client/claims",
+     "/dashboard/client/claims/[claimId]",
+     "/dashboard/client/claims/new",
+     "/dashboard/client/onboarding",
+     "/dashboard/client/onboarding/certificate",
+     "/dashboard/client/onboarding/checklist",
+     "/dashboard/client/onboarding/communication",
+     "/dashboard/client/onboarding/complete",
+     "/dashboard/client/onboarding/education",
+     "/dashboard/client/onboarding/education/module/[moduleId]",
+     "/dashboard/client/onboarding/insurance",
+     "/dashboard/client/onboarding/payment",
+     "/dashboard/client/onboarding/profile",
+     "/dashboard/client/onboarding/property",
+     "/dashboard/client/onboarding/services",
+     "/dashboard/client/payments",
+     "/dashboard/client/requests/new",
+     "/dashboard/client/track",
+     "/dashboard/client/track/[jobId]",
+     "/dashboard/contractor",
+     "/dashboard/contractor/analytics",
+     "/dashboard/contractor/analytics/performance",
+     "/dashboard/contractor/available-requests",
+     "/dashboard/contractor/available-requests/[requestId]",
+     "/dashboard/contractor/compliance",
+     "/dashboard/contractor/earnings",
+     "/dashboard/contractor/financial",
+     "/dashboard/contractor/my-bids",
+     "/dashboard/contractor/notifications",
+     "/dashboard/contractor/notifications/subscription",
+     "/dashboard/contractor/onboarding",
+     "/dashboard/contractor/onboarding/certificate",
+     "/dashboard/contractor/onboarding/checklist",
+     "/dashboard/contractor/onboarding/module/[moduleId]",
+     "/dashboard/contractor/onboarding/nrpg",
+     "/dashboard/contractor/onboarding/nrpg-registration",
+     "/dashboard/contractor/onboarding/nrpg/commitment",
+     "/dashboard/contractor/onboarding/nrpg/verification",
+     "/dashboard/contractor/onboarding/payouts",
+     "/dashboard/contractor/onboarding/training",
+     "/dashboard/contractor/onboarding/training/[courseId]",
+     "/dashboard/contractor/opportunities",
+     "/dashboard/contractor/preferences",
+     "/dashboard/contractor/profile-setup",
+     "/dashboard/contractor/realtime/pricing",
+     "/dashboard/contractor/training",
+     "/dashboard/contractor/verification",
+     "/dashboard/jobs",
+     "/dashboard/jobs/[id]",
+     "/dashboard/jobs/[id]/assign",
+     "/dashboard/jobs/[id]/complete",
+     "/dashboard/jobs/[id]/invoice",
+     "/dashboard/jobs/[id]/scope",
+     "/dashboard/jobs/new",
+     "/dashboard/properties",
+     "/dashboard/property/[id]",
+     "/dashboard/property/[id]/communications",
+     "/dashboard/property/[id]/documents",
+     "/dashboard/property/[id]/maintenance",
+     "/dashboard/reports",
+     "/dashboard/settings",
+     "/dashboard/settings/notifications",
+     "/dashboard/settings/security"
+    ],
+    "api_routes": [
+     "/dashboard/client/services"
+    ]
+   }
+  },
+  {
+   "id": "area-data",
+   "title": "Draft: everything a customer does in data",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/data"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-demo",
+   "title": "Draft: everything a customer does in demo",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/demo",
+     "/demo/admin",
+     "/demo/client",
+     "/demo/contractor",
+     "/demo/map-3d",
+     "/demo/split"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-directory",
+   "title": "Draft: everything a customer does in directory",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/directory"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-disasters",
+   "title": "Draft: everything a customer does in disasters",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/disasters/analyze"
+    ]
+   }
+  },
+  {
+   "id": "area-disclaimer",
+   "title": "Draft: everything a customer does in disclaimer",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/disclaimer"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-emergency-finance",
+   "title": "Draft: everything a customer does in emergency-finance",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/emergency-finance"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-events",
+   "title": "Draft: everything a customer does in events",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/events",
+     "/events/[slug]",
+     "/events/cyclone-narelle-2026-wa",
+     "/events/queensland-floods-2026"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-faq",
+   "title": "Draft: everything a customer does in faq",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/faq",
+     "/api/faq/[id]/helpful"
+    ]
+   }
+  },
+  {
+   "id": "area-find-a-contractor",
+   "title": "Draft: everything a customer does in find-a-contractor",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/find-a-contractor"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-fraud-detection",
+   "title": "Draft: everything a customer does in fraud-detection",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/fraud-detection",
+     "/api/fraud-detection/analyze"
+    ]
+   }
+  },
+  {
+   "id": "area-generate-image",
+   "title": "Draft: everything a customer does in generate-image",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/generate-image"
+    ]
+   }
+  },
+  {
+   "id": "area-get-started",
+   "title": "Draft: everything a customer does in get-started",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/get-started"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-guides",
+   "title": "Draft: everything a customer does in guides",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/guides",
+     "/guides/indoor-environment-incidents"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-hall",
+   "title": "Draft: everything a customer does in hall",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/hall/enquiry"
+    ],
+    "api_routes": [
+     "/api/hall/enquiries",
+     "/hall/view/[[...path]]"
+    ]
+   }
+  },
+  {
+   "id": "area-health",
+   "title": "Draft: everything a customer does in health",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/health",
+     "/api/health/db",
+     "/api/health/deep",
+     "/api/health/routes"
+    ]
+   }
+  },
+  {
+   "id": "area-help-center",
+   "title": "Draft: everything a customer does in help-center",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/help-center"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-home",
+   "title": "Draft: everything a customer does in home",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/",
+     "/[city]",
+     "/[city]/[service]"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-how-it-works",
+   "title": "Draft: everything a customer does in how-it-works",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/how-it-works"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-industry-partners",
+   "title": "Draft: everything a customer does in industry-partners",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/industry-partners"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-inspection-reports",
+   "title": "Draft: everything a customer does in inspection-reports",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/inspection-reports",
+     "/api/inspection-reports/[id]",
+     "/api/inspection-reports/[id]/compliance",
+     "/api/inspection-reports/[id]/pdf",
+     "/api/inspection-reports/[id]/transition"
+    ]
+   }
+  },
+  {
+   "id": "area-insurance-claim-advocate",
+   "title": "Draft: everything a customer does in insurance-claim-advocate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/insurance-claim-advocate"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-invoices",
+   "title": "Draft: everything a customer does in invoices",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/invoices",
+     "/api/invoices/[invoiceId]",
+     "/api/invoices/[invoiceId]/pdf"
+    ]
+   }
+  },
+  {
+   "id": "area-jobs",
+   "title": "Draft: everything a customer does in jobs",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/jobs",
+     "/api/jobs/[id]",
+     "/api/jobs/[id]/assign",
+     "/api/jobs/[id]/complete",
+     "/api/jobs/[id]/documents",
+     "/api/jobs/[id]/invoice",
+     "/api/jobs/contractor-matching"
+    ]
+   }
+  },
+  {
+   "id": "area-join",
+   "title": "Draft: everything a customer does in join",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/join"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-landing",
+   "title": "Draft: everything a customer does in landing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/landing/contractor-application",
+     "/api/landing/waitlist"
+    ]
+   }
+  },
+  {
+   "id": "area-launch",
+   "title": "Draft: everything a customer does in launch",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/launch",
+     "/launch/thank-you"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-leaderboard",
+   "title": "Draft: everything a customer does in leaderboard",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/leaderboard"
+    ]
+   }
+  },
+  {
+   "id": "area-learn",
+   "title": "Draft: everything a customer does in learn",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/learn"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-link-building",
+   "title": "Draft: everything a customer does in link-building",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/link-building/backlinks/monitor",
+     "/api/link-building/guest-posts",
+     "/api/link-building/partnerships",
+     "/api/link-building/pr-campaigns"
+    ]
+   }
+  },
+  {
+   "id": "area-local-seo",
+   "title": "Draft: everything a customer does in local-seo",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/local-seo/backlinks",
+     "/api/local-seo/citations",
+     "/api/local-seo/gbp"
+    ]
+   }
+  },
+  {
+   "id": "area-locations",
+   "title": "Draft: everything a customer does in locations",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/locations",
+     "/locations/[state]/[city]"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-login",
+   "title": "Draft: everything a customer does in login",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/login"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-marketing",
+   "title": "Draft: everything a customer does in marketing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/marketing/decision-makers"
+    ]
+   }
+  },
+  {
+   "id": "area-matching",
+   "title": "Draft: everything a customer does in matching",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/matching"
+    ]
+   }
+  },
+  {
+   "id": "area-messages",
+   "title": "Draft: everything a customer does in messages",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/messages",
+     "/api/messages/initiate"
+    ]
+   }
+  },
+  {
+   "id": "area-metrics",
+   "title": "Draft: everything a customer does in metrics",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/metrics"
+    ]
+   }
+  },
+  {
+   "id": "area-modern-slavery",
+   "title": "Draft: everything a customer does in modern-slavery",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/modern-slavery"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-newsletter",
+   "title": "Draft: everything a customer does in newsletter",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/newsletter"
+    ],
+    "api_routes": [
+     "/api/newsletter/confirm",
+     "/api/newsletter/subscribe"
+    ]
+   }
+  },
+  {
+   "id": "area-notifications",
+   "title": "Draft: everything a customer does in notifications",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/notifications",
+     "/api/notifications/preferences",
+     "/api/notifications/sms"
+    ]
+   }
+  },
+  {
+   "id": "area-nsw-qld-storms-april-2026",
+   "title": "Draft: everything a customer does in nsw-qld-storms-april-2026",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/nsw-qld-storms-april-2026"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-nz",
+   "title": "Draft: everything a customer does in nz",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/nz"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-onboarding",
+   "title": "Draft: everything a customer does in onboarding",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/onboarding/signup",
+     "/onboarding/success"
+    ],
+    "api_routes": [
+     "/api/onboarding/assessment",
+     "/api/onboarding/certificate",
+     "/api/onboarding/courses",
+     "/api/onboarding/courses/[courseId]",
+     "/api/onboarding/module/[moduleId]/content",
+     "/api/onboarding/module/start",
+     "/api/onboarding/nrpg/certification",
+     "/api/onboarding/nrpg/commitment",
+     "/api/onboarding/nrpg/phases",
+     "/api/onboarding/nrpg/verification",
+     "/api/onboarding/progress/[contractorId]",
+     "/api/onboarding/quiz",
+     "/api/onboarding/start"
+    ]
+   }
+  },
+  {
+   "id": "area-payments",
+   "title": "Draft: everything a customer does in payments",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/payments",
+     "/api/payments/[id]",
+     "/api/payments/[id]/refund",
+     "/api/payments/booking/[bookingId]",
+     "/api/payments/payout/[bookingId]",
+     "/api/payments/payout/manual",
+     "/api/payments/refund/[paymentId]"
+    ]
+   }
+  },
+  {
+   "id": "area-ping",
+   "title": "Draft: everything a customer does in ping",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ping"
+    ]
+   }
+  },
+  {
+   "id": "area-portal",
+   "title": "Draft: everything a customer does in portal",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/portal"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-pricing",
+   "title": "Draft: everything a customer does in pricing",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/pricing"
+    ],
+    "api_routes": [
+     "/api/pricing/callout"
+    ]
+   }
+  },
+  {
+   "id": "area-privacy",
+   "title": "Draft: everything a customer does in privacy",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/privacy"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-projects",
+   "title": "Draft: everything a customer does in projects",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/projects"
+    ]
+   }
+  },
+  {
+   "id": "area-property-owners",
+   "title": "Draft: everything a customer does in property-owners",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/property-owners"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-public",
+   "title": "Draft: everything a customer does in public",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/public/analytics/events",
+     "/api/public/claims/submit",
+     "/api/public/client-feedback",
+     "/api/public/contact",
+     "/api/public/contractor-inquiry",
+     "/api/public/contractor/application",
+     "/api/public/contractor/validate-abn",
+     "/api/public/contractors/[contractorId]/service-areas",
+     "/api/public/contractors/search",
+     "/api/public/health",
+     "/api/public/lead-capture",
+     "/api/public/newsletter",
+     "/api/public/service-requests",
+     "/api/public/triage"
+    ]
+   }
+  },
+  {
+   "id": "area-queensland-floods-2026-recovery",
+   "title": "Draft: everything a customer does in queensland-floods-2026-recovery",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/queensland-floods-2026-recovery"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-quote",
+   "title": "Draft: everything a customer does in quote",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/quote"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-rates",
+   "title": "Draft: everything a customer does in rates",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/rates"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-ratings",
+   "title": "Draft: everything a customer does in ratings",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/ratings",
+     "/api/ratings/[id]"
+    ]
+   }
+  },
+  {
+   "id": "area-realtime",
+   "title": "Draft: everything a customer does in realtime",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/realtime/billing/checkout",
+     "/api/realtime/billing/portal",
+     "/api/realtime/jobs/[id]/call",
+     "/api/realtime/jobs/[id]/call/signal",
+     "/api/realtime/jobs/[id]/eta",
+     "/api/realtime/jobs/[id]/location",
+     "/api/realtime/jobs/[id]/messages",
+     "/api/realtime/jobs/[id]/status",
+     "/api/realtime/jobs/live",
+     "/api/realtime/notifications/settings",
+     "/api/realtime/subscription",
+     "/api/realtime/tier/check"
+    ]
+   }
+  },
+  {
+   "id": "area-reports",
+   "title": "Draft: everything a customer does in reports",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/reports",
+     "/api/reports/export"
+    ]
+   }
+  },
+  {
+   "id": "area-request-submitted",
+   "title": "Draft: everything a customer does in request-submitted",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/request-submitted"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-resources",
+   "title": "Draft: everything a customer does in resources",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/resources",
+     "/resources/[category]",
+     "/resources/[category]/[slug]",
+     "/resources/margot/[slug]"
+    ],
+    "api_routes": [
+     "/api/resources/track-download"
+    ]
+   }
+  },
+  {
+   "id": "area-revalidate",
+   "title": "Draft: everything a customer does in revalidate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/revalidate"
+    ]
+   }
+  },
+  {
+   "id": "area-reviews",
+   "title": "Draft: everything a customer does in reviews",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/reviews/[reviewId]"
+    ]
+   }
+  },
+  {
+   "id": "area-search",
+   "title": "Draft: everything a customer does in search",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/search"
+    ],
+    "api_routes": [
+     "/api/search"
+    ]
+   }
+  },
+  {
+   "id": "area-search-dominance",
+   "title": "Draft: everything a customer does in search-dominance",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/search-dominance/alerts",
+     "/api/search-dominance/algorithm",
+     "/api/search-dominance/blue-ocean",
+     "/api/search-dominance/blue-ocean/[id]",
+     "/api/search-dominance/competitors/activity",
+     "/api/search-dominance/cron/[job]",
+     "/api/search-dominance/metrics",
+     "/api/search-dominance/rankings",
+     "/api/search-dominance/territory",
+     "/api/search-dominance/traffic"
+    ]
+   }
+  },
+  {
+   "id": "area-security",
+   "title": "Draft: everything a customer does in security",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/security/alerts",
+     "/api/security/upload"
+    ]
+   }
+  },
+  {
+   "id": "area-service-requests",
+   "title": "Draft: everything a customer does in service-requests",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/service-requests",
+     "/api/service-requests/[id]",
+     "/api/service-requests/[id]/callout/checkout",
+     "/api/service-requests/[id]/callout/verify",
+     "/api/service-requests/[id]/cancel",
+     "/api/service-requests/[id]/matches",
+     "/api/service-requests/search"
+    ]
+   }
+  },
+  {
+   "id": "area-services",
+   "title": "Draft: everything a customer does in services",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/services",
+     "/services/[service-slug]",
+     "/services/[service-slug]/[location]",
+     "/services/australian-capital-territory",
+     "/services/biohazard-cleanup",
+     "/services/biohazard-cleanup/crime-scene-cleanup",
+     "/services/biohazard-cleanup/hoarding-cleanup",
+     "/services/biohazard-cleanup/meth-lab-decontamination",
+     "/services/biohazard-cleanup/sewage-cleanup",
+     "/services/biohazard-cleanup/trauma-cleanup",
+     "/services/fire-damage-restoration",
+     "/services/fire-smoke-damage",
+     "/services/fire-smoke-damage/commercial-fire-damage",
+     "/services/fire-smoke-damage/fire-damage-restoration",
+     "/services/fire-smoke-damage/smoke-damage-restoration",
+     "/services/fire-smoke-damage/smoke-odor-removal",
+     "/services/fire-smoke-damage/soot-removal",
+     "/services/flood-restoration",
+     "/services/mould-remediation",
+     "/services/mould-remediation/black-mould-removal",
+     "/services/mould-remediation/commercial-mould-remediation",
+     "/services/mould-remediation/mould-inspection",
+     "/services/mould-remediation/mould-prevention",
+     "/services/mould-remediation/mould-testing",
+     "/services/new-south-wales",
+     "/services/new-zealand",
+     "/services/northern-territory",
+     "/services/queensland",
+     "/services/sewage-cleanup",
+     "/services/smoke-damage-restoration",
+     "/services/south-australia",
+     "/services/storm-damage",
+     "/services/storm-damage-restoration",
+     "/services/storm-damage/emergency-roof-tarping",
+     "/services/storm-damage/hail-damage-repair",
+     "/services/storm-damage/roof-storm-damage",
+     "/services/storm-damage/tree-damage-cleanup",
+     "/services/storm-damage/wind-damage-restoration",
+     "/services/tasmania",
+     "/services/victoria",
+     "/services/water-damage",
+     "/services/water-damage-restoration",
+     "/services/water-damage/basement-flooding",
+     "/services/water-damage/burst-pipe-repair",
+     "/services/water-damage/carpet-water-damage",
+     "/services/water-damage/ceiling-water-damage",
+     "/services/water-damage/commercial-water-damage",
+     "/services/water-damage/flood-restoration",
+     "/services/water-damage/structural-drying",
+     "/services/western-australia"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-signup",
+   "title": "Draft: everything a customer does in signup",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/signup"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-sitemap-contractors-xml",
+   "title": "Draft: everything a customer does in sitemap-contractors-xml",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/sitemap-contractors.xml"
+    ]
+   }
+  },
+  {
+   "id": "area-social",
+   "title": "Draft: everything a customer does in social",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/social",
+     "/social/news",
+     "/social/showcase"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-socket",
+   "title": "Draft: everything a customer does in socket",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/socket"
+    ]
+   }
+  },
+  {
+   "id": "area-status",
+   "title": "Draft: everything a customer does in status",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/status"
+    ]
+   }
+  },
+  {
+   "id": "area-storage",
+   "title": "Draft: everything a customer does in storage",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/storage/signed-url"
+    ]
+   }
+  },
+  {
+   "id": "area-store",
+   "title": "Draft: everything a customer does in store",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/store",
+     "/store/[slug]",
+     "/store/cart",
+     "/store/order-success"
+    ],
+    "api_routes": [
+     "/api/store/checkout",
+     "/api/store/products"
+    ]
+   }
+  },
+  {
+   "id": "area-stripe",
+   "title": "Draft: everything a customer does in stripe",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/stripe/webhook"
+    ]
+   }
+  },
+  {
+   "id": "area-subscription",
+   "title": "Draft: everything a customer does in subscription",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/subscription/checkout",
+     "/api/subscription/upgrade"
+    ]
+   }
+  },
+  {
+   "id": "area-super-orchestrator",
+   "title": "Draft: everything a customer does in super-orchestrator",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/super-orchestrator"
+    ]
+   }
+  },
+  {
+   "id": "area-support",
+   "title": "Draft: everything a customer does in support",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/support"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-system-check",
+   "title": "Draft: everything a customer does in system-check",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/system-check"
+    ]
+   }
+  },
+  {
+   "id": "area-tenant",
+   "title": "Draft: everything a customer does in tenant",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/tenant",
+     "/api/tenant/[tenantId]/config"
+    ]
+   }
+  },
+  {
+   "id": "area-tenants",
+   "title": "Draft: everything a customer does in tenants",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/tenants",
+     "/api/tenants/[tenantId]/config",
+     "/api/tenants/check-availability",
+     "/api/tenants/example",
+     "/api/tenants/signup"
+    ]
+   }
+  },
+  {
+   "id": "area-terms",
+   "title": "Draft: everything a customer does in terms",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/terms"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-tools",
+   "title": "Draft: everything a customer does in tools",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/tools",
+     "/tools/cec-tracker",
+     "/tools/course-finder",
+     "/tools/drying-calculator",
+     "/tools/insurance-checklist",
+     "/tools/job-calculator",
+     "/tools/moisture-reader",
+     "/tools/templates"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-training",
+   "title": "Draft: everything a customer does in training",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/training"
+    ],
+    "api_routes": [
+     "/api/training/certification/checkout",
+     "/api/training/modules",
+     "/api/training/modules/[moduleId]/complete",
+     "/api/training/modules/[moduleId]/start",
+     "/api/training/nrp/debug",
+     "/api/training/nrp/index",
+     "/api/training/nrp/module/[moduleId]",
+     "/api/training/nrp/quiz/[moduleNumber]"
+    ]
+   }
+  },
+  {
+   "id": "area-translate",
+   "title": "Draft: everything a customer does in translate",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/translate"
+    ],
+    "api_routes": [
+     "/api/translate"
+    ]
+   }
+  },
+  {
+   "id": "area-upload",
+   "title": "Draft: everything a customer does in upload",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/upload",
+     "/api/upload/signed-url"
+    ]
+   }
+  },
+  {
+   "id": "area-user",
+   "title": "Draft: everything a customer does in user",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/user/preferences"
+    ]
+   }
+  },
+  {
+   "id": "area-v1",
+   "title": "Draft: everything a customer does in v1",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/v1/connections/status"
+    ]
+   }
+  },
+  {
+   "id": "area-victoria-bushfires-2025",
+   "title": "Draft: everything a customer does in victoria-bushfires-2025",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/victoria-bushfires-2025"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-victoria-bushfires-2026",
+   "title": "Draft: everything a customer does in victoria-bushfires-2026",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [
+     "/victoria-bushfires-2026"
+    ],
+    "api_routes": []
+   }
+  },
+  {
+   "id": "area-webhooks",
+   "title": "Draft: everything a customer does in webhooks",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/webhooks/cron/health-check",
+     "/api/webhooks/monitoring",
+     "/api/webhooks/printful",
+     "/api/webhooks/sanity",
+     "/api/webhooks/stripe/connect",
+     "/api/webhooks/stripe/payments",
+     "/api/webhooks/stripe/realtime",
+     "/api/webhooks/stripe/subscription",
+     "/api/webhooks/stripe/tenant",
+     "/api/webhooks/xero"
+    ]
+   }
+  },
+  {
+   "id": "area-workspace",
+   "title": "Draft: everything a customer does in workspace",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/workspace/create",
+     "/api/workspace/invite",
+     "/api/workspace/usage"
+    ]
+   }
+  },
+  {
+   "id": "area-xero",
+   "title": "Draft: everything a customer does in xero",
+   "draft": true,
+   "steps": [],
+   "covers": {
+    "pages": [],
+    "api_routes": [
+     "/api/xero/auth",
+     "/api/xero/callback",
+     "/api/xero/disconnect",
+     "/api/xero/financials",
+     "/api/xero/invoices",
+     "/api/xero/overdue"
+    ]
+   }
+  }
+ ]
+}

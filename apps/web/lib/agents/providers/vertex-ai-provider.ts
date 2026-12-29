@@ -29,7 +29,7 @@ export class VertexAIProvider extends BaseAIProvider {
     const defaultConfig: AIProviderConfig = {
       type: 'vertexai',
       apiKey: process.env.GOOGLE_VERTEX_AI_API_KEY, // Optional: can use Application Default Credentials
-      model: process.env.GEMINI_MODEL || 'gemini-1.5-flash', // Fast and cost-effective
+      model: process.env.GEMINI_MODEL || 'gemini-3.8-flash', // Fast and cost-effective; replaces retired 1.5 Flash
       temperature: 0.7, // Slightly higher for natural language generation
       maxTokens: 8192,
       timeout: parseInt(process.env.AGENT_TIMEOUT_MS || '60000', 10),
@@ -177,12 +177,11 @@ export class VertexAIProvider extends BaseAIProvider {
    * Get recommended model for Australian disaster recovery
    *
    * For Australian disaster recovery, we recommend:
-   * - gemini-1.5-flash: Best balance of cost, speed, and accuracy (DEFAULT)
-   * - gemini-1.5-pro: Higher accuracy for complex damage assessment (costly)
-   * - gemini-2.0-flash-exp: Experimental but free (may be unstable)
+   * - gemini-3.8-flash: Best balance of cost, speed, and accuracy (DEFAULT)
+   * - gemini-4-carbon: Higher accuracy for complex damage assessment (costly)
    */
   static getRecommendedModel(): string {
-    return 'gemini-1.5-flash';
+    return 'gemini-3.8-flash';
   }
 
   /**
@@ -223,21 +222,20 @@ To use Vertex AI with Gemini models, you need:
    - Default: us-central1
 
 4. **Model Selection (Optional):**
-   - Set GEMINI_MODEL=gemini-1.5-flash (default)
-   - Options: gemini-2.0-flash-exp, gemini-1.5-pro, gemini-1.5-flash
+   - Set GEMINI_MODEL=gemini-3.8-flash (default)
+   - Options: gemini-3.8-flash, gemini-4-carbon, gemini-3.5-flash-lite
 
 Example .env configuration:
 \`\`\`env
 GOOGLE_CLOUD_PROJECT_ID=your-project-id
 GOOGLE_CLOUD_LOCATION=australia-southeast1
 GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account-key.json
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-3.8-flash
 \`\`\`
 
 Cost estimates (per 1M tokens):
-- gemini-1.5-flash: $0.075 input, $0.30 output (RECOMMENDED)
-- gemini-1.5-pro: $1.25 input, $5.00 output
-- gemini-2.0-flash-exp: FREE (experimental)
+- See Vertex AI generative AI pricing for current rates.
+- gemini-1.5-* and gemini-2.0-* are retired on Vertex.
 `;
   }
 }

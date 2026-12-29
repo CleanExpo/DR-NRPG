@@ -54,7 +54,7 @@ Target: 99.9% uptime, <1s API response, auto-scaling 10x.
 `,
       tools: ['Read', 'Write', 'WebSearch'],
       skills: ['phase23-infrastructure', 'deployment-procedures', 'security-best-practices'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

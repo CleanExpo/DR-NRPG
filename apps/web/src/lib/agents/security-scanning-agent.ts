@@ -69,7 +69,7 @@ Critical security checks:
 `,
       tools: ['Bash', 'Read', 'Write', 'Grep'],
       skills: ['security-best-practices', 'typescript-coding-standards'],
-      model: 'claude-sonnet-4-5'
+      model: 'claude-sonnet-5-5'
     })
   }
 

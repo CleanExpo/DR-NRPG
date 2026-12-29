@@ -142,3 +142,9 @@ lighthouse-*.json
 # fleet hygiene 2026-07-12: local scratch / generated artifacts
 .playwright-mcp/
 *.backup.jpg
+
+# full-journey-audit run output (screenshots, raw lane rows)
+docs/journeys/evidence/
+docs/journeys/results/raw-*
+docs/journeys/run-journeys.spec.ts
+playwright.audit.config.ts

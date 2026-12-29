@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
 
     # Agent Configuration
-    AGENT_DEFAULT_MODEL: str = "claude-sonnet-4-20250514"
+    AGENT_DEFAULT_MODEL: str = "claude-sonnet-5-5"
     AGENT_MAX_ITERATIONS: int = 10
     AGENT_TIMEOUT_MS: int = 55000
     AGENT_ENABLE_STREAMING: bool = True

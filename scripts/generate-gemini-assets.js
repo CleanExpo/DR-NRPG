@@ -1,6 +1,6 @@
 /**
  * Generate all NRPG platform assets using Google Gemini
- * - Nano Banana Pro (gemini-3-pro-image-preview) for images
+ * - Nano Banana Pro (gemini-3-pro-image) for images
  * - Veo 3.1 (veo-3.1-generate-preview) for videos
  */
 
@@ -74,7 +74,7 @@ Return the image as inline data.`,
 
 async function generateAllAssets() {
   console.log('🚀 Starting NRPG Asset Generation with Google Gemini');
-  console.log('📦 Using: Nano Banana Pro (gemini-3-pro-image-preview)');
+  console.log('📦 Using: Nano Banana Pro (gemini-3-pro-image)');
   console.log('🎬 Using: Veo 3.1 (veo-3.1-generate-preview)');
   console.log('');
 
